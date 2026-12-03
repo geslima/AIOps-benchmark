@@ -104,7 +104,7 @@ postgres_metrics_secret: postgres-metrics
 postgres_metrics_password_file: "{{ playbook_dir }}/artifacts/postgres-monitoring-password"
 postgres_metrics_interval: "{{ host_metrics_interval }}"
 
-airline_api_image: "ghcr.io/geslima/airline-api@sha256:d0fb12e0cc664b1c3920e75f924458bbb9e1b136b52092d3e0de0c3901ba5ff3"
+airline_api_image: "ghcr.io/geslima/airline-api@sha256:1fa239af98804d642cd7d469b19a422723ea83d1f9df88f86ab380aad37bad0c"
 airline_api_manifest_template: "{{ workloads_dir }}/airline-api/airline-api.yaml.j2"
 airline_api_java_tool_options: -Xmx1024m
 airline_api_memory_limit: 512Mi
