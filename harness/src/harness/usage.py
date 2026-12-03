@@ -29,6 +29,8 @@ class Tally:
     reasoning_tokens: int = 0
     thinking_parts: int = 0
     tool_calls: int = 0
+    mcp_calls: int = 0
+    invalid_args: int = 0
     discarded_tool_calls: int = 0
     tool_retries: int = 0
     syntax_errors: int = 0
@@ -164,15 +166,19 @@ def tally(messages, tool_records: list[dict] | None = None, discarded_tool_calls
                     result.syntax_errors += 1
     if tool_records is not None:
         result.tool_calls = len(tool_records)
+        result.invalid_args = sum(1 for item in tool_records if item.get("invalid_args"))
+        result.mcp_calls = result.tool_calls - result.invalid_args
         result.tools = [item["tool"] for item in tool_records]
         result.syntax_errors = sum(1 for item in tool_records if item.get("syntax_error"))
+    else:
+        result.mcp_calls = result.tool_calls
     if not result.model_versions and result.served_by:
         result.model_versions = list(result.served_by)
     result.web_search_calls = sum(
         1 for call in result.builtin_tool_calls if "search" in str(call.get("tool") or "").lower()
     )
-    if result.tool_calls > 0:
-        result.syntax_error_rate = round(result.syntax_errors / result.tool_calls, 4)
+    if result.mcp_calls > 0:
+        result.syntax_error_rate = round(result.syntax_errors / result.mcp_calls, 4)
     return result
 
 

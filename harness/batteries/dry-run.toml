@@ -30,5 +30,5 @@ user = "prompts/user.md"
 requests = 4
 tool_calls = 6
 total_tokens = 500000
-seconds = 900
+seconds = 1800
 dollars = 2.0

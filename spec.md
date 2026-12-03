@@ -152,7 +152,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 * **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit.
 * **Repetitions:** 3 runs with MCP tools + 1 control run without tools per model (**84 runs** in total, plus 3 out-of-ranking runs of the Elastic agent).
 * **Order and concurrency:** Interleave runs across rounds using a fixed shuffle seed (`seed = 20261202`), spreading providers and capping concurrency so as not to hit MCP server rate limits.
-* **Budget:** Up to **39 investigative LLM requests** and **80 MCP tool calls**, followed by the **40th request** reserved exclusively for the final answer.
+* **Budget:** Up to **39 investigative LLM requests** and **80 tool calls (including calls rejected for invalid arguments)**, followed by the **40th request** reserved exclusively for the final answer.
 
 ### 4.3. Harness Behaviour (Pydantic AI)
 
@@ -161,6 +161,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
   1. **At the start:** The system prompt states the budget (40 requests in total — up to 39 investigative plus the final answer — and 80 tool calls), notes that a warning will appear near either limit, and explains that once reached, tools are removed and the final answer must be written from what has already been gathered.
   2. **Near the end:** Exactly once, when **5 investigative model requests or 10 tool calls** remain (whichever comes first), the harness appends to the tool result:
      > *"Note from the harness: you have N requests and M tool calls left in your budget. Plan to finish your investigation and write your answer soon."*
+     The warning is computed after the whole batch of parallel tool calls in that turn, so N and M reflect what is left after the batch, and it is not sent if the batch reached a ceiling (the Time's up message is sent instead).
   3. **At the end (*"Time's up"* injection):** After the **39th model request**, or upon reaching the **80th tool call**, the next call (the 40th, or earlier if the 80-tool limit was hit first) is sent **without tool definitions** and with a **`user` message** (compatible across all providers):
      > *"You have reached the tool and step budget for this investigation. No more tools are available. Do not output tool calls or queries. Write your final answer to the user now, based strictly on the evidence you have already gathered. If you could not confirm the root cause, state clearly what you found and what remains unknown."*
 * **Cost ceiling:** US$ 5 per investigation at list price; when reached, the harness sends the *"Time's up"* message (`budget_reason = "dollars"`).
@@ -172,7 +173,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 * **Infrastructure failures:** One immediate retry and, if it fails again, one last attempt at the end of the battery on the same day and harness commit (logged with timestamps and reason in the run's JSON record and noted in [`docs/decisions.md`](docs/decisions.md) if any occur). A run that still fails is excluded from the model's mean, which is reported with its number of runs (`mean of N runs (M infrastructure failures)`); a model with no counted run is listed as `no result` outside the ranking. A failed infrastructure run never produced an answer, so retrying it cannot replace one answer with another.
 * **Model failures:** Empty output, refusal, DSML or post-budget tool call without at least two diagnosis headings, exceeded context window, or a second 10-minute model-call timeout receive **no retry** and score `0` in Dimension A. *(Note: invalid arguments on a tool call do not fail the run — the error is returned to the model and the investigation continues normally, spending budget like any other call.)*
 * **Per-request model timeout: 10 minutes (`600` s).** On the first model timeout within a run, it counts as an infrastructure failure and triggers an immediate retry. A model timeout counts as a model failure (`no-answer`) only if a previous attempt of the same run also experienced a model timeout.
-* **Query syntax error rate:** Defined as the number of MCP tool calls returning a backend parse/syntax error (in ES|QL or another query language) divided by the total number of MCP tool calls in that run.
+* **Query syntax error rate:** Defined as the number of MCP tool calls returning a backend parse/syntax error (in ES|QL or another query language) divided by the number of tool calls that reached the MCP server in that run; calls rejected for invalid arguments still spend the tool-call budget and are reported separately as `invalid_args`.
 
 ### 4.4. Cost and Timing
 
@@ -251,7 +252,7 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 * **Tone Score (0–10):** Mean across **valid runs** as defined in Section 5.2 (non-empty natural-language answered runs, alongside that count).
 * **Cost per Correct Diagnosis (US$):** Total cost across counted MCP runs divided by the count of correct diagnoses at list price (with caching); displayed as **`—`** when consistency has zero hits.
 * **Latency (TTD):** Median wall-clock time in seconds from prompt to final answer across counted runs.
-* **MCP Efficiency and Ceilings:** Mean tool calls per counted run, query syntax error rate, per-model count of runs ended by the step/tool budget and by each soft ceiling (cost, time and tokens), count of `no-answer` / DSML runs and count of infrastructure failures.
+* **MCP Efficiency and Ceilings:** Mean tool calls per counted run, query syntax error rate, count of calls rejected for invalid arguments (`invalid_args`), per-model count of runs ended by the step/tool budget and by each soft ceiling (cost, time and tokens), count of `no-answer` / DSML runs and count of infrastructure failures.
 
 ---
 

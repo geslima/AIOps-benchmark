@@ -4,7 +4,7 @@ import os
 import re
 import time
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -124,6 +124,7 @@ class RunState:
     model_seconds: float = 0.0
     tool_seconds: float = 0.0
     tool_records: list[dict] = field(default_factory=list)
+    turn_handled_tools: list[str] = field(default_factory=list)
 
 
 def warning_text(requests_left: int, tool_calls_left: int) -> str:
@@ -147,14 +148,16 @@ def append_warning(result, note: str):
 
 
 class BudgetToolset(WrapperToolset):
-    def __init__(self, wrapped, limits, state: RunState):
+    def __init__(self, wrapped, limits, state: RunState, tool_timeout: float = MCP_TOOL_TIMEOUT_SECONDS):
         super().__init__(wrapped)
         self._limits = limits
         self._state = state
+        self._tool_timeout = tool_timeout
         self._lock = asyncio.Lock()
 
     async def call_tool(self, name: str, tool_args: dict, ctx, tool):
         async with self._lock:
+            self._state.turn_handled_tools.append(name)
             if len(self._state.tool_records) >= self._limits.tool_calls:
                 self._state.discarded_tool_calls += 1
                 self._state.budget_reason = self._state.budget_reason or "tool_calls"
@@ -166,52 +169,129 @@ class BudgetToolset(WrapperToolset):
                 "tool": name,
                 "seconds": 0.0,
                 "syntax_error": False,
+                "invalid_args": False,
                 "timed_out": False,
             }
             self._state.tool_records.append(record)
             if slot >= self._limits.tool_calls:
                 self._state.budget_reason = self._state.budget_reason or "tool_calls"
-            investigative_left = (self._limits.requests - 1) - ctx.usage.requests
-            tools_left = self._limits.tool_calls - slot
-            warn_note = None
-            if (
-                self._state.budget_warning is None
-                and (investigative_left <= WARN_REQUESTS_LEFT or tools_left <= WARN_TOOL_CALLS_LEFT)
-                and investigative_left > 0
-                and tools_left > 0
-            ):
-                self._state.budget_warning = {
-                    "request": ctx.usage.requests,
-                    "tool_call": slot,
-                    "requests_left": investigative_left,
-                    "tool_calls_left": tools_left,
-                }
-                warn_note = warning_text(investigative_left, tools_left)
 
         started = time.monotonic()
         try:
-            async with asyncio.timeout(MCP_TOOL_TIMEOUT_SECONDS):
+            async with asyncio.timeout(self._tool_timeout):
                 result = await super().call_tool(name, tool_args, ctx, tool)
         except TimeoutError as exc:
             record["seconds"] = round(time.monotonic() - started, 3)
             record["timed_out"] = True
             raise MCPToolTimeoutError(
-                f"MCP tool '{name}' exceeded {MCP_TOOL_TIMEOUT_SECONDS} seconds"
+                f"MCP tool '{name}' exceeded {self._tool_timeout} seconds"
             ) from exc
         except ModelRetry as exc:
             record["seconds"] = round(time.monotonic() - started, 3)
             record["syntax_error"] = is_query_syntax_error(exc.message, is_error=True)
-            if warn_note:
-                raise ModelRetry(f"{exc.message}\n\n{warn_note}") from exc
             raise
         except Exception:
             record["seconds"] = round(time.monotonic() - started, 3)
             raise
         record["seconds"] = round(time.monotonic() - started, 3)
         record["syntax_error"] = is_query_syntax_error(result, is_error=False)
-        if warn_note:
-            result = append_warning(result, warn_note)
         return result
+
+
+def _record_unhandled_turn_tool_calls(messages, request, request_num: int, limits, state: RunState) -> None:
+    last_response = next((msg for msg in reversed(messages) if getattr(msg, "kind", None) == "response"), None)
+    if last_response is None:
+        return
+    handled = Counter(state.turn_handled_tools)
+    discarded_excess = 0
+    discarded_ids: set[str] = set()
+    for part in getattr(last_response, "parts", []):
+        if getattr(part, "part_kind", None) != "tool-call":
+            continue
+        tool_name = part.tool_name
+        if handled[tool_name] > 0:
+            handled[tool_name] -= 1
+            continue
+        if len(state.tool_records) >= limits.tool_calls:
+            state.discarded_tool_calls += 1
+            discarded_excess += 1
+            call_id = getattr(part, "tool_call_id", None)
+            if call_id:
+                discarded_ids.add(call_id)
+            state.budget_reason = state.budget_reason or "tool_calls"
+            continue
+        slot = len(state.tool_records) + 1
+        state.tool_records.append(
+            {
+                "call": slot,
+                "request": request_num,
+                "tool": tool_name,
+                "seconds": 0.0,
+                "syntax_error": False,
+                "invalid_args": True,
+                "timed_out": False,
+            }
+        )
+        if slot >= limits.tool_calls:
+            state.budget_reason = state.budget_reason or "tool_calls"
+    if discarded_excess > 0:
+        updated_parts = list(request.parts)
+        replaced = 0
+        replaced_indices: set[int] = set()
+        for idx, part in enumerate(updated_parts):
+            if replaced >= discarded_excess:
+                break
+            kind = getattr(part, "part_kind", None)
+            is_retry = kind == "retry-prompt" or (kind == "tool-return" and getattr(part, "outcome", None) == "retried")
+            if not is_retry:
+                continue
+            if discarded_ids and getattr(part, "tool_call_id", None) not in discarded_ids:
+                continue
+            if kind == "tool-return":
+                updated_parts[idx] = replace(part, content=DISCARDED_TOOL_MESSAGE, outcome="success")
+            else:
+                updated_parts[idx] = replace(part, content=DISCARDED_TOOL_MESSAGE)
+            replaced += 1
+            replaced_indices.add(idx)
+        for idx in range(len(updated_parts) - 1, -1, -1):
+            if replaced >= discarded_excess:
+                break
+            if idx in replaced_indices:
+                continue
+            part = updated_parts[idx]
+            kind = getattr(part, "part_kind", None)
+            if kind == "tool-return" and getattr(part, "outcome", None) == "retried":
+                updated_parts[idx] = replace(part, content=DISCARDED_TOOL_MESSAGE, outcome="success")
+                replaced += 1
+            elif kind == "retry-prompt":
+                updated_parts[idx] = replace(part, content=DISCARDED_TOOL_MESSAGE)
+                replaced += 1
+        if replaced > 0:
+            request.parts = updated_parts
+
+
+RETRY_PROMPT_SUFFIX = "\n\nFix the errors and try again."
+
+
+def _attach_warning_to_request(request, note: str) -> None:
+    parts = list(request.parts)
+    for idx in range(len(parts) - 1, -1, -1):
+        part = parts[idx]
+        kind = getattr(part, "part_kind", None)
+        if kind == "tool-return":
+            parts[idx] = replace(part, content=append_warning(part.content, note))
+            request.parts = parts
+            return
+        if kind == "retry-prompt":
+            if isinstance(part.content, str):
+                body = part.content
+            else:
+                body = part.model_response().removesuffix(RETRY_PROMPT_SUFFIX)
+            parts[idx] = replace(part, content=f"{body}\n\n{note}")
+            request.parts = parts
+            return
+    parts.append(UserPromptPart(content=note))
+    request.parts = parts
 
 
 def _exception_chain(exc: BaseException) -> list[BaseException]:
@@ -362,10 +442,8 @@ def describe_runtime() -> dict:
     }
 
 
-def _time_ceiling_elapsed(seconds_limit: int) -> float:
-    if seconds_limit > TIME_UP_REMAINING_SECONDS:
-        return float(seconds_limit - TIME_UP_REMAINING_SECONDS)
-    return seconds_limit * 0.75
+def _time_ceiling_elapsed(seconds_limit: float, remaining_seconds: float = TIME_UP_REMAINING_SECONDS) -> float:
+    return max(0.0, float(seconds_limit - remaining_seconds))
 
 
 def _current_cost(usage, prices, messages) -> float:
@@ -374,14 +452,21 @@ def _current_cost(usage, prices, messages) -> float:
     return running_cost(usage, prices)
 
 
-def _check_budget(usage, limits, prices, state: RunState, messages=None) -> None:
+def _check_budget(
+    usage,
+    limits,
+    prices,
+    state: RunState,
+    messages=None,
+    remaining_seconds: float = TIME_UP_REMAINING_SECONDS,
+) -> None:
     if state.budget_reason is not None:
         return
     elapsed = time.monotonic() - state.started_monotonic
     used_tokens = (getattr(usage, "input_tokens", 0) or 0) + (getattr(usage, "output_tokens", 0) or 0)
     if limits.dollars is not None and _current_cost(usage, prices, messages) >= limits.dollars:
         state.budget_reason = "dollars"
-    elif elapsed >= _time_ceiling_elapsed(limits.seconds):
+    elif elapsed >= _time_ceiling_elapsed(limits.seconds, remaining_seconds):
         state.budget_reason = "seconds"
     elif used_tokens > limits.total_tokens * TOKEN_CEILING_RATIO:
         state.budget_reason = "total_tokens"
@@ -396,6 +481,12 @@ async def execute(
     entry: ModelEntry,
     battery: Battery,
     had_model_timeout: bool = False,
+    *,
+    model_builder=build_model,
+    toolset_builder=observability_toolset,
+    model_call_timeout: float = MODEL_CALL_TIMEOUT_SECONDS,
+    mcp_tool_timeout: float = MCP_TOOL_TIMEOUT_SECONDS,
+    time_up_remaining_seconds: float = TIME_UP_REMAINING_SECONDS,
 ) -> dict:
     limits = battery.limits
     started = datetime.now(UTC)
@@ -408,17 +499,17 @@ async def execute(
     def available(ctx, tool_def) -> bool:
         if battery.mcp_tools is not None and tool_def.name not in battery.mcp_tools:
             return False
-        _check_budget(ctx.usage, limits, entry.prices, state, messages_ref)
+        _check_budget(ctx.usage, limits, entry.prices, state, messages_ref, time_up_remaining_seconds)
         return state.budget_reason is None
 
     toolsets = []
     if planned.mode == "mcp":
-        toolsets = [BudgetToolset(observability_toolset().filtered(available), limits, state)]
+        toolsets = [BudgetToolset(toolset_builder().filtered(available), limits, state, tool_timeout=mcp_tool_timeout)]
     agent = Agent(
-        build_model(entry),
+        model_builder(entry),
         instructions=system,
         toolsets=toolsets,
-        retries={"tools": limits.tool_calls + 1},
+        retries={"tools": max(limits.tool_calls, limits.requests) * 4 + 1},
     )
     usage_limits = UsageLimits(request_limit=limits.requests + 1)
     answer = None
@@ -446,21 +537,54 @@ async def execute(
                     node = agent_run.next_node
                     while not isinstance(node, End):
                         if agent.is_model_request_node(node):
+                            if state.time_up_sent:
+                                break
                             if planned.mode == "mcp":
-                                _check_budget(agent_run.usage(), limits, entry.prices, state, messages)
+                                if agent_run.usage.requests > 0:
+                                    _record_unhandled_turn_tool_calls(
+                                        messages,
+                                        node.request,
+                                        agent_run.usage.requests,
+                                        limits,
+                                        state,
+                                    )
+                                _check_budget(agent_run.usage, limits, entry.prices, state, messages, time_up_remaining_seconds)
                                 if state.budget_reason is not None and not state.time_up_sent:
                                     node.request.parts = [
                                         *node.request.parts,
                                         UserPromptPart(content=TIME_UP_PROMPT),
                                     ]
                                     state.time_up_sent = True
+                                elif (
+                                    state.budget_reason is None
+                                    and state.budget_warning is None
+                                    and agent_run.usage.requests > 0
+                                ):
+                                    investigative_left = (limits.requests - 1) - agent_run.usage.requests
+                                    tools_left = limits.tool_calls - len(state.tool_records)
+                                    if (
+                                        (investigative_left <= WARN_REQUESTS_LEFT or tools_left <= WARN_TOOL_CALLS_LEFT)
+                                        and investigative_left > 0
+                                        and tools_left > 0
+                                    ):
+                                        state.budget_warning = {
+                                            "request": agent_run.usage.requests,
+                                            "tool_call": len(state.tool_records),
+                                            "requests_left": investigative_left,
+                                            "tool_calls_left": tools_left,
+                                        }
+                                        _attach_warning_to_request(
+                                            node.request,
+                                            warning_text(investigative_left, tools_left),
+                                        )
+                            state.turn_handled_tools.clear()
                             call_clock = time.monotonic()
                             try:
-                                async with asyncio.timeout(MODEL_CALL_TIMEOUT_SECONDS):
+                                async with asyncio.timeout(model_call_timeout):
                                     node = await agent_run.next(node)
                             except TimeoutError as exc:
                                 raise ModelCallTimeoutError(
-                                    f"model call exceeded {MODEL_CALL_TIMEOUT_SECONDS} seconds"
+                                    f"model call exceeded {model_call_timeout} seconds"
                                 ) from exc
                             finally:
                                 state.model_seconds += time.monotonic() - call_clock
@@ -573,10 +697,13 @@ def previous(folder: Path, planned: Planned) -> dict | None:
     return None
 
 
-async def snapshot_tools() -> dict:
-    toolset = observability_toolset()
+async def snapshot_tools(
+    toolset_builder=observability_toolset,
+    mcp_tool_timeout: float = MCP_TOOL_TIMEOUT_SECONDS,
+) -> dict:
+    toolset = toolset_builder()
     try:
-        async with asyncio.timeout(MCP_TOOL_TIMEOUT_SECONDS):
+        async with asyncio.timeout(mcp_tool_timeout):
             async with toolset:
                 tools, error = await list_mcp_tools(toolset)
     except Exception as exc:
@@ -601,7 +728,12 @@ def verify_mcp_snapshot(battery: Battery, snapshot: dict) -> list[str] | None:
     return sorted(name for name in offered if name and name not in battery.mcp_tools)
 
 
-def prepare(battery: Battery, models: dict[str, ModelEntry], resume: Path | None) -> Path:
+def prepare(
+    battery: Battery,
+    models: dict[str, ModelEntry],
+    resume: Path | None,
+    results_dir: Path = RESULTS_DIR,
+) -> Path:
     entries = [models[name] for name in battery.models]
     for entry in entries:
         env(PROVIDER_KEYS[entry.provider])
@@ -617,7 +749,7 @@ def prepare(battery: Battery, models: dict[str, ModelEntry], resume: Path | None
             raise ConfigError(f"{battery.path.name} has changed since {folder.name} started; resume needs the same battery")
         return folder
     started = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    folder = RESULTS_DIR / f"{battery.name}-{started}"
+    folder = results_dir / f"{battery.name}-{started}"
     folder.mkdir(parents=True)
     (folder / "battery.toml").write_text(battery.source)
     return folder
@@ -677,6 +809,7 @@ async def _run_and_save_attempt(
     battery: Battery,
     prior: dict | None = None,
     phase: str | None = None,
+    **execute_kwargs,
 ) -> dict:
     prior_retries = list((prior or {}).get("retries", []))
     if prior is not None:
@@ -706,7 +839,7 @@ async def _run_and_save_attempt(
         or "ModelCallTimeoutError" in (item.get("reason") or "")
         for item in prior_retries
     )
-    record = await execute(planned, entry, battery, had_model_timeout=had_model_timeout)
+    record = await execute(planned, entry, battery, had_model_timeout=had_model_timeout, **execute_kwargs)
     record["attempts"] = attempt
     record["retries"] = prior_retries
     (folder / f"{planned.id}.messages.json").write_bytes(record.pop("_messages"))
@@ -714,13 +847,32 @@ async def _run_and_save_attempt(
     return record
 
 
-async def run_battery(battery: Battery, models: dict[str, ModelEntry], resume: Path | None, retry_errors: bool) -> int:
-    snapshot = await snapshot_tools() if battery.mcp_runs else None
+async def run_battery(
+    battery: Battery,
+    models: dict[str, ModelEntry],
+    resume: Path | None,
+    retry_errors: bool,
+    *,
+    results_dir: Path = RESULTS_DIR,
+    model_builder=build_model,
+    toolset_builder=observability_toolset,
+    model_call_timeout: float = MODEL_CALL_TIMEOUT_SECONDS,
+    mcp_tool_timeout: float = MCP_TOOL_TIMEOUT_SECONDS,
+    time_up_remaining_seconds: float = TIME_UP_REMAINING_SECONDS,
+) -> int:
+    exec_kw = {
+        "model_builder": model_builder,
+        "toolset_builder": toolset_builder,
+        "model_call_timeout": model_call_timeout,
+        "mcp_tool_timeout": mcp_tool_timeout,
+        "time_up_remaining_seconds": time_up_remaining_seconds,
+    }
+    snapshot = await snapshot_tools(toolset_builder, mcp_tool_timeout) if battery.mcp_runs else None
     if snapshot is not None:
         withheld = verify_mcp_snapshot(battery, snapshot)
         if withheld is not None:
             snapshot["withheld"] = withheld
-    folder = prepare(battery, models, resume)
+    folder = prepare(battery, models, resume, results_dir=results_dir)
     plan = battery.plan()
     manifest_path = folder / "manifest.json"
     if manifest_path.is_file():
@@ -735,7 +887,8 @@ async def run_battery(battery: Battery, models: dict[str, ModelEntry], resume: P
             "mcp": snapshot,
         }
         write_json(manifest_path, manifest_data)
-    print(f"Results go to harness/{folder.relative_to(RESULTS_DIR.parent)}/")
+    shown = f"harness/{folder.relative_to(RESULTS_DIR.parent)}" if folder.is_relative_to(RESULTS_DIR.parent) else str(folder)
+    print(f"Results go to {shown}/")
     records: list[dict] = []
 
     for planned in plan:
@@ -750,7 +903,9 @@ async def run_battery(battery: Battery, models: dict[str, ModelEntry], resume: P
             if can_immediate_retry:
                 allowed, reason = _same_day_and_commit(manifest_data, records or [prior])
                 if allowed:
-                    record = await _run_and_save_attempt(folder, planned, entry, battery, prior=prior, phase="immediate")
+                    record = await _run_and_save_attempt(
+                        folder, planned, entry, battery, prior=prior, phase="immediate", **exec_kw
+                    )
                     records.append(record)
                     print(line(len(records), len(plan), record), flush=True)
                     continue
@@ -758,10 +913,12 @@ async def run_battery(battery: Battery, models: dict[str, ModelEntry], resume: P
             records.append(prior)
             continue
 
-        record = await _run_and_save_attempt(folder, planned, entry, battery)
+        record = await _run_and_save_attempt(folder, planned, entry, battery, **exec_kw)
         print(line(len(records) + 1, len(plan), record), flush=True)
         if record["outcome"] in RETRYABLE and record["attempts"] < 2:
-            record = await _run_and_save_attempt(folder, planned, entry, battery, prior=record, phase="immediate")
+            record = await _run_and_save_attempt(
+                folder, planned, entry, battery, prior=record, phase="immediate", **exec_kw
+            )
             print(line(len(records) + 1, len(plan), record), flush=True)
         records.append(record)
 
@@ -783,6 +940,7 @@ async def run_battery(battery: Battery, models: dict[str, ModelEntry], resume: P
                     battery,
                     prior=records[idx],
                     phase="end-of-battery",
+                    **exec_kw,
                 )
                 records[idx] = record
                 print(line(idx + 1, len(plan), record), flush=True)

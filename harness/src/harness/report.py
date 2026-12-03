@@ -79,6 +79,8 @@ RUNS_CSV_COLUMNS = (
     "tool_seconds",
     "requests",
     "tool_calls",
+    "mcp_calls",
+    "invalid_args",
     "discarded_tool_calls",
     "syntax_errors",
     "syntax_error_rate",
@@ -316,6 +318,8 @@ def write_runs_csv(records: list[dict], destination: Path) -> None:
                 "tool_seconds": record.get("tool_seconds", 0.0),
                 "requests": usage.get("requests", 0),
                 "tool_calls": usage.get("tool_calls", 0),
+                "mcp_calls": usage.get("mcp_calls", usage.get("tool_calls", 0) - usage.get("invalid_args", 0)),
+                "invalid_args": usage.get("invalid_args", 0),
                 "discarded_tool_calls": usage.get("discarded_tool_calls", 0),
                 "syntax_errors": usage.get("syntax_errors", 0),
                 "syntax_error_rate": usage.get("syntax_error_rate", 0.0),
@@ -394,6 +398,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
                 "median_ttd_seconds": None,
                 "mean_tool_calls": None,
                 "syntax_error_rate": None,
+                "invalid_args_count": 0,
                 "budget_limit_count": 0,
                 "step_budget_count": 0,
                 "cost_ceiling_count": 0,
@@ -425,8 +430,18 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
         durations = [float(r.get("seconds", 0.0)) for r in counted_mcp_runs]
         tool_counts = [int(r.get("usage", {}).get("tool_calls", 0)) for r in counted_mcp_runs]
         total_tools = sum(tool_counts)
+        total_invalid_args = sum(int(r.get("usage", {}).get("invalid_args", 0)) for r in counted_mcp_runs)
+        total_mcp_calls = sum(
+            int(
+                r.get("usage", {}).get(
+                    "mcp_calls",
+                    int(r.get("usage", {}).get("tool_calls", 0)) - int(r.get("usage", {}).get("invalid_args", 0)),
+                )
+            )
+            for r in counted_mcp_runs
+        )
         total_syntax_err = sum(int(r.get("usage", {}).get("syntax_errors", 0)) for r in counted_mcp_runs)
-        syntax_rate = round(total_syntax_err / total_tools, 4) if total_tools > 0 else 0.0
+        syntax_rate = round(total_syntax_err / total_mcp_calls, 4) if total_mcp_calls > 0 else 0.0
 
         budget_hits = sum(1 for r in counted_mcp_runs if r.get("budget_reached"))
         step_budget_hits = sum(1 for r in counted_mcp_runs if r.get("budget_reason") in ("requests", "tool_calls"))
@@ -469,6 +484,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
             "median_ttd_seconds": round(float(statistics.median(durations)), 1),
             "mean_tool_calls": round(total_tools / counted_n, 1),
             "syntax_error_rate": syntax_rate,
+            "invalid_args_count": total_invalid_args,
             "budget_limit_count": budget_hits,
             "step_budget_count": step_budget_hits,
             "cost_ceiling_count": cost_ceiling_hits,
@@ -635,21 +651,21 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
         "",
         "## MCP Efficiency, Ceilings and Control Runs",
         "",
-        "| Rank | Model | Mean Tool Calls | Query Syntax Error Rate | Step/Tool Budget | Cost Ceiling | Time Ceiling | Token Ceiling | No Answer / DSML | Infra Failures | Control (No Tools) |",
-        "| ---: | :--- | ---: | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
+        "| Rank | Model | Mean Tool Calls | Query Syntax Error Rate | Invalid Args | Step/Tool Budget | Cost Ceiling | Time Ceiling | Token Ceiling | No Answer / DSML | Infra Failures | Control (No Tools) |",
+        "| ---: | :--- | ---: | ---: | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
     ])
     for row in summaries:
         rank_str = str(row["rank"]) if row["ranked"] else "—"
         if not row["ranked"]:
             out.append(
-                f"| {rank_str} | {row['display_name']} (no result) | — | — | — | — | — | — | — | "
+                f"| {rank_str} | {row['display_name']} (no result) | — | — | — | — | — | — | — | — | "
                 f"{row['infra_failures']}/{row['planned_runs']} | {row['control_result']} |"
             )
             continue
         no_ans = f"{row['no_answer_count']} ({row['dsml_count']} DSML)" if row["dsml_count"] else str(row["no_answer_count"])
         out.append(
             f"| {rank_str} | {_model_label_md(row)} | {row['mean_tool_calls']:.1f} | "
-            f"{row['syntax_error_rate'] * 100:.1f}% | {row['step_budget_count']}/{row['counted_runs']} | "
+            f"{row['syntax_error_rate'] * 100:.1f}% | {row['invalid_args_count']} | {row['step_budget_count']}/{row['counted_runs']} | "
             f"{row['cost_ceiling_count']} | {row['time_ceiling_count']} | {row['token_ceiling_count']} | "
             f"{no_ans} | {row['infra_failures']} | {row['control_result']} |"
         )
@@ -703,6 +719,7 @@ def write_summary_csv(summaries: list[dict], destination: Path) -> None:
         "median_ttd_seconds",
         "mean_tool_calls",
         "syntax_error_rate",
+        "invalid_args_count",
         "budget_limit_count",
         "step_budget_count",
         "cost_ceiling_count",
@@ -745,6 +762,7 @@ def write_summary_csv(summaries: list[dict], destination: Path) -> None:
                 "median_ttd_seconds": "" if row["median_ttd_seconds"] is None else row["median_ttd_seconds"],
                 "mean_tool_calls": "" if row["mean_tool_calls"] is None else row["mean_tool_calls"],
                 "syntax_error_rate": "" if row["syntax_error_rate"] is None else row["syntax_error_rate"],
+                "invalid_args_count": row["invalid_args_count"] if row["ranked"] else "",
                 "budget_limit_count": row["budget_limit_count"] if row["ranked"] else "",
                 "step_budget_count": row["step_budget_count"] if row["ranked"] else "",
                 "cost_ceiling_count": row["cost_ceiling_count"] if row["ranked"] else "",
@@ -782,6 +800,8 @@ def write_unblinded_scores_csv(records: list[dict], scores_by_run: dict[str, dic
         "cost_usd",
         "seconds",
         "tool_calls",
+        "mcp_calls",
+        "invalid_args",
         "syntax_error_rate",
         "notes",
     )
@@ -816,6 +836,8 @@ def write_unblinded_scores_csv(records: list[dict], scores_by_run: dict[str, dic
                 "cost_usd": record.get("cost_usd", 0.0),
                 "seconds": record.get("seconds", 0.0),
                 "tool_calls": usage.get("tool_calls", 0),
+                "mcp_calls": usage.get("mcp_calls", usage.get("tool_calls", 0) - usage.get("invalid_args", 0)),
+                "invalid_args": usage.get("invalid_args", 0),
                 "syntax_error_rate": usage.get("syntax_error_rate", 0.0),
                 "notes": sc["notes"],
             })
