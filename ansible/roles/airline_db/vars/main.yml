@@ -1,0 +1,39 @@
+airline_namespace_manifest:
+  apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: "{{ airline_namespace }}"
+    labels:
+      pod-security.kubernetes.io/enforce: restricted
+      pod-security.kubernetes.io/audit: restricted
+      pod-security.kubernetes.io/warn: restricted
+
+airline_db_psql: "{{ postgres_exec + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--set', 'ON_ERROR_STOP=1', '--tuples-only', '--no-align'] }}"
+
+airline_db_state_query: >-
+  select
+    (select rolcanlogin and not rolsuper and not rolcreatedb and not rolcreaterole
+       and not rolreplication and not rolbypassrls
+     from pg_roles where rolname = '{{ airline_db_user }}')
+    and has_database_privilege('{{ airline_db_user }}', 'postgres_air', 'CONNECT')
+    and has_schema_privilege('{{ airline_db_user }}', 'postgres_air', 'USAGE')
+    and not has_schema_privilege('{{ airline_db_user }}', 'postgres_air', 'CREATE')
+    and not exists (
+      select from pg_tables
+      where schemaname = 'postgres_air'
+        and not has_table_privilege('{{ airline_db_user }}', format('%I.%I', schemaname, tablename), 'SELECT'))
+    and not exists (
+      select from pg_tables
+      where schemaname = 'postgres_air'
+        and has_table_privilege('{{ airline_db_user }}', format('%I.%I', schemaname, tablename), 'INSERT, UPDATE, DELETE, TRUNCATE'))
+    and (select datacl is not null and not exists (select from aclexplode(datacl) where grantee = 0)
+         from pg_database where datname = 'postgres_air')
+
+airline_db_grants: |
+  ALTER ROLE {{ airline_db_user }} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+  REVOKE ALL ON DATABASE postgres_air FROM PUBLIC;
+  GRANT CONNECT ON DATABASE postgres_air TO {{ airline_db_user }};
+  REVOKE ALL ON SCHEMA postgres_air FROM {{ airline_db_user }};
+  GRANT USAGE ON SCHEMA postgres_air TO {{ airline_db_user }};
+  REVOKE ALL ON ALL TABLES IN SCHEMA postgres_air FROM {{ airline_db_user }};
+  GRANT SELECT ON ALL TABLES IN SCHEMA postgres_air TO {{ airline_db_user }};

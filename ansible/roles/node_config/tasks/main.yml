@@ -1,0 +1,49 @@
+- name: Label the workers
+  ansible.builtin.command: >-
+    kubectl label node {{ item.0.name }} {{ item.1.key }}={{ item.1.value }} --overwrite
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  loop: "{{ worker_settings | subelements('labels') }}"
+  loop_control:
+    label: "{{ item.0.name }} {{ item.1.key }}={{ item.1.value }}"
+  register: label_result
+  changed_when: "'not labeled' not in label_result.stdout"
+
+- name: Read the current taints of the nodes
+  ansible.builtin.command: kubectl get nodes --output json
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: nodes_json
+  changed_when: false
+
+- name: Taint the workers that are missing a taint
+  ansible.builtin.command: >-
+    kubectl taint node {{ item.0.name }} {{ item.1 }}
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  loop: "{{ worker_settings | subelements('taints') }}"
+  loop_control:
+    label: "{{ item.0.name }} {{ item.1 }}"
+  when: item.1 not in current_taints.get(item.0.name, [])
+  vars:
+    current_taints: >-
+      {%- set result = {} -%}
+      {%- for node in (nodes_json.stdout | from_json)['items'] -%}
+      {%- set taints = [] -%}
+      {%- for taint in node.spec.taints | default([]) -%}
+      {%- set _ = taints.append(taint.key ~ (('=' ~ taint.value) if taint.value | default('') else '') ~ ':' ~ taint.effect) -%}
+      {%- endfor -%}
+      {%- set _ = result.update({node.metadata.name: taints}) -%}
+      {%- endfor -%}
+      {{ result }}
+
+- name: Show the nodes
+  ansible.builtin.command: kubectl get nodes -o wide --show-labels
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: nodes
+  changed_when: false
+
+- name: Print the nodes
+  ansible.builtin.debug:
+    msg: "{{ nodes.stdout_lines }}"

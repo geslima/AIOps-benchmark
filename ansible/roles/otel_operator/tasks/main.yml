@@ -1,0 +1,303 @@
+- name: Create the local downloads and artifacts directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ downloads_dir }}"
+    - "{{ playbook_dir }}/artifacts"
+
+- name: Check whether the EDOT managed OTLP values file is already downloaded
+  ansible.builtin.stat:
+    path: "{{ edot_managed_otlp_values_file }}"
+  register: edot_values_stat
+
+- name: Download the EDOT managed OTLP values file for {{ edot_version }}
+  ansible.builtin.get_url:
+    url: "{{ edot_managed_otlp_values_url }}"
+    dest: "{{ edot_managed_otlp_values_file }}"
+    mode: "0644"
+  when: not edot_values_stat.stat.exists
+
+- name: Merge the EDOT managed OTLP values with the lab overrides
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - |
+        import copy, sys, yaml
+        base = yaml.safe_load(open(sys.argv[1])) or {}
+        over = yaml.safe_load(open(sys.argv[2])) or {}
+        def merge(dst, src):
+            for k, v in src.items():
+                if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                    merge(dst[k], v)
+                else:
+                    dst[k] = copy.deepcopy(v)
+            return dst
+        over_collectors = over.pop("collectors", {})
+        daemon_over = over_collectors.get("daemon", {})
+        cluster_over = over_collectors.get("cluster", {})
+        merged = merge(copy.deepcopy(base), over)
+        collectors = merged.setdefault("collectors", {})
+        for name, cfg in list(collectors.items()):
+            if not isinstance(cfg, dict):
+                continue
+            if cfg.get("mode") == "daemonset" or name == "daemon":
+                merge(cfg, daemon_over)
+            else:
+                merge(cfg, cluster_over)
+        print(yaml.safe_dump(merged, sort_keys=False), end="")
+      - "{{ edot_managed_otlp_values_file }}"
+      - "{{ otel_operator_values_file }}"
+  register: otel_merged_values_rendered
+  changed_when: false
+
+- name: Write the merged values file for the OpenTelemetry stack
+  ansible.builtin.copy:
+    dest: "{{ otel_merged_values_file }}"
+    content: "{{ otel_merged_values_rendered.stdout }}"
+    mode: "0644"
+
+- name: Add the OpenTelemetry Helm chart repository
+  ansible.builtin.command: helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+  register: otel_helm_repo
+  changed_when: "'has been added' in otel_helm_repo.stdout"
+
+- name: Refresh the OpenTelemetry Helm chart repository
+  ansible.builtin.command: helm repo update open-telemetry
+  changed_when: false
+
+- name: Compare the OpenTelemetry operator namespace with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ otel_operator_namespace_manifest | to_json }}"
+  register: otel_namespace_diff
+  changed_when: false
+  failed_when: otel_namespace_diff.rc > 1
+
+- name: Create or update the OpenTelemetry operator namespace
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ otel_operator_namespace_manifest | to_json }}"
+  when: otel_namespace_diff.rc == 1
+
+- name: Read the current Elastic OTLP secret in the cluster
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - secret
+      - "{{ elastic_otel_secret_name }}"
+      - --namespace
+      - "{{ otel_operator_namespace }}"
+      - --ignore-not-found
+      - --output
+      - json
+  register: elastic_secret_current
+  changed_when: false
+  no_log: true
+
+- name: Check whether the Elastic OTLP secret needs creating or replacing
+  ansible.builtin.set_fact:
+    elastic_secret_exists: "{{ elastic_secret_current.stdout | trim | length > 0 }}"
+    elastic_secret_matches: >-
+      {{ (elastic_secret_current.stdout | trim | length > 0)
+         and ((current_obj.data.elastic_otlp_endpoint | default('') | b64decode) == elastic_otlp_endpoint)
+         and ((current_obj.data.elastic_api_key | default('') | b64decode) == elastic_api_key) }}
+  vars:
+    current_obj: "{{ (elastic_secret_current.stdout | from_json) if (elastic_secret_current.stdout | trim | length > 0) else {'data': {}} }}"
+  no_log: true
+
+- name: Create or replace the Elastic OTLP secret
+  ansible.builtin.command: kubectl {{ 'replace' if elastic_secret_exists | bool else 'create' }} -f -
+  args:
+    stdin: "{{ elastic_secret_manifest | to_json }}"
+  vars:
+    elastic_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ elastic_otel_secret_name }}"
+        namespace: "{{ otel_operator_namespace }}"
+      type: Opaque
+      stringData:
+        elastic_otlp_endpoint: "{{ elastic_otlp_endpoint }}"
+        elastic_api_key: "{{ elastic_api_key }}"
+  no_log: true
+  when: not (elastic_secret_matches | bool)
+
+- name: Install or update the OpenTelemetry kube-stack with EDOT values
+  ansible.builtin.include_role:
+    name: helm_release
+  vars:
+    release_name: opentelemetry-kube-stack
+    release_namespace: "{{ otel_operator_namespace }}"
+    release_chart: open-telemetry/opentelemetry-kube-stack
+    release_chart_name: opentelemetry-kube-stack
+    release_version: "{{ otel_kube_stack_version }}"
+    release_values_file: "{{ otel_merged_values_file }}"
+
+- name: Restart the OpenTelemetry collectors when the Elastic OTLP secret was rotated
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - rollout
+      - restart
+      - daemonset
+      - --namespace
+      - "{{ otel_operator_namespace }}"
+  when:
+    - elastic_secret_exists | bool
+    - not (elastic_secret_matches | bool)
+
+- name: Restart the cluster collector Deployment when the Elastic OTLP secret was rotated
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - rollout
+      - restart
+      - deployment
+      - --namespace
+      - "{{ otel_operator_namespace }}"
+      - --selector
+      - app.kubernetes.io/component=opentelemetry-collector
+  when:
+    - elastic_secret_exists | bool
+    - not (elastic_secret_matches | bool)
+
+- name: Wait for the operator to create the node collector DaemonSet
+  ansible.builtin.command: kubectl get daemonset --namespace {{ otel_operator_namespace }} --output name
+  register: otel_daemonsets
+  changed_when: false
+  until: otel_daemonsets.stdout_lines | length > 0
+  retries: 36
+  delay: 5
+
+- name: Wait for the node collectors to be ready
+  ansible.builtin.command: kubectl rollout status {{ item }} --namespace {{ otel_operator_namespace }} --timeout=300s
+  loop: "{{ otel_daemonsets.stdout_lines }}"
+  changed_when: false
+
+- name: Read on how many nodes the node collectors run
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - daemonset
+      - --namespace
+      - "{{ otel_operator_namespace }}"
+      - --output
+      - jsonpath={.items[*].status.numberReady}
+  register: otel_daemonset_nodes
+  changed_when: false
+
+- name: Check that a node collector runs on every worker, the database node included
+  ansible.builtin.assert:
+    that: otel_daemonset_nodes.stdout.split() | map('int') | min >= groups['workers'] | length
+    fail_msg: >-
+      the OpenTelemetry node collectors run on {{ otel_daemonset_nodes.stdout }} nodes, fewer than
+      the {{ groups['workers'] | length }} workers; check collectors.daemon.tolerations in {{ otel_operator_values_file }}
+    quiet: true
+
+- name: Wait for the operator and the cluster collector Deployments
+  ansible.builtin.command: kubectl wait --for=condition=Available deployment --all --namespace {{ otel_operator_namespace }} --timeout=300s
+  changed_when: false
+
+- name: Find the EDOT Instrumentation resource
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - instrumentation
+      - --namespace
+      - "{{ otel_operator_namespace }}"
+      - --output
+      - jsonpath={.items[0].metadata.name}
+  register: otel_instrumentation_name
+  changed_when: false
+  until: otel_instrumentation_name.stdout | trim | length > 0
+  retries: 24
+  delay: 5
+
+- name: Read the Java injection annotation on the {{ airline_namespace }} namespace
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - namespace
+      - "{{ airline_namespace }}"
+      - --output
+      - jsonpath={.metadata.annotations.instrumentation\.opentelemetry\.io/inject-java}
+  register: airline_inject_current
+  changed_when: false
+
+- name: Enable EDOT Java auto-instrumentation on the {{ airline_namespace }} namespace only
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - annotate
+      - namespace
+      - "{{ airline_namespace }}"
+      - "instrumentation.opentelemetry.io/inject-java={{ otel_operator_namespace }}/{{ otel_instrumentation_name.stdout | trim }}"
+      - --overwrite
+  when: airline_inject_current.stdout != (otel_operator_namespace ~ '/' ~ (otel_instrumentation_name.stdout | trim))
+
+- name: Read any Java injection annotations on non-instrumented namespaces
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - namespace
+      - "{{ item }}"
+      - --output
+      - jsonpath={.metadata.annotations.instrumentation\.opentelemetry\.io/inject-java}
+  loop:
+    - postgres
+    - envoy-gateway-system
+  register: non_instrumented_annotations
+  changed_when: false
+
+- name: Ensure postgres and envoy-gateway-system carry no Java auto-instrumentation annotation
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - annotate
+      - namespace
+      - "{{ item.item }}"
+      - instrumentation.opentelemetry.io/inject-java-
+  loop: "{{ non_instrumented_annotations.results }}"
+  when: item.stdout | length > 0
+
+- name: Discover the node collector gRPC Service in {{ otel_operator_namespace }}
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - service
+      - --namespace
+      - "{{ otel_operator_namespace }}"
+      - --output
+      - json
+  register: otel_services_json
+  changed_when: false
+
+- name: Set the node collector OTLP gRPC endpoint for cluster workloads
+  ansible.builtin.set_fact:
+    otel_daemon_collector_endpoint: >-
+      {{ (daemon_svcs | first | default(any_otlp_svcs | first | default(otel_default_daemon_service)))
+         ~ '.' ~ otel_operator_namespace ~ '.svc:4317' }}
+  vars:
+    svc_items: "{{ (otel_services_json.stdout | from_json).items }}"
+    daemon_svcs: >-
+      {{ svc_items
+         | map(attribute='metadata.name')
+         | select('search', 'daemon.*collector')
+         | reject('search', 'headless|monitoring')
+         | list }}
+    any_otlp_svcs: >-
+      {{ svc_items
+         | map(attribute='metadata.name')
+         | select('search', 'collector$')
+         | reject('search', 'cluster|headless|monitoring')
+         | list }}

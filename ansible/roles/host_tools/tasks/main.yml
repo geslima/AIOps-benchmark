@@ -1,0 +1,44 @@
+- name: Look for kubectl and helm on this machine
+  ansible.builtin.shell: command -v {{ item }}
+  loop: [kubectl, helm]
+  register: host_tools_found
+  changed_when: false
+  failed_when: false
+
+- name: Stop if kubectl or helm is missing
+  ansible.builtin.assert:
+    that: host_tools_missing | length == 0
+    fail_msg: >-
+      {{ host_tools_missing | join(' and ') }} not found on this machine.
+      Install kubectl {{ kubernetes_minor }} (one minor version older or newer also works) and Helm 4;
+      the Requirements section of the README shows one way to do it.
+    quiet: true
+  vars:
+    host_tools_missing: "{{ host_tools_found.results | selectattr('rc', 'ne', 0) | map(attribute='item') | list }}"
+
+- name: Read the kubectl version
+  ansible.builtin.command: kubectl version --client --output json
+  register: host_kubectl_version
+  changed_when: false
+
+- name: Read the Helm version
+  ansible.builtin.command: helm version --short
+  register: host_helm_version
+  changed_when: false
+
+- name: Check that kubectl is within one minor version of the cluster
+  ansible.builtin.assert:
+    that: (kubectl_minor | int - cluster_minor | int) | abs <= 1
+    fail_msg: >-
+      kubectl is 1.{{ kubectl_minor }} but the cluster is {{ kubernetes_minor }};
+      the Kubernetes version skew policy supports a client at most one minor version away.
+    quiet: true
+  vars:
+    kubectl_minor: "{{ (host_kubectl_version.stdout | from_json).clientVersion.minor | regex_replace('[^0-9]', '') }}"
+    cluster_minor: "{{ kubernetes_minor.split('.')[1] }}"
+
+- name: Check that Helm is version 4
+  ansible.builtin.assert:
+    that: host_helm_version.stdout is match('v4\.')
+    fail_msg: "Helm is {{ host_helm_version.stdout }}; this guide needs Helm 4"
+    quiet: true

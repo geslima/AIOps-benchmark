@@ -1,0 +1,17 @@
+postgres_namespace:
+  apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: postgres
+    labels:
+      pod-security.kubernetes.io/enforce: restricted
+      pod-security.kubernetes.io/audit: restricted
+      pod-security.kubernetes.io/warn: restricted
+
+postgres_air_dump_path: "{{ downloads_dir }}/{{ postgres_air_dump_file }}"
+postgres_air_restore_dir: /var/lib/postgresql/data/restore
+postgres_air_restore_path: "{{ postgres_air_restore_dir }}/{{ postgres_air_dump_file }}"
+postgres_air_indexes_path: "{{ downloads_dir }}/{{ postgres_air_indexes_file }}"
+postgres_air_restore_marker: "restored from {{ postgres_air_dump_file }} sha256:{{ postgres_air_dump_sha256 }}"
+postgres_air_marker: "{{ postgres_air_restore_marker }}, indexes from indexes.sql sha256:{{ postgres_air_indexes_sha256 }}"
+postgres_air_index_pattern: '(?i)^create\s+(?:unique\s+)?index\s+(\w+)\s+on\s'

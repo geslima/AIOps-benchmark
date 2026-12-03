@@ -1,0 +1,96 @@
+- name: Add the Calico chart repository
+  ansible.builtin.command: helm repo add projectcalico https://docs.tigera.io/calico/charts
+  register: calico_repo
+  changed_when: "'has been added' in calico_repo.stdout"
+
+- name: Refresh the Calico chart repository
+  ansible.builtin.command: helm repo update projectcalico
+  changed_when: false
+
+- name: Check the Calico release
+  ansible.builtin.include_role:
+    name: helm_release
+    tasks_from: check
+  vars:
+    release_name: calico
+    release_namespace: tigera-operator
+    release_chart: projectcalico/tigera-operator
+    release_chart_name: tigera-operator
+    release_version: "{{ calico_version }}"
+    release_values_file: "{{ calico_values_file }}"
+
+- name: Render Calico's CRDs and admission policies
+  ansible.builtin.command: >-
+    helm template calico-crds projectcalico/projectcalico.org.v3
+    --version {{ calico_version }}
+    --api-versions admissionregistration.k8s.io/v1/MutatingAdmissionPolicy
+  register: calico_crds
+  changed_when: false
+
+- name: Split the CRDs from the admission policies
+  ansible.builtin.set_fact:
+    calico_crd_list: "{{ {'apiVersion': 'v1', 'kind': 'List', 'items': calico_docs | selectattr('kind', 'equalto', 'CustomResourceDefinition') | list} | to_json }}"
+    calico_policy_list: "{{ {'apiVersion': 'v1', 'kind': 'List', 'items': calico_docs | rejectattr('kind', 'equalto', 'CustomResourceDefinition') | list} | to_json }}"
+    calico_policy_count: "{{ calico_docs | rejectattr('kind', 'equalto', 'CustomResourceDefinition') | list | length }}"
+  vars:
+    calico_docs: "{{ calico_crds.stdout | from_yaml_all | select | list }}"
+
+- name: Compare Calico's CRDs with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ calico_crd_list }}"
+  register: calico_crds_diff
+  changed_when: false
+  failed_when: calico_crds_diff.rc > 1
+
+- name: Install or update Calico's CRDs
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ calico_crd_list }}"
+  when: calico_crds_diff.rc == 1
+
+- name: Look for Calico's admission policies in the cluster
+  ansible.builtin.command: kubectl get --ignore-not-found --output name -f -
+  args:
+    stdin: "{{ calico_policy_list }}"
+  register: calico_policies_present
+  changed_when: false
+
+- name: Install or update Calico's admission policies
+  ansible.builtin.command: kubectl apply --server-side --force-conflicts -f -
+  args:
+    stdin: "{{ calico_policy_list }}"
+  when: >-
+    calico_policies_present.stdout_lines | length < calico_policy_count | int
+    or helm_release_outdated | bool
+
+- name: Install or update the Tigera operator
+  ansible.builtin.include_role:
+    name: helm_release
+  vars:
+    release_name: calico
+    release_namespace: tigera-operator
+    release_chart: projectcalico/tigera-operator
+    release_chart_name: tigera-operator
+    release_version: "{{ calico_version }}"
+    release_values_file: "{{ calico_values_file }}"
+
+- name: Wait for Calico to report itself available
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - tigerastatus
+      - calico
+      - --output
+      - jsonpath={.status.conditions[?(@.type=="Available")].status}
+  register: calico_status
+  changed_when: false
+  failed_when: false
+  until: calico_status.stdout == "True"
+  retries: 60
+  delay: 5
+
+- name: Wait for every node to be Ready
+  ansible.builtin.command: kubectl wait --for=condition=Ready nodes --all --timeout=300s
+  changed_when: false

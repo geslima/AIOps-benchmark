@@ -1,0 +1,32 @@
+- name: Add the metrics-server chart repository
+  ansible.builtin.command: helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
+  register: metrics_server_repo
+  changed_when: "'has been added' in metrics_server_repo.stdout"
+
+- name: Refresh the metrics-server chart repository
+  ansible.builtin.command: helm repo update metrics-server
+  changed_when: false
+
+- name: Install or update metrics-server
+  ansible.builtin.include_role:
+    name: helm_release
+  vars:
+    release_name: metrics-server
+    release_namespace: kube-system
+    release_chart: metrics-server/metrics-server
+    release_chart_name: metrics-server
+    release_version: "{{ metrics_server_version }}"
+    release_values_file: "{{ metrics_server_values_file }}"
+
+- name: Wait for the metrics API to be available
+  ansible.builtin.command: kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+  changed_when: false
+
+- name: Wait for metrics from every node
+  ansible.builtin.command: kubectl top nodes --no-headers
+  register: metrics_server_top
+  changed_when: false
+  failed_when: false
+  until: metrics_server_top.rc == 0 and metrics_server_top.stdout_lines | length == groups['cluster'] | length
+  retries: 24
+  delay: 5

@@ -1,0 +1,247 @@
+- name: Check that the host uses cgroup v2
+  ansible.builtin.command: stat -fc %T /sys/fs/cgroup
+  register: cgroup_fs
+  changed_when: false
+  failed_when: cgroup_fs.stdout != "cgroup2fs"
+
+- name: Check that no swap is active
+  ansible.builtin.command: tail -n +2 /proc/swaps
+  register: active_swap
+  changed_when: false
+  failed_when: active_swap.stdout | length > 0
+
+- name: Upgrade every installed package
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: dist
+    autoremove: true
+
+- name: Check whether a reboot is needed
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: reboot_required
+
+- name: Reboot after the upgrade
+  ansible.builtin.reboot:
+  when: reboot_required.stat.exists
+
+- name: Install the packages Kubernetes expects on the host
+  ansible.builtin.apt:
+    name:
+      - conntrack
+      - socat
+      - ethtool
+      - iptables
+      - ca-certificates
+      - curl
+      - openssl
+    state: present
+
+- name: Load the kernel modules at boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/kubernetes.conf
+    content: |
+      overlay
+      br_netfilter
+    mode: "0644"
+
+- name: Load the kernel modules now
+  ansible.builtin.command: modprobe {{ item }}
+  changed_when: false
+  loop:
+    - overlay
+    - br_netfilter
+
+- name: Set the network sysctls Kubernetes needs
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/90-kubernetes.conf
+    content: |
+      net.bridge.bridge-nf-call-iptables = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+      net.ipv4.ip_forward = 1
+    mode: "0644"
+  notify: Apply sysctls
+
+- name: Apply the sysctls before going further
+  ansible.builtin.meta: flush_handlers
+
+- name: Download containerd
+  ansible.builtin.get_url:
+    url: "https://github.com/containerd/containerd/releases/download/v{{ containerd_version }}/containerd-{{ containerd_version }}-linux-amd64.tar.gz"
+    checksum: "sha256:https://github.com/containerd/containerd/releases/download/v{{ containerd_version }}/containerd-{{ containerd_version }}-linux-amd64.tar.gz.sha256sum"
+    dest: "/usr/local/src/containerd-{{ containerd_version }}-linux-amd64.tar.gz"
+    mode: "0644"
+
+- name: Install containerd under /usr/local
+  ansible.builtin.unarchive:
+    src: "/usr/local/src/containerd-{{ containerd_version }}-linux-amd64.tar.gz"
+    dest: /usr/local
+    remote_src: true
+  notify: Restart containerd
+
+- name: Install the containerd systemd unit
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/containerd/containerd/v{{ containerd_version }}/containerd.service"
+    dest: /etc/systemd/system/containerd.service
+    mode: "0644"
+  notify: Restart containerd
+
+- name: Install runc
+  ansible.builtin.get_url:
+    url: "https://github.com/opencontainers/runc/releases/download/v{{ runc_version }}/runc.amd64"
+    checksum: "sha256:https://github.com/opencontainers/runc/releases/download/v{{ runc_version }}/runc.sha256sum"
+    dest: /usr/local/sbin/runc
+    mode: "0755"
+
+- name: Create the CNI plugins directory
+  ansible.builtin.file:
+    path: /opt/cni/bin
+    state: directory
+    mode: "0755"
+
+- name: Download the CNI plugins
+  ansible.builtin.get_url:
+    url: "https://github.com/containernetworking/plugins/releases/download/v{{ cni_plugins_version }}/cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz"
+    checksum: "sha256:https://github.com/containernetworking/plugins/releases/download/v{{ cni_plugins_version }}/cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz.sha256"
+    dest: "/usr/local/src/cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz"
+    mode: "0644"
+
+- name: Install the CNI plugins once for this version
+  ansible.builtin.unarchive:
+    src: "/usr/local/src/cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz"
+    dest: /opt/cni/bin
+    remote_src: true
+    creates: "/opt/cni/bin/.cni-plugins-v{{ cni_plugins_version }}"
+
+- name: Record which CNI plugins version was installed
+  ansible.builtin.copy:
+    dest: "/opt/cni/bin/.cni-plugins-v{{ cni_plugins_version }}"
+    content: "Installed from cni-plugins-linux-amd64-v{{ cni_plugins_version }}.tgz; Calico may replace some of these binaries with its own.\n"
+    mode: "0644"
+
+- name: Create the containerd configuration directory
+  ansible.builtin.file:
+    path: /etc/containerd
+    state: directory
+    mode: "0755"
+
+- name: Generate the default containerd configuration
+  ansible.builtin.shell: /usr/local/bin/containerd config default > /etc/containerd/config.toml
+  args:
+    creates: /etc/containerd/config.toml
+  notify: Restart containerd
+
+- name: Make runc use the systemd cgroup driver
+  ansible.builtin.replace:
+    path: /etc/containerd/config.toml
+    regexp: '^(\s*)SystemdCgroup = false'
+    replace: '\1SystemdCgroup = true'
+  notify: Restart containerd
+
+- name: Read back the cgroup driver setting
+  ansible.builtin.command: grep -c "SystemdCgroup = true" /etc/containerd/config.toml
+  register: systemd_cgroup
+  changed_when: false
+  failed_when: false
+
+- name: Confirm the systemd cgroup driver is set
+  ansible.builtin.assert:
+    that: systemd_cgroup.stdout | int > 0
+    fail_msg: "SystemdCgroup = true is missing from /etc/containerd/config.toml; check the runc options section"
+    quiet: true
+
+- name: Point crictl at containerd
+  ansible.builtin.copy:
+    dest: /etc/crictl.yaml
+    content: |
+      runtime-endpoint: unix:///run/containerd/containerd.sock
+      image-endpoint: unix:///run/containerd/containerd.sock
+      timeout: 10
+    mode: "0644"
+
+- name: Start containerd at boot
+  ansible.builtin.systemd_service:
+    name: containerd
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Apply any pending containerd restart
+  ansible.builtin.meta: flush_handlers
+
+- name: Create the APT keyrings directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Add the Kubernetes package signing key
+  ansible.builtin.get_url:
+    url: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_minor }}/deb/Release.key"
+    dest: /etc/apt/keyrings/kubernetes.asc
+    mode: "0644"
+
+- name: Add the Kubernetes {{ kubernetes_minor }} package repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/kubernetes.sources
+    content: |
+      Types: deb
+      URIs: https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_minor }}/deb/
+      Suites: /
+      Signed-By: /etc/apt/keyrings/kubernetes.asc
+    mode: "0644"
+  register: kubernetes_repo
+
+- name: Install kubelet, kubeadm and kubectl
+  ansible.builtin.apt:
+    name:
+      - "kubelet{{ kubernetes_pin }}"
+      - "kubeadm{{ kubernetes_pin }}"
+      - "kubectl{{ kubernetes_pin }}"
+    update_cache: "{{ kubernetes_repo.changed }}"
+    allow_change_held_packages: true
+    state: present
+  vars:
+    kubernetes_pin: "{{ ('=' ~ kubernetes_package_version) if kubernetes_package_version else '' }}"
+
+- name: Hold the Kubernetes packages at this version
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: [kubelet, kubeadm, kubectl]
+
+- name: Find the pause image this kubeadm version expects
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubeadm config images list --kubernetes-version "$(kubeadm version -o short)" | grep '/pause:'
+  args:
+    executable: /bin/bash
+  register: pause_image
+  changed_when: false
+
+- name: Use the same pause image in containerd
+  ansible.builtin.replace:
+    path: /etc/containerd/config.toml
+    regexp: '^(\s*)sandbox = .*$'
+    replace: "\\1sandbox = '{{ pause_image.stdout }}'"
+  notify: Restart containerd
+
+- name: Read back the pause image setting
+  ansible.builtin.command: grep -c "sandbox = '{{ pause_image.stdout }}'" /etc/containerd/config.toml
+  register: sandbox_setting
+  changed_when: false
+  failed_when: false
+
+- name: Confirm containerd uses the kubeadm pause image
+  ansible.builtin.assert:
+    that: sandbox_setting.stdout | int > 0
+    fail_msg: "the sandbox image in /etc/containerd/config.toml is not {{ pause_image.stdout }}; check the pinned_images section"
+    quiet: true
+
+- name: Apply the pause image change before kubelet starts
+  ansible.builtin.meta: flush_handlers
+
+- name: Start kubelet at boot
+  ansible.builtin.systemd_service:
+    name: kubelet
+    enabled: true

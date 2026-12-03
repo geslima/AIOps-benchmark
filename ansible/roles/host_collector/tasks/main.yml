@@ -1,0 +1,102 @@
+- name: Choose where the collector sends its data
+  ansible.builtin.set_fact:
+    host_collector_export: "{{ 'elastic' if elastic_otlp_endpoint | default('') | length > 0 and elastic_api_key | default('') | length > 0 else 'debug' }}"
+
+- name: Find the persistent journal
+  ansible.builtin.stat:
+    path: /var/log/journal
+  register: host_collector_persistent_journal
+
+- name: Choose the journal directory to read
+  ansible.builtin.set_fact:
+    host_collector_journal_dir: "{{ '/var/log/journal' if host_collector_persistent_journal.stat.isdir | default(false) else '/run/log/journal' }}"
+
+- name: Create the collector group
+  ansible.builtin.group:
+    name: otelcol-contrib
+    system: true
+
+- name: Create the collector user
+  ansible.builtin.user:
+    name: otelcol-contrib
+    group: otelcol-contrib
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Create the collector directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: otelcol-contrib
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /etc/otelcol-contrib, owner: root, mode: "0750" }
+    - { path: /var/lib/otelcol-contrib, owner: otelcol-contrib, mode: "0750" }
+    - { path: /etc/systemd/system/otelcol-contrib.service.d, owner: root, mode: "0755" }
+
+- name: Write the collector configuration
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/otelcol-contrib/config.yaml
+    owner: root
+    group: otelcol-contrib
+    mode: "0640"
+  notify: Restart the host collector
+
+- name: Write the collector environment, with the Elastic API key
+  ansible.builtin.template:
+    src: otelcol-contrib.conf.j2
+    dest: /etc/otelcol-contrib/otelcol-contrib.conf
+    owner: root
+    group: otelcol-contrib
+    mode: "0640"
+  no_log: true
+  notify: Restart the host collector
+
+- name: Let the collector read the journal and cap its memory
+  ansible.builtin.template:
+    src: lab.conf.j2
+    dest: /etc/systemd/system/otelcol-contrib.service.d/lab.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart the host collector
+
+- name: Download the collector package
+  ansible.builtin.get_url:
+    url: "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v{{ otelcol_version }}/otelcol-contrib_{{ otelcol_version }}_linux_amd64.deb"
+    dest: "/var/cache/otelcol-contrib_{{ otelcol_version }}_linux_amd64.deb"
+    checksum: "sha256:{{ otelcol_deb_sha256 }}"
+    mode: "0644"
+
+- name: Install the collector package, keeping the configuration above
+  ansible.builtin.apt:
+    deb: "/var/cache/otelcol-contrib_{{ otelcol_version }}_linux_amd64.deb"
+    dpkg_options: force-confdef,force-confold
+  notify: Restart the host collector
+
+- name: Check the collector configuration
+  ansible.builtin.command: otelcol-contrib validate --config=/etc/otelcol-contrib/config.yaml
+  changed_when: false
+
+- name: Apply configuration changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Start the collector at boot
+  ansible.builtin.systemd_service:
+    name: otelcol-contrib
+    state: started
+    enabled: true
+
+- name: Wait for the collector to report healthy
+  ansible.builtin.uri:
+    url: http://127.0.0.1:13133/
+    status_code: 200
+  register: host_collector_health
+  until: host_collector_health.status == 200
+  retries: 12
+  delay: 5

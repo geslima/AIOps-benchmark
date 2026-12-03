@@ -1,0 +1,80 @@
+- name: Check that the inventory has the network prefix
+  ansible.builtin.assert:
+    that: lab_network_prefix is defined
+    fail_msg: "lab_network_prefix is not set in ansible/inventory.ini; run 'sudo ./lab-vms.sh inventory' to write it"
+    quiet: true
+
+- name: Render the Gateway API and Envoy Gateway CRDs
+  ansible.builtin.command: >-
+    helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm
+    --version {{ envoy_gateway_version }}
+    --set crds.gatewayAPI.enabled=true
+    --set crds.envoyGateway.enabled=true
+  register: envoy_gateway_crds
+  changed_when: false
+
+- name: Compare the Gateway API and Envoy Gateway CRDs with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ envoy_gateway_crds.stdout }}"
+  register: envoy_gateway_crds_diff
+  changed_when: false
+  failed_when: envoy_gateway_crds_diff.rc > 1
+
+- name: Install or update the Gateway API and Envoy Gateway CRDs
+  ansible.builtin.command: kubectl apply --server-side --force-conflicts -f -
+  args:
+    stdin: "{{ envoy_gateway_crds.stdout }}"
+  when: envoy_gateway_crds_diff.rc == 1
+
+- name: Install or update Envoy Gateway
+  ansible.builtin.include_role:
+    name: helm_release
+  vars:
+    release_name: eg
+    release_namespace: envoy-gateway-system
+    release_chart: oci://docker.io/envoyproxy/gateway-helm
+    release_chart_name: gateway-helm
+    release_version: "{{ envoy_gateway_version }}"
+    release_values_file: "{{ envoy_gateway_values_file }}"
+    release_extra_args: --skip-crds
+
+- name: Compare the lab gateway with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', envoy_gateway_manifest_template) }}"
+  register: envoy_gateway_diff
+  changed_when: false
+  failed_when: false
+  until: envoy_gateway_diff.rc in [0, 1]
+  retries: 12
+  delay: 5
+
+- name: Create or update the lab gateway
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', envoy_gateway_manifest_template) }}"
+  when: envoy_gateway_diff.rc == 1
+
+- name: Wait for the lab gateway to be programmed
+  ansible.builtin.command: kubectl wait --for=condition=Programmed gateway/lab --namespace envoy-gateway-system --timeout=300s
+  changed_when: false
+
+- name: Read the address of the lab gateway
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - gateway/lab
+      - --namespace
+      - envoy-gateway-system
+      - --output
+      - jsonpath={.status.addresses[*].value}
+  register: envoy_gateway_address
+  changed_when: false
+
+- name: Check that the gateway got the reserved address
+  ansible.builtin.assert:
+    that: gateway_address in envoy_gateway_address.stdout.split()
+    fail_msg: "the gateway has '{{ envoy_gateway_address.stdout }}' instead of {{ gateway_address }}; check the MetalLB pool and the EnvoyProxy service annotation"
+    quiet: true

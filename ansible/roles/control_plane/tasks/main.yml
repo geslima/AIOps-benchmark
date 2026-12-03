@@ -1,0 +1,68 @@
+- name: Read the installed kubeadm version
+  ansible.builtin.command: kubeadm version -o short
+  register: kubeadm_version
+  changed_when: false
+
+- name: Write the kubeadm configuration
+  ansible.builtin.template:
+    src: kubeadm-config.yaml.j2
+    dest: /etc/kubernetes/kubeadm-config.yaml
+    mode: "0600"
+
+- name: Check the configuration against the kubeadm schema
+  ansible.builtin.command: kubeadm config validate --config /etc/kubernetes/kubeadm-config.yaml
+  changed_when: false
+
+- name: Pull the control plane images
+  ansible.builtin.command: kubeadm config images pull --config /etc/kubernetes/kubeadm-config.yaml
+  args:
+    creates: /etc/kubernetes/admin.conf
+
+- name: Initialise the cluster
+  ansible.builtin.command: kubeadm init --config /etc/kubernetes/kubeadm-config.yaml
+  args:
+    creates: /etc/kubernetes/admin.conf
+  register: kubeadm_init
+
+- name: Save the kubeadm init output on the node
+  ansible.builtin.copy:
+    dest: /var/log/kubeadm-init.log
+    content: "{{ kubeadm_init.stdout }}\n"
+    mode: "0600"
+  when: kubeadm_init is changed
+
+- name: Create .kube for {{ cluster_admin_user }}
+  ansible.builtin.file:
+    path: "/home/{{ cluster_admin_user }}/.kube"
+    state: directory
+    owner: "{{ cluster_admin_user }}"
+    group: "{{ cluster_admin_user }}"
+    mode: "0700"
+
+- name: Give {{ cluster_admin_user }} a kubeconfig on the control plane
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: "/home/{{ cluster_admin_user }}/.kube/config"
+    remote_src: true
+    owner: "{{ cluster_admin_user }}"
+    group: "{{ cluster_admin_user }}"
+    mode: "0600"
+
+- name: Copy the kubeconfig to this machine
+  ansible.builtin.fetch:
+    src: /etc/kubernetes/admin.conf
+    dest: "{{ kubeconfig_local_path }}"
+    flat: true
+
+- name: Keep the local kubeconfig private
+  ansible.builtin.file:
+    path: "{{ kubeconfig_local_path }}"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+
+- name: Create a join command for the workers
+  ansible.builtin.command: kubeadm token create --ttl 30m --print-join-command
+  register: join_command
+  changed_when: false
+  no_log: true

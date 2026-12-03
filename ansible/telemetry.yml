@@ -1,0 +1,52 @@
+- name: Read the Elastic settings and update the host collectors when run standalone
+  hosts: cluster
+  become: true
+  tasks:
+    - name: Read the Elastic settings
+      ansible.builtin.include_role:
+        name: elastic_settings
+      when: elastic_otlp_endpoint is not defined or (elastic_ask_key | bool)
+
+    - name: Configure the host telemetry collector
+      ansible.builtin.include_role:
+        name: host_collector
+      when: host_collector_export is not defined or (elastic_ask_key | bool)
+
+- name: Install the OpenTelemetry operator with EDOT and the PostgreSQL metrics collector
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  environment:
+    KUBECONFIG: "{{ kubeconfig_local_path }}"
+  vars:
+    elastic_settings_host: "{{ hostvars[groups['control_plane'][0]] }}"
+    elastic_otlp_endpoint: "{{ elastic_settings_host.elastic_otlp_endpoint | default('') }}"
+    elastic_api_key: "{{ elastic_settings_host.elastic_api_key | default('') }}"
+    elastic_enabled: "{{ elastic_otlp_endpoint | length > 0 and elastic_api_key | length > 0 }}"
+  pre_tasks:
+    - name: Say whether the cluster's telemetry goes to Elastic
+      ansible.builtin.debug:
+        msg: >-
+          {{ 'Installing the OpenTelemetry operator with EDOT, sending to ' ~ elastic_otlp_endpoint
+             if elastic_enabled | bool
+             else 'No Elastic OTLP endpoint or API key, so the OpenTelemetry operator and the PostgreSQL metrics collector are not installed.' }}
+
+    - name: Check the tools on this machine
+      ansible.builtin.include_role:
+        name: host_tools
+      when: elastic_enabled | bool
+
+    - name: Check the access to the cluster
+      ansible.builtin.include_role:
+        name: cluster_access
+      when: elastic_enabled | bool
+  tasks:
+    - name: Install the OpenTelemetry operator with EDOT
+      ansible.builtin.include_role:
+        name: otel_operator
+      when: elastic_enabled | bool
+
+    - name: Install the PostgreSQL metrics collector
+      ansible.builtin.include_role:
+        name: postgres_metrics
+      when: elastic_enabled | bool

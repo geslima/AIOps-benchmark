@@ -1,0 +1,13 @@
+- name: Check the {{ release_name }} release
+  ansible.builtin.include_tasks: check.yml
+
+- name: Install or update the {{ release_name }} release
+  ansible.builtin.command: >-
+    helm upgrade --install {{ release_name }} {{ release_chart }}
+    --version {{ release_version }}
+    --namespace {{ release_namespace }} --create-namespace
+    --server-side=false
+    --values {{ release_values_file }}
+    --wait --timeout 5m
+    {{ release_extra_args | default('') }}
+  when: helm_release_outdated | bool or helm_release_values_changed | bool

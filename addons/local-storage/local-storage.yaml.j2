@@ -1,0 +1,36 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-disk
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+{% for host in groups['cluster'] %}
+{% for disk in hostvars[host].data_disks | default([]) %}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ host }}-{{ disk.name }}
+  labels:
+    lab/disk: {{ disk.name }}
+spec:
+  capacity:
+    storage: {{ disk.capacity }}
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-disk
+  local:
+    path: {{ data_disks_root }}/{{ disk.name }}/volume
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - {{ host }}
+{% endfor %}
+{% endfor %}

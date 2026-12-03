@@ -1,0 +1,129 @@
+{% set postgres_metrics_config %}
+receivers:
+  postgresql:
+    endpoint: postgres.postgres.svc:5432
+    transport: tcp
+    username: ${env:POSTGRES_USER}
+    password: ${env:POSTGRES_PASSWORD}
+    databases:
+      - postgres_air
+    collection_interval: {{ postgres_metrics_interval }}
+    tls:
+      insecure: true
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 100
+  resource:
+    attributes:
+      - key: k8s.cluster.name
+        value: {{ cluster_name }}
+        action: upsert
+  batch: {}
+
+exporters:
+  otlp_grpc/node:
+    endpoint: {{ otel_daemon_collector_endpoint }}
+    tls:
+      insecure: true
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [postgresql]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp_grpc/node]
+{% endset %}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-metrics
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: postgres-metrics
+data:
+  config.yaml: |
+    {{ postgres_metrics_config | trim | indent(4) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-metrics
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: postgres-metrics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres-metrics
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres-metrics
+      annotations:
+        lab/config-sha256: {{ postgres_metrics_config | hash('sha256') }}
+    spec:
+      nodeSelector:
+        lab/role: app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: otelcol
+          image: {{ postgres_metrics_image }}
+          args:
+            - --config=/etc/otelcol/config.yaml
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ postgres_metrics_secret }}
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ postgres_metrics_secret }}
+                  key: password
+          ports:
+            - name: health
+              containerPort: 13133
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: health
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: health
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /etc/otelcol
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: postgres-metrics

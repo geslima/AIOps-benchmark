@@ -1,0 +1,89 @@
+- name: Generate the password of the monitoring user, only the first time
+  ansible.builtin.set_fact:
+    postgres_metrics_password: "{{ lookup('ansible.builtin.password', postgres_metrics_password_file, length=32, chars=['ascii_letters', 'digits']) }}"
+  no_log: true
+
+- name: Keep the password file private
+  ansible.builtin.file:
+    path: "{{ postgres_metrics_password_file }}"
+    mode: "0600"
+
+- name: Look for the monitoring user in PostgreSQL
+  ansible.builtin.command:
+    argv: "{{ postgres_metrics_psql + ['--command', \"select count(*) from pg_roles where rolname = '\" ~ postgres_metrics_user ~ \"'\"] }}"
+  register: postgres_metrics_role
+  changed_when: false
+
+- name: Create the monitoring user {{ postgres_metrics_user }}
+  ansible.builtin.command:
+    argv: "{{ ['kubectl', 'exec', '--stdin'] + postgres_exec[2:] + ['psql', '--username', 'postgres', '--set', 'ON_ERROR_STOP=1', '--quiet'] }}"
+    stdin: "CREATE ROLE {{ postgres_metrics_user }} LOGIN PASSWORD '{{ postgres_metrics_password }}';"
+  no_log: true
+  when: postgres_metrics_role.stdout == "0"
+
+- name: Read the privileges of {{ postgres_metrics_user }}
+  ansible.builtin.command:
+    argv: "{{ postgres_metrics_psql + ['--command', postgres_metrics_state_query] }}"
+  register: postgres_metrics_privileges
+  changed_when: false
+
+- name: Give {{ postgres_metrics_user }} the pg_monitor role and nothing else
+  ansible.builtin.command:
+    argv: "{{ ['kubectl', 'exec', '--stdin'] + postgres_exec[2:] + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--set', 'ON_ERROR_STOP=1', '--quiet', '--single-transaction'] }}"
+    stdin: "{{ postgres_metrics_grants }}"
+  when: postgres_metrics_privileges.stdout != "t"
+
+- name: Check the privileges of {{ postgres_metrics_user }} again
+  ansible.builtin.command:
+    argv: "{{ postgres_metrics_psql + ['--command', postgres_metrics_state_query] }}"
+  register: postgres_metrics_privileges_after
+  changed_when: false
+  when: postgres_metrics_privileges.stdout != "t"
+
+- name: Stop if {{ postgres_metrics_user }} does not have exactly the expected privileges
+  ansible.builtin.assert:
+    that: postgres_metrics_privileges_after.stdout == "t"
+    fail_msg: "{{ postgres_metrics_user }} still does not have exactly the pg_monitor role and CONNECT on postgres and postgres_air"
+    quiet: true
+  when: postgres_metrics_privileges.stdout != "t"
+
+- name: Look for the secret of the PostgreSQL metrics collector
+  ansible.builtin.command: kubectl get secret {{ postgres_metrics_secret }} --namespace postgres --ignore-not-found --output name
+  register: postgres_metrics_secret_found
+  changed_when: false
+
+- name: Create the secret of the PostgreSQL metrics collector
+  ansible.builtin.command: kubectl create -f -
+  args:
+    stdin: "{{ postgres_metrics_secret_manifest | to_json }}"
+  vars:
+    postgres_metrics_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ postgres_metrics_secret }}"
+        namespace: postgres
+      type: Opaque
+      stringData:
+        username: "{{ postgres_metrics_user }}"
+        password: "{{ postgres_metrics_password }}"
+  no_log: true
+  when: postgres_metrics_secret_found.stdout == ""
+
+- name: Compare the PostgreSQL metrics collector with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', postgres_metrics_manifest_template) }}"
+  register: postgres_metrics_diff
+  changed_when: false
+  failed_when: postgres_metrics_diff.rc > 1
+
+- name: Create or update the PostgreSQL metrics collector
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', postgres_metrics_manifest_template) }}"
+  when: postgres_metrics_diff.rc == 1
+
+- name: Wait for the PostgreSQL metrics collector to be ready
+  ansible.builtin.command: kubectl rollout status deployment/postgres-metrics --namespace postgres --timeout=300s
+  changed_when: false

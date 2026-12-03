@@ -1,0 +1,39 @@
+clusterName: lab
+
+opentelemetry-operator:
+  admissionWebhooks:
+    certManager:
+      enabled: false
+    autoGenerateCert:
+      enabled: true
+      recreate: false
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: lab/role
+                operator: NotIn
+                values:
+                  - db
+
+collectors:
+  daemon:
+    presets:
+      hostMetrics:
+        enabled: false
+    tolerations:
+      - key: lab/role
+        operator: Equal
+        value: db
+        effect: NoSchedule
+  cluster:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: lab/role
+                  operator: NotIn
+                  values:
+                    - db

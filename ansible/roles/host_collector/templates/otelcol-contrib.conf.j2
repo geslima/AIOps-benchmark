@@ -1,0 +1,4 @@
+OTELCOL_OPTIONS="--config=/etc/otelcol-contrib/config.yaml"
+{% if host_collector_export == 'elastic' %}
+ELASTIC_API_KEY={{ elastic_api_key }}
+{% endif %}

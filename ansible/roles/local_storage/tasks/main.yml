@@ -1,0 +1,34 @@
+- name: Compare the local storage class and volumes with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', local_storage_template) }}"
+  register: local_storage_diff
+  changed_when: false
+  failed_when: local_storage_diff.rc > 1
+
+- name: Create or update the local storage class and volumes
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', local_storage_template) }}"
+  when: local_storage_diff.rc == 1
+
+- name: Read the state of the local volumes
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - pv
+      - --selector
+      - lab/disk
+      - --output
+      - jsonpath={range .items[*]}{.metadata.name}={.status.phase}{"\n"}{end}
+  register: local_storage_volumes
+  changed_when: false
+
+- name: Check that every local volume is available or in use
+  ansible.builtin.assert:
+    that:
+      - local_storage_volumes.stdout_lines | length == groups['cluster'] | map('extract', hostvars, 'data_disks') | flatten | length
+      - local_storage_volumes.stdout_lines | map('regex_replace', '^.*=', '') | reject('in', ['Available', 'Bound']) | list | length == 0
+    fail_msg: "unexpected local volumes: {{ local_storage_volumes.stdout_lines | join(', ') }}"
+    quiet: true

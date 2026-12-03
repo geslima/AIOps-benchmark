@@ -1,0 +1,14 @@
+- name: Look for the kubeconfig written by site.yml
+  ansible.builtin.stat:
+    path: "{{ kubeconfig_local_path }}"
+  register: cluster_access_kubeconfig
+
+- name: Stop if the kubeconfig is missing
+  ansible.builtin.assert:
+    that: cluster_access_kubeconfig.stat.exists
+    fail_msg: "{{ kubeconfig_local_path }} is missing; run site.yml first, or see 'Generated files' in the README"
+    quiet: true
+
+- name: Check that the cluster answers
+  ansible.builtin.command: kubectl get nodes
+  changed_when: false

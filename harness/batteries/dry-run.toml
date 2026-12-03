@@ -1,0 +1,34 @@
+name = "dry-run"
+mcp_runs = 1
+baseline_runs = 0
+seed = 20261202
+
+models = [
+  "gemini-4-hydrogen",
+  "gpt-6-luna",
+  "claude-haiku-5-5",
+  "amazon-ergo-1-0",
+  "muse-wonder-1-0",
+  "qwen4-max",
+  "hy4-flash",
+  "kimi-k3-1-pro",
+  "glm-5-3-flash",
+  "deepseek-flash",
+  "minimax-m3-1-flash",
+]
+
+[window]
+start = 2026-12-03T14:00:00Z
+end = 2026-12-03T14:22:00Z
+
+[prompts]
+system_mcp = "prompts/system-mcp.md"
+system_baseline = "prompts/system-baseline.md"
+user = "prompts/user.md"
+
+[limits]
+requests = 4
+tool_calls = 6
+total_tokens = 500000
+seconds = 900
+dollars = 2.0

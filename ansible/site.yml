@@ -1,0 +1,67 @@
+- name: Check the tools on this machine
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - host_tools
+
+- name: Get the Elastic settings
+  hosts: cluster
+  become: true
+  roles:
+    - elastic_settings
+
+- name: Prepare every node
+  hosts: cluster
+  become: true
+  roles:
+    - common
+
+- name: Prepare the data disks
+  hosts: cluster
+  become: true
+  roles:
+    - data_disks
+
+- name: Install the host telemetry collector
+  hosts: cluster
+  become: true
+  roles:
+    - host_collector
+
+- name: Initialise the control plane
+  hosts: control_plane
+  become: true
+  roles:
+    - control_plane
+
+- name: Join the workers
+  hosts: workers
+  serial: 1
+  become: true
+  roles:
+    - workers
+
+- name: Approve the kubelet serving certificates
+  hosts: control_plane
+  become: true
+  roles:
+    - serving_certs
+
+- name: Label and taint the nodes
+  hosts: control_plane
+  become: true
+  roles:
+    - node_config
+
+- name: Install the cluster add-ons
+  ansible.builtin.import_playbook: addons.yml
+
+- name: Install PostgreSQL, restore the postgres_air database and create the application's database user
+  ansible.builtin.import_playbook: database.yml
+
+- name: Install the OpenTelemetry operator with EDOT and the PostgreSQL metrics collector
+  ansible.builtin.import_playbook: telemetry.yml
+
+- name: Install the airline-api application
+  ansible.builtin.import_playbook: application.yml

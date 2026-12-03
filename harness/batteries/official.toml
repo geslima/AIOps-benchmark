@@ -1,0 +1,51 @@
+name = "official"
+mcp_runs = 3
+baseline_runs = 1
+seed = 20261202
+
+models = [
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
+  "gpt-6-2-astra",
+  "gpt-6-2-sol",
+  "gpt-6-1-terra",
+  "gpt-6-luna",
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+  "amazon-ergo-1-0",
+  "muse-wonder-1-0",
+  "qwen4-max",
+  "hy4",
+  "hy4-flash",
+  "kimi-k3-1-pro",
+  "glm-5-4",
+  "glm-5-3-flash",
+  "deepseek-flash",
+  "minimax-m3-1-flash",
+]
+
+mcp_tools = [
+  "platform.core.list_indices",
+  "platform.core.get_index_mapping",
+  "platform.core.execute_esql",
+  "platform.core.get_document_by_id",
+]
+
+[window]
+start = 2026-12-03T14:00:00Z
+end = 2026-12-03T14:22:00Z
+
+[prompts]
+system_mcp = "prompts/system-mcp.md"
+system_baseline = "prompts/system-baseline.md"
+user = "prompts/user.md"
+
+[limits]
+requests = 40
+tool_calls = 80
+total_tokens = 4000000
+seconds = 2400
+dollars = 5.0

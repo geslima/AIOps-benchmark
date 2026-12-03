@@ -1,0 +1,95 @@
+extensions:
+  health_check:
+    endpoint: 127.0.0.1:13133
+  file_storage:
+    directory: /var/lib/otelcol-contrib
+
+receivers:
+  hostmetrics:
+    collection_interval: {{ host_metrics_interval }}
+    scrapers:
+      cpu:
+        metrics:
+          system.cpu.utilization:
+            enabled: true
+      memory:
+        metrics:
+          system.memory.utilization:
+            enabled: true
+      load:
+      paging:
+      processes:
+      disk:
+        include:
+          devices: ["^vd[a-z]+$"]
+          match_type: regexp
+      filesystem:
+        include_mount_points:
+          mount_points: ["^/$", "^{{ data_disks_root }}/"]
+          match_type: regexp
+        metrics:
+          system.filesystem.utilization:
+            enabled: true
+      network:
+        include:
+          interfaces: ["^en"]
+          match_type: regexp
+
+  journald/kernel:
+    directory: {{ host_collector_journal_dir }}
+    dmesg: true
+    priority: info
+    storage: file_storage
+    convert_to_semantic_conventions: true
+
+  journald/services:
+    directory: {{ host_collector_journal_dir }}
+    units:
+      - kubelet.service
+      - containerd.service
+    priority: info
+    storage: file_storage
+    convert_to_semantic_conventions: true
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+    spike_limit_mib: 40
+  resourcedetection:
+    detectors: [system]
+    system:
+      hostname_sources: [os]
+  resource:
+    attributes:
+      - key: k8s.cluster.name
+        value: {{ cluster_name }}
+        action: upsert
+      - key: k8s.node.name
+        value: {{ inventory_hostname }}
+        action: upsert
+  batch:
+
+exporters:
+{% if host_collector_export == 'elastic' %}
+  otlp_grpc/elastic:
+    endpoint: {{ elastic_otlp_endpoint if (elastic_otlp_endpoint | regex_search(':[0-9]+$')) else (elastic_otlp_endpoint ~ ':443') }}
+    headers:
+      Authorization: "ApiKey ${env:ELASTIC_API_KEY}"
+    compression: gzip
+{% else %}
+  debug:
+    verbosity: basic
+{% endif %}
+
+service:
+  extensions: [health_check, file_storage]
+  pipelines:
+    metrics:
+      receivers: [hostmetrics]
+      processors: [memory_limiter, resourcedetection, resource, batch]
+      exporters: [{{ 'otlp_grpc/elastic' if host_collector_export == 'elastic' else 'debug' }}]
+    logs:
+      receivers: [journald/kernel, journald/services]
+      processors: [memory_limiter, resourcedetection, resource, batch]
+      exporters: [{{ 'otlp_grpc/elastic' if host_collector_export == 'elastic' else 'debug' }}]

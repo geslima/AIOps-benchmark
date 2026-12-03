@@ -1,0 +1,10 @@
+worker_settings: >-
+  {%- set settings = [] -%}
+  {%- for host in groups['workers'] -%}
+  {%- set _ = settings.append({
+        'name': host,
+        'labels': hostvars[host].node_labels | default({}) | dict2items,
+        'taints': hostvars[host].node_taints | default([])
+      }) -%}
+  {%- endfor -%}
+  {{ settings }}

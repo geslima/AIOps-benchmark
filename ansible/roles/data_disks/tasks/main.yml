@@ -1,0 +1,9 @@
+- name: Prepare each data disk
+  ansible.builtin.include_tasks: disk.yml
+  loop: "{{ data_disks }}"
+  loop_control:
+    loop_var: data_disk
+    label: "{{ data_disk.name }}"
+  vars:
+    data_disk_device: "/dev/disk/by-id/virtio-{{ data_disk.serial }}"
+    data_disk_mount: "{{ data_disks_root }}/{{ data_disk.name }}"

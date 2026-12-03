@@ -1,0 +1,249 @@
+- name: Create the downloads directory
+  ansible.builtin.file:
+    path: "{{ downloads_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Start with no failed downloads
+  ansible.builtin.set_fact:
+    postgres_air_download_failures: []
+
+- name: Get the postgres_air dump
+  block:
+    - name: Download {{ postgres_air_dump_file }} (about 1.4 GB) unless it is already there
+      ansible.builtin.get_url:
+        url: "{{ postgres_air_dump_url }}"
+        dest: "{{ postgres_air_dump_path }}"
+        checksum: "sha256:{{ postgres_air_dump_sha256 }}"
+        mode: "0644"
+        timeout: 60
+  rescue:
+    - name: Note how to get the dump by hand
+      ansible.builtin.set_fact:
+        postgres_air_download_failures: "{{ postgres_air_download_failures + [postgres_air_dump_help] }}"
+      vars:
+        postgres_air_dump_help: >-
+          {{ postgres_air_dump_file }} ({{ ansible_failed_result.msg | default('no details') }}):
+          the postgres_air authors share it on Google Drive, which refuses files that many people downloaded recently
+          and sometimes changes its links. Look for the current download link on {{ postgres_air_project_url }},
+          download {{ postgres_air_dump_file }} in a browser and save it as {{ postgres_air_dump_path | realpath }}.
+          If the project now publishes a different file, set postgres_air_dump_url, postgres_air_dump_file
+          and postgres_air_dump_sha256 in ansible/group_vars/all.yml.
+
+- name: Get the indexes published by the postgres_air authors
+  block:
+    - name: Download indexes.sql at commit {{ postgres_air_indexes_commit[:7] }} unless it is already there
+      ansible.builtin.get_url:
+        url: "{{ postgres_air_indexes_url }}"
+        dest: "{{ postgres_air_indexes_path }}"
+        checksum: "sha256:{{ postgres_air_indexes_sha256 }}"
+        mode: "0644"
+        timeout: 60
+  rescue:
+    - name: Note how to get indexes.sql by hand
+      ansible.builtin.set_fact:
+        postgres_air_download_failures: "{{ postgres_air_download_failures + [postgres_air_indexes_help] }}"
+      vars:
+        postgres_air_indexes_help: >-
+          indexes.sql ({{ ansible_failed_result.msg | default('no details') }}):
+          open {{ postgres_air_project_url }}, download indexes.sql (the playbook uses the version of commit
+          {{ postgres_air_indexes_commit[:7] }}, {{ postgres_air_indexes_url }}) and save it as
+          {{ postgres_air_indexes_path | realpath }}. If you save the current version and it differs from that commit,
+          also set postgres_air_indexes_commit and postgres_air_indexes_sha256 (the output of sha256sum)
+          in ansible/group_vars/all.yml.
+
+- name: Stop if a postgres_air file could not be downloaded
+  ansible.builtin.fail:
+    msg: >-
+      Could not get {{ postgres_air_download_failures | length }} of the postgres_air files with the expected checksum.
+      {{ postgres_air_download_failures | join(' ') }}
+      Then run the playbook again; files already in {{ downloads_dir | realpath }} with the right checksum are not downloaded again.
+  when: postgres_air_download_failures | length > 0
+
+- name: Split indexes.sql into statements
+  ansible.builtin.set_fact:
+    postgres_air_index_statements: "{{ lookup('ansible.builtin.file', postgres_air_indexes_path) | split(';') | map('trim') | select | list }}"
+
+- name: Check that every statement in indexes.sql creates an index
+  ansible.builtin.assert:
+    that: postgres_air_index_statements | reject('regex', postgres_air_index_pattern) | list | length == 0
+    fail_msg: "{{ postgres_air_indexes_path | realpath }} holds statements that are not CREATE INDEX"
+    quiet: true
+
+- name: Read the index names from indexes.sql
+  ansible.builtin.set_fact:
+    postgres_air_index_names: "{{ postgres_air_index_statements | map('regex_search', postgres_air_index_pattern, '\\1') | map('first') | list }}"
+
+- name: Generate the PostgreSQL password, only the first time
+  ansible.builtin.set_fact:
+    postgres_password: "{{ lookup('ansible.builtin.password', postgres_password_file, length=32, chars=['ascii_letters', 'digits']) }}"
+  no_log: true
+
+- name: Keep the password file private
+  ansible.builtin.file:
+    path: "{{ postgres_password_file }}"
+    mode: "0600"
+
+- name: Compare the PostgreSQL namespace with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ postgres_namespace | to_json }}"
+  register: postgres_namespace_diff
+  changed_when: false
+  failed_when: postgres_namespace_diff.rc > 1
+
+- name: Create the PostgreSQL namespace, limited to the restricted pod security level
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ postgres_namespace | to_json }}"
+  when: postgres_namespace_diff.rc == 1
+
+- name: Look for the PostgreSQL password secret
+  ansible.builtin.command: kubectl get secret postgres --namespace postgres --ignore-not-found --output name
+  register: postgres_secret
+  changed_when: false
+
+- name: Create the PostgreSQL password secret
+  ansible.builtin.command: kubectl create -f -
+  args:
+    stdin: "{{ postgres_secret_manifest | to_json }}"
+  vars:
+    postgres_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: postgres
+        namespace: postgres
+      type: Opaque
+      stringData:
+        password: "{{ postgres_password }}"
+  no_log: true
+  when: postgres_secret.stdout == ""
+
+- name: Compare PostgreSQL with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', postgres_manifest_template) }}"
+  register: postgres_diff
+  changed_when: false
+  failed_when: postgres_diff.rc > 1
+
+- name: Create or update PostgreSQL
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', postgres_manifest_template) }}"
+  when: postgres_diff.rc == 1
+
+- name: Wait for PostgreSQL to be ready
+  ansible.builtin.command: kubectl rollout status statefulset/postgres --namespace postgres --timeout=600s
+  changed_when: false
+
+- name: Read how the postgres_air database was restored
+  ansible.builtin.command:
+    argv: "{{ postgres_exec + ['psql', '--username', 'postgres', '--tuples-only', '--no-align', '--command', postgres_air_state_query] }}"
+  vars:
+    postgres_air_state_query: >-
+      select coalesce(shobj_description(oid, 'pg_database'), '-')
+      from pg_database where datname = 'postgres_air'
+  register: postgres_air_state
+  changed_when: false
+
+- name: Restore the postgres_air database
+  when: not postgres_air_state.stdout.startswith(postgres_air_restore_marker)
+  block:
+    - name: Remove an incomplete postgres_air database
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['dropdb', '--username', 'postgres', '--if-exists', '--force', 'postgres_air'] }}"
+      when: postgres_air_state.stdout != ""
+
+    - name: Create the postgres_air database
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['createdb', '--username', 'postgres', 'postgres_air'] }}"
+
+    - name: Create a directory for the dump on the data volume
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['mkdir', '-p', postgres_air_restore_dir] }}"
+
+    - name: Copy the dump into the PostgreSQL pod
+      ansible.builtin.shell: >-
+        kubectl exec --stdin --namespace postgres postgres-0 --container postgres --
+        sh -c 'cat > {{ postgres_air_restore_path }}'
+        < {{ postgres_air_dump_path | quote }}
+
+    - name: Read the checksum of the copied dump
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['sha256sum', postgres_air_restore_path] }}"
+      register: postgres_air_copy
+      changed_when: false
+
+    - name: Check that the dump arrived intact
+      ansible.builtin.assert:
+        that: postgres_air_copy.stdout.split()[0] == postgres_air_dump_sha256
+        fail_msg: "the copy in the pod has a different checksum; run the playbook again"
+        quiet: true
+
+    - name: Restore the dump (takes several minutes)
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['pg_restore', '--username', 'postgres', '--dbname', 'postgres_air', '--no-owner', '--no-privileges', '--exit-on-error', '--jobs', postgres_restore_jobs | string, postgres_air_restore_path] }}"
+
+    - name: Record that the restore finished
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['psql', '--username', 'postgres', '--command', \"COMMENT ON DATABASE postgres_air IS '\" ~ postgres_air_restore_marker ~ \"'\"] }}"
+  always:
+    - name: Remove the dump from the data volume
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['rm', '-f', postgres_air_restore_path] }}"
+      changed_when: false
+
+- name: Create the authors' indexes, then freeze and analyse the tables
+  when: postgres_air_state.stdout != postgres_air_marker
+  block:
+    - name: Read the indexes that already exist
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--tuples-only', '--no-align', '--command', \"select indexname from pg_indexes where schemaname = 'postgres_air'\"] }}"
+      register: postgres_air_existing_indexes
+      changed_when: false
+
+    - name: Create each missing index from indexes.sql (several minutes in all)
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--set', 'ON_ERROR_STOP=1', '--command', 'SET search_path = postgres_air', '--command', item.1] }}"
+      loop: "{{ postgres_air_index_names | zip(postgres_air_index_statements) | list }}"
+      loop_control:
+        label: "{{ item.0 }}"
+      when:
+        - item.0 not in postgres_air_indexes_skipped
+        - item.0 not in postgres_air_existing_indexes.stdout_lines
+
+    - name: Freeze and analyse the tables (takes several minutes)
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['vacuumdb', '--username', 'postgres', '--freeze', '--analyze', '--jobs', postgres_restore_jobs | string, 'postgres_air'] }}"
+
+    - name: Record that the database and its indexes are complete
+      ansible.builtin.command:
+        argv: "{{ postgres_exec + ['psql', '--username', 'postgres', '--command', \"COMMENT ON DATABASE postgres_air IS '\" ~ postgres_air_marker ~ \"'\"] }}"
+
+- name: Count the tables in the postgres_air schema
+  ansible.builtin.command:
+    argv: "{{ postgres_exec + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--tuples-only', '--no-align', '--command', \"select count(*) from information_schema.tables where table_schema = 'postgres_air'\"] }}"
+  register: postgres_air_tables
+  changed_when: false
+
+- name: Check that postgres_air has its tables
+  ansible.builtin.assert:
+    that: postgres_air_tables.stdout | int > 0
+    fail_msg: "the postgres_air schema has no tables"
+    quiet: true
+
+- name: List the indexes of the postgres_air schema
+  ansible.builtin.command:
+    argv: "{{ postgres_exec + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--tuples-only', '--no-align', '--command', \"select indexname from pg_indexes where schemaname = 'postgres_air'\"] }}"
+  register: postgres_air_indexes
+  changed_when: false
+
+- name: Check that every index from indexes.sql exists
+  ansible.builtin.assert:
+    that: postgres_air_missing_indexes | length == 0
+    fail_msg: "indexes from indexes.sql missing in postgres_air: {{ postgres_air_missing_indexes | join(', ') }}"
+    quiet: true
+  vars:
+    postgres_air_missing_indexes: "{{ postgres_air_index_names | difference(postgres_air_indexes_skipped) | difference(postgres_air_indexes.stdout_lines) }}"

@@ -1,0 +1,43 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: {{ ansible_host }}
+  bindPort: 6443
+nodeRegistration:
+  name: {{ inventory_hostname }}
+  criSocket: unix:///run/containerd/containerd.sock
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: {{ cluster_name }}
+kubernetesVersion: {{ kubeadm_version.stdout }}
+controlPlaneEndpoint: {{ control_plane_endpoint }}
+networking:
+  podSubnet: {{ pod_subnet }}
+  serviceSubnet: {{ service_subnet }}
+apiServer:
+  certSANs:
+    - {{ ansible_host }}
+    - {{ inventory_hostname }}
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+failSwapOn: true
+serverTLSBootstrap: true
+systemReserved:
+{% for key, value in kubelet_system_reserved.items() %}
+  {{ key }}: "{{ value }}"
+{% endfor %}
+kubeReserved:
+{% for key, value in kubelet_kube_reserved.items() %}
+  {{ key }}: "{{ value }}"
+{% endfor %}
+evictionHard:
+{% for key, value in kubelet_eviction_hard.items() %}
+  {{ key }}: "{{ value }}"
+{% endfor %}
+---
+apiVersion: kubeproxy.config.k8s.io/v1alpha1
+kind: KubeProxyConfiguration
+mode: {{ kube_proxy_mode }}

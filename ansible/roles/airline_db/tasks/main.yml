@@ -1,0 +1,85 @@
+- name: Generate the password of the application's database user, only the first time
+  ansible.builtin.set_fact:
+    airline_db_password: "{{ lookup('ansible.builtin.password', airline_db_password_file, length=32, chars=['ascii_letters', 'digits']) }}"
+  no_log: true
+
+- name: Keep the password file private
+  ansible.builtin.file:
+    path: "{{ airline_db_password_file }}"
+    mode: "0600"
+
+- name: Compare the application namespace with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ airline_namespace_manifest | to_json }}"
+  register: airline_namespace_diff
+  changed_when: false
+  failed_when: airline_namespace_diff.rc > 1
+
+- name: Create the application namespace, limited to the restricted pod security level
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ airline_namespace_manifest | to_json }}"
+  when: airline_namespace_diff.rc == 1
+
+- name: Look for the database user in PostgreSQL
+  ansible.builtin.command:
+    argv: "{{ airline_db_psql + ['--command', \"select count(*) from pg_roles where rolname = '\" ~ airline_db_user ~ \"'\"] }}"
+  register: airline_db_role
+  changed_when: false
+
+- name: Create the database user {{ airline_db_user }}
+  ansible.builtin.command:
+    argv: "{{ ['kubectl', 'exec', '--stdin'] + postgres_exec[2:] + ['psql', '--username', 'postgres', '--set', 'ON_ERROR_STOP=1', '--quiet'] }}"
+    stdin: "CREATE ROLE {{ airline_db_user }} LOGIN PASSWORD '{{ airline_db_password }}';"
+  no_log: true
+  when: airline_db_role.stdout == "0"
+
+- name: Read the privileges of {{ airline_db_user }}
+  ansible.builtin.command:
+    argv: "{{ airline_db_psql + ['--command', airline_db_state_query] }}"
+  register: airline_db_privileges
+  changed_when: false
+
+- name: Give {{ airline_db_user }} read access to the postgres_air tables and nothing else
+  ansible.builtin.command:
+    argv: "{{ ['kubectl', 'exec', '--stdin'] + postgres_exec[2:] + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--set', 'ON_ERROR_STOP=1', '--quiet', '--single-transaction'] }}"
+    stdin: "{{ airline_db_grants }}"
+  when: airline_db_privileges.stdout != "t"
+
+- name: Check the privileges of {{ airline_db_user }} again
+  ansible.builtin.command:
+    argv: "{{ airline_db_psql + ['--command', airline_db_state_query] }}"
+  register: airline_db_privileges_after
+  changed_when: false
+  when: airline_db_privileges.stdout != "t"
+
+- name: Stop if {{ airline_db_user }} does not have exactly the expected privileges
+  ansible.builtin.assert:
+    that: airline_db_privileges_after.stdout == "t"
+    fail_msg: "{{ airline_db_user }} still does not have exactly read access to the postgres_air tables"
+    quiet: true
+  when: airline_db_privileges.stdout != "t"
+
+- name: Look for the database secret of the application
+  ansible.builtin.command: kubectl get secret {{ airline_db_secret }} --namespace {{ airline_namespace }} --ignore-not-found --output name
+  register: airline_db_secret_found
+  changed_when: false
+
+- name: Create the database secret of the application
+  ansible.builtin.command: kubectl create -f -
+  args:
+    stdin: "{{ airline_db_secret_manifest | to_json }}"
+  vars:
+    airline_db_secret_manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ airline_db_secret }}"
+        namespace: "{{ airline_namespace }}"
+      type: Opaque
+      stringData:
+        username: "{{ airline_db_user }}"
+        password: "{{ airline_db_password }}"
+  no_log: true
+  when: airline_db_secret_found.stdout == ""

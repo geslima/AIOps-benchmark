@@ -1,0 +1,82 @@
+- name: Find the {{ data_disk.name }} disk by its serial number
+  ansible.builtin.stat:
+    path: "{{ data_disk_device }}"
+  register: data_disk_link
+
+- name: Stop if the {{ data_disk.name }} disk is missing
+  ansible.builtin.assert:
+    that: data_disk_link.stat.exists
+    fail_msg: "{{ inventory_hostname }} has no disk with the serial number '{{ data_disk.serial }}'; lab-vms.sh gives the data disk that serial"
+    quiet: true
+
+- name: Look for existing data on the {{ data_disk.name }} disk
+  ansible.builtin.command: blkid --probe --output export {{ data_disk_device }}
+  register: data_disk_probe
+  changed_when: false
+  failed_when: data_disk_probe.rc not in [0, 2]
+
+- name: Stop if the {{ data_disk.name }} disk holds anything else
+  ansible.builtin.assert:
+    that: >-
+      data_disk_probe.rc == 2 or
+      ('TYPE=ext4' in data_disk_probe.stdout_lines and ('LABEL=' ~ data_disk.name) in data_disk_probe.stdout_lines)
+    fail_msg: "{{ data_disk_device }} already holds data ({{ data_disk_probe.stdout_lines | join(', ') }}); the playbook only formats an empty disk"
+    quiet: true
+
+- name: Format the {{ data_disk.name }} disk
+  ansible.builtin.command: >-
+    mkfs.ext4 -q -L {{ data_disk.name }} -m 0
+    -E lazy_itable_init=0,lazy_journal_init=0
+    {{ data_disk_device }}
+  when: data_disk_probe.rc == 2
+
+- name: Wait for the {{ data_disk.name }} label to appear
+  ansible.builtin.command: udevadm settle
+  when: data_disk_probe.rc == 2
+
+- name: Create the mount point of the {{ data_disk.name }} disk
+  ansible.builtin.file:
+    path: "{{ data_disk_mount }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Add the {{ data_disk.name }} disk to fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^LABEL={{ data_disk.name }}\s'
+    line: "LABEL={{ data_disk.name }} {{ data_disk_mount }} ext4 defaults,noatime,nofail 0 2"
+  register: data_disk_fstab
+
+- name: Reload systemd after the fstab change
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: data_disk_fstab is changed
+
+- name: Check whether the {{ data_disk.name }} disk is mounted
+  ansible.builtin.command: findmnt --noheadings --output LABEL --mountpoint {{ data_disk_mount }}
+  register: data_disk_mounted
+  changed_when: false
+  failed_when: data_disk_mounted.rc > 1
+
+- name: Mount the {{ data_disk.name }} disk
+  ansible.builtin.command: mount {{ data_disk_mount }}
+  when: data_disk_mounted.rc == 1
+
+- name: Read what is mounted at {{ data_disk_mount }}
+  ansible.builtin.command: findmnt --noheadings --output LABEL --mountpoint {{ data_disk_mount }}
+  register: data_disk_mounted
+  changed_when: false
+  failed_when: false
+
+- name: Stop if the {{ data_disk.name }} disk is not the one mounted
+  ansible.builtin.assert:
+    that: data_disk_mounted.stdout == data_disk.name
+    fail_msg: "{{ data_disk_mount }} should hold the file system labelled {{ data_disk.name }}, but findmnt shows '{{ data_disk_mounted.stdout }}'"
+    quiet: true
+
+- name: Create the volume directory on the {{ data_disk.name }} disk, once
+  ansible.builtin.command: mkdir --mode=0755 {{ data_disk_mount }}/volume
+  args:
+    creates: "{{ data_disk_mount }}/volume"

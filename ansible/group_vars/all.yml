@@ -1,0 +1,119 @@
+kubernetes_minor: "1.37"
+kubernetes_package_version: "1.37.2-1.1"
+
+containerd_version: "2.3.6"
+runc_version: "1.5.2"
+cni_plugins_version: "1.9.1"
+
+cluster_name: lab
+control_plane_endpoint: "{{ hostvars[groups['control_plane'][0]].ansible_host }}:6443"
+pod_subnet: "10.244.0.0/16"
+service_subnet: "10.96.0.0/12"
+kube_proxy_mode: iptables
+
+kubelet_system_reserved:
+  cpu: 200m
+  memory: 512Mi
+kubelet_kube_reserved:
+  cpu: 200m
+  memory: 512Mi
+kubelet_eviction_hard:
+  memory.available: 300Mi
+  nodefs.available: "10%"
+  imagefs.available: "15%"
+
+kubeconfig_local_path: "{{ playbook_dir }}/artifacts/kubeconfig"
+cluster_admin_user: "{{ ansible_user | default(lookup('env', 'USER')) }}"
+
+addons_dir: "{{ playbook_dir }}/../addons"
+calico_version: v3.33.0
+calico_values_file: "{{ addons_dir }}/calico/values.yaml"
+
+metallb_version: "0.16.1"
+metallb_values_file: "{{ addons_dir }}/metallb/values.yaml"
+metallb_pool_template: "{{ addons_dir }}/metallb/address-pool.yaml.j2"
+
+metrics_server_version: "3.14.0"
+metrics_server_values_file: "{{ addons_dir }}/metrics-server/values.yaml"
+
+envoy_gateway_version: v1.9.3
+envoy_gateway_values_file: "{{ addons_dir }}/envoy-gateway/values.yaml"
+envoy_gateway_manifest_template: "{{ addons_dir }}/envoy-gateway/gateway.yaml.j2"
+gateway_address: "{{ lab_network_prefix }}.200"
+
+data_disks: []
+data_disks_root: /mnt/disks
+local_storage_template: "{{ addons_dir }}/local-storage/local-storage.yaml.j2"
+
+workloads_dir: "{{ playbook_dir }}/../workloads"
+downloads_dir: "{{ playbook_dir }}/../downloads"
+
+postgres_image: postgres:17.11-trixie
+postgres_manifest_template: "{{ workloads_dir }}/postgres/postgres.yaml.j2"
+postgres_password_file: "{{ playbook_dir }}/artifacts/postgres-password"
+postgres_settings:
+  shared_buffers: 2GB
+  effective_cache_size: 6GB
+  maintenance_work_mem: 512MB
+  work_mem: 16MB
+  log_min_duration_statement: 1s
+  log_lock_waits: "on"
+postgres_volume_size: 75Gi
+postgres_restore_jobs: 4
+postgres_exec:
+  - kubectl
+  - exec
+  - --namespace
+  - postgres
+  - postgres-0
+  - --container
+  - postgres
+  - --
+
+postgres_air_project_url: https://github.com/hettie-d/postgres_air
+postgres_air_dump_url: "https://drive.usercontent.google.com/download?id=1nNXcTjhJK6EzJdzaZvdoJDrYj_V61rq8&export=download&confirm=t"
+postgres_air_dump_sha256: 5a8e00f9a2d65aeb1f4c81074f0fe222b14a4b25c74dcacd55928242cdd4462c
+postgres_air_dump_file: postgres_air_2024.backup
+postgres_air_indexes_commit: 19397feafe3f664533f162b724a08ed8f8b2ab6c
+postgres_air_indexes_url: "https://raw.githubusercontent.com/hettie-d/postgres_air/{{ postgres_air_indexes_commit }}/indexes.sql"
+postgres_air_indexes_sha256: eb9c185da749e3474dbea82e5b0061aac2dfc68429619bdbaabe559f3bb949ca
+postgres_air_indexes_file: postgres_air_indexes.sql
+postgres_air_indexes_skipped:
+  - bn_booking_id
+
+airline_namespace: airline
+airline_db_user: airline_app
+airline_db_secret: airline-db
+airline_db_password_file: "{{ playbook_dir }}/artifacts/airline-app-password"
+
+otel_operator_namespace: opentelemetry-operator-system
+otel_kube_stack_version: "0.16.0"
+edot_version: v9.5.7
+edot_managed_otlp_values_url: "https://raw.githubusercontent.com/elastic/elastic-agent/refs/tags/{{ edot_version }}/deploy/helm/edot-collector/kube-stack/managed_otlp/values.yaml"
+edot_managed_otlp_values_file: "{{ downloads_dir }}/edot-managed-otlp-{{ edot_version }}.yaml"
+otel_operator_values_file: "{{ addons_dir }}/otel-operator/values.yaml"
+otel_merged_values_file: "{{ playbook_dir }}/artifacts/otel-operator-values.yaml"
+elastic_otel_secret_name: elastic-secret-otel
+otel_default_daemon_service: opentelemetry-kube-stack-daemon-collector
+otel_daemon_collector_endpoint: "{{ otel_default_daemon_service }}.{{ otel_operator_namespace }}.svc:4317"
+
+postgres_metrics_image: "otel/opentelemetry-collector-contrib:{{ otelcol_version }}"
+postgres_metrics_manifest_template: "{{ workloads_dir }}/postgres-metrics/postgres-metrics.yaml.j2"
+postgres_metrics_user: monitoring
+postgres_metrics_secret: postgres-metrics
+postgres_metrics_password_file: "{{ playbook_dir }}/artifacts/postgres-monitoring-password"
+postgres_metrics_interval: "{{ host_metrics_interval }}"
+
+airline_api_image: "ghcr.io/geslima/airline-api@sha256:d0fb12e0cc664b1c3920e75f924458bbb9e1b136b52092d3e0de0c3901ba5ff3"
+airline_api_manifest_template: "{{ workloads_dir }}/airline-api/airline-api.yaml.j2"
+airline_api_java_tool_options: -Xmx1024m
+airline_api_memory_limit: 512Mi
+airline_api_cpu_request: 500m
+airline_api_request_timeout: 60s
+airline_api_check_path: /api/airports/JFK
+
+otelcol_version: "0.164.0"
+otelcol_deb_sha256: 1995260c54cf5d74964a85e5e7d27834bb9a252c87a2582a4fb6a6c34565a90d
+host_metrics_interval: 15s
+elastic_settings_file: "{{ playbook_dir }}/elastic-settings.yml"
+elastic_ask_key: false

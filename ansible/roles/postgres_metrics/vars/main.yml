@@ -1,0 +1,21 @@
+postgres_metrics_psql: "{{ postgres_exec + ['psql', '--username', 'postgres', '--dbname', 'postgres_air', '--set', 'ON_ERROR_STOP=1', '--tuples-only', '--no-align'] }}"
+
+postgres_metrics_state_query: >-
+  select
+    (select rolcanlogin and not rolsuper and not rolcreatedb and not rolcreaterole
+       and not rolreplication and not rolbypassrls
+     from pg_roles where rolname = '{{ postgres_metrics_user }}')
+    and pg_has_role('{{ postgres_metrics_user }}', 'pg_monitor', 'MEMBER')
+    and has_database_privilege('{{ postgres_metrics_user }}', 'postgres', 'CONNECT')
+    and has_database_privilege('{{ postgres_metrics_user }}', 'postgres_air', 'CONNECT')
+    and not exists (
+      select from pg_tables
+      where schemaname = 'postgres_air'
+        and has_table_privilege('{{ postgres_metrics_user }}', format('%I.%I', schemaname, tablename), 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE'))
+
+postgres_metrics_grants: |
+  ALTER ROLE {{ postgres_metrics_user }} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+  GRANT pg_monitor TO {{ postgres_metrics_user }};
+  GRANT CONNECT ON DATABASE postgres TO {{ postgres_metrics_user }};
+  GRANT CONNECT ON DATABASE postgres_air TO {{ postgres_metrics_user }};
+  REVOKE ALL ON ALL TABLES IN SCHEMA postgres_air FROM {{ postgres_metrics_user }};

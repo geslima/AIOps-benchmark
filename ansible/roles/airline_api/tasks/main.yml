@@ -1,0 +1,93 @@
+- name: Check that the application image is pinned by digest
+  ansible.builtin.assert:
+    that: airline_api_image is regex('@sha256:[0-9a-f]{64}$')
+    fail_msg: "airline_api_image in ansible/group_vars/all.yml must end in @sha256:<digest>, so every run of the benchmark uses the same image"
+    quiet: true
+
+- name: Look for the database secret of the application
+  ansible.builtin.command: kubectl get secret {{ airline_db_secret }} --namespace {{ airline_namespace }} --ignore-not-found --output name
+  register: airline_api_secret
+  changed_when: false
+
+- name: Stop if the database secret is missing
+  ansible.builtin.assert:
+    that: airline_api_secret.stdout != ""
+    fail_msg: "the secret {{ airline_db_secret }} is missing in the {{ airline_namespace }} namespace; run database.yml first"
+    quiet: true
+
+- name: Compare the application with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', airline_api_manifest_template) }}"
+  register: airline_api_diff
+  changed_when: false
+  failed_when: airline_api_diff.rc > 1
+
+- name: Create or update the application
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', airline_api_manifest_template) }}"
+  when: airline_api_diff.rc == 1
+
+- name: Wait for the application to be ready
+  ansible.builtin.command: kubectl rollout status deployment/airline-api --namespace {{ airline_namespace }} --timeout=300s
+  changed_when: false
+
+- name: Check whether Java auto-instrumentation is enabled on the {{ airline_namespace }} namespace
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - namespace
+      - "{{ airline_namespace }}"
+      - --output
+      - jsonpath={.metadata.annotations.instrumentation\.opentelemetry\.io/inject-java}
+  register: airline_api_ns_inject
+  changed_when: false
+
+- name: Read the startup log of airline-api
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - logs
+      - deployment/airline-api
+      - --namespace
+      - "{{ airline_namespace }}"
+  register: airline_api_startup_log
+  changed_when: false
+
+- name: Verify that JAVA_TOOL_OPTIONS keeps -Xmx1024m (and the injected Java agent when telemetry is enabled)
+  ansible.builtin.assert:
+    that:
+      - "'Picked up JAVA_TOOL_OPTIONS: -Xmx1024m' in airline_api_startup_log.stdout"
+      - "(airline_api_ns_inject.stdout | trim | length == 0) or ('-javaagent:' in airline_api_startup_log.stdout)"
+    fail_msg: >-
+      expected airline-api startup log to begin with 'Picked up JAVA_TOOL_OPTIONS: -Xmx1024m'
+      (plus '-javaagent:…' when auto-instrumentation is active), got:
+      {{ airline_api_startup_log.stdout_lines | first | default('empty log') }}
+    quiet: true
+
+- name: Wait for the gateway to accept the route
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - httproute/airline-api
+      - --namespace
+      - "{{ airline_namespace }}"
+      - --output
+      - jsonpath={.status.parents[*].conditions[?(@.type=="Accepted")].status}
+  register: airline_api_route
+  changed_when: false
+  until: airline_api_route.stdout == "True"
+  retries: 24
+  delay: 5
+
+- name: Call the application through the gateway
+  ansible.builtin.uri:
+    url: "http://{{ gateway_address }}{{ airline_api_check_path }}"
+    return_content: false
+  register: airline_api_check
+  until: airline_api_check.status == 200
+  retries: 24
+  delay: 5

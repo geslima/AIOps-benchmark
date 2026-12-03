@@ -1,0 +1,56 @@
+- name: Look for an issued kubelet serving certificate on each node
+  ansible.builtin.stat:
+    path: /var/lib/kubelet/pki/kubelet-server-current.pem
+  delegate_to: "{{ item }}"
+  loop: "{{ groups['cluster'] }}"
+  register: serving_cert_files
+
+- name: List the nodes still waiting for a serving certificate
+  ansible.builtin.set_fact:
+    nodes_without_cert: "{{ serving_cert_files.results | rejectattr('stat.exists') | map(attribute='item') | list }}"
+
+- name: Wait for a serving certificate request from each of those nodes
+  ansible.builtin.command: kubectl get csr -o json
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: csr_list
+  changed_when: false
+  until: >-
+    nodes_without_cert | map('regex_replace', '^', 'system:node:') | difference(
+      (csr_list.stdout | from_json)['items']
+      | selectattr('spec.signerName', 'equalto', 'kubernetes.io/kubelet-serving')
+      | map(attribute='spec.username') | list
+    ) | length == 0
+  retries: 24
+  delay: 5
+  when: nodes_without_cert | length > 0
+
+- name: Approve each request after checking it asks for the node's own IP
+  ansible.builtin.shell: |
+    set -o pipefail
+    kubectl get csr {{ item.metadata.name }} -o jsonpath='{.spec.request}' \
+      | base64 -d \
+      | openssl req -noout -text \
+      | grep -oE 'IP Address:[0-9.]+' \
+      | grep -qxF 'IP Address:{{ hostvars[item.spec.username | regex_replace('^system:node:', '')].ansible_host }}'
+    kubectl certificate approve {{ item.metadata.name }}
+  args:
+    executable: /bin/bash
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  loop: >-
+    {{ (csr_list.stdout | from_json)['items']
+       | selectattr('spec.signerName', 'equalto', 'kubernetes.io/kubelet-serving')
+       | selectattr('status.conditions', 'undefined')
+       | selectattr('spec.username', 'in', nodes_without_cert | map('regex_replace', '^', 'system:node:') | list)
+       | list }}
+  loop_control:
+    label: "{{ item.metadata.name }} ({{ item.spec.username }})"
+  when: nodes_without_cert | length > 0
+
+- name: Wait for each node to receive its signed serving certificate
+  ansible.builtin.wait_for:
+    path: /var/lib/kubelet/pki/kubelet-server-current.pem
+    timeout: 120
+  delegate_to: "{{ item }}"
+  loop: "{{ nodes_without_cert }}"

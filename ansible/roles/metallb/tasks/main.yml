@@ -1,0 +1,62 @@
+- name: Check that the inventory has the load balancer address range
+  ansible.builtin.assert:
+    that: metallb_address_range is defined
+    fail_msg: "metallb_address_range is not set in ansible/inventory.ini; run 'sudo ./lab-vms.sh inventory' to write it"
+    quiet: true
+
+- name: Add the MetalLB chart repository
+  ansible.builtin.command: helm repo add metallb https://metallb.github.io/metallb
+  register: metallb_repo
+  changed_when: "'has been added' in metallb_repo.stdout"
+
+- name: Refresh the MetalLB chart repository
+  ansible.builtin.command: helm repo update metallb
+  changed_when: false
+
+- name: Compare the MetalLB namespace with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ metallb_namespace | to_json }}"
+  register: metallb_namespace_diff
+  changed_when: false
+  failed_when: metallb_namespace_diff.rc > 1
+
+- name: Create the MetalLB namespace, allowed to run privileged pods
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ metallb_namespace | to_json }}"
+  when: metallb_namespace_diff.rc == 1
+
+- name: Install or update MetalLB
+  ansible.builtin.include_role:
+    name: helm_release
+  vars:
+    release_name: metallb
+    release_namespace: metallb-system
+    release_chart: metallb/metallb
+    release_chart_name: metallb
+    release_version: "{{ metallb_version }}"
+    release_values_file: "{{ metallb_values_file }}"
+
+- name: Compare the address pool with the cluster
+  ansible.builtin.command: kubectl diff --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', metallb_pool_template) }}"
+  register: metallb_pool_diff
+  changed_when: false
+  failed_when: false
+  until: metallb_pool_diff.rc in [0, 1]
+  retries: 24
+  delay: 5
+
+- name: Stop if the address pool could not be compared
+  ansible.builtin.assert:
+    that: metallb_pool_diff.rc in [0, 1]
+    fail_msg: "{{ metallb_pool_diff.stderr }}"
+    quiet: true
+
+- name: Create or update the address pool and its L2 advertisement
+  ansible.builtin.command: kubectl apply --server-side -f -
+  args:
+    stdin: "{{ lookup('ansible.builtin.template', metallb_pool_template) }}"
+  when: metallb_pool_diff.rc == 1

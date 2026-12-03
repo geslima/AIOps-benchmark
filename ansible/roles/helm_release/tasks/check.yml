@@ -1,0 +1,22 @@
+- name: Read the installed {{ release_name }} release
+  ansible.builtin.command: helm list --namespace {{ release_namespace }} --filter ^{{ release_name }}$ --output json
+  register: helm_release_list
+  changed_when: false
+
+- name: Read the values the {{ release_name }} release was installed with
+  ansible.builtin.command: helm get values {{ release_name }} --namespace {{ release_namespace }} --output json
+  register: helm_release_values
+  changed_when: false
+  failed_when: false
+
+- name: Decide whether the {{ release_name }} release needs installing or updating
+  ansible.builtin.set_fact:
+    helm_release_outdated: >-
+      {{ (installed | length == 0)
+         or installed[0].status != 'deployed'
+         or installed[0].chart != release_chart_name ~ '-' ~ release_version }}
+    helm_release_values_changed: >-
+      {{ (helm_release_values.stdout | default('{}', true) | from_json)
+         != (lookup('ansible.builtin.file', release_values_file) | from_yaml) }}
+  vars:
+    installed: "{{ helm_release_list.stdout | from_json }}"

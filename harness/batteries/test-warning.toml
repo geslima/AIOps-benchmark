@@ -1,0 +1,31 @@
+name = "test-warning"
+mcp_runs = 1
+baseline_runs = 0
+seed = 20261202
+
+models = [
+  "deepseek-flash",
+]
+
+mcp_tools = [
+  "platform.core.list_indices",
+  "platform.core.get_index_mapping",
+  "platform.core.execute_esql",
+  "platform.core.get_document_by_id",
+]
+
+[window]
+start = 2026-12-03T14:00:00Z
+end = 2026-12-03T14:22:00Z
+
+[prompts]
+system_mcp = "prompts/system-mcp.md"
+system_baseline = "prompts/system-baseline.md"
+user = "prompts/user.md"
+
+[limits]
+requests = 12
+tool_calls = 20
+total_tokens = 1000000
+seconds = 1200
+dollars = 1.0

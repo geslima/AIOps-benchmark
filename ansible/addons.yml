@@ -1,0 +1,20 @@
+- name: Install the cluster add-ons
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  environment:
+    KUBECONFIG: "{{ kubeconfig_local_path }}"
+  pre_tasks:
+    - name: Check the tools on this machine
+      ansible.builtin.include_role:
+        name: host_tools
+
+    - name: Check the access to the cluster
+      ansible.builtin.include_role:
+        name: cluster_access
+  roles:
+    - calico
+    - metallb
+    - metrics_server
+    - envoy_gateway
+    - local_storage
