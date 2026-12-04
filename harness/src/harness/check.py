@@ -18,7 +18,7 @@ STEP_LIMITS = UsageLimits(request_limit=6, tool_calls_limit=4)
 
 REPLY_PROMPT = "Reply with the single word READY and nothing else."
 TOOL_PROMPT = "Use the add_numbers tool to add 17 and 25, then reply with the result only."
-MCP_CHECK_TOOLS = ("platform.core.list_indices", "list_indices")
+MCP_CHECK_TOOLS = ("platform_core_list_indices", "platform.core.list_indices", "list_indices")
 
 UNSAFE_TOOL_TOKENS = frozenset({
     "agent",
@@ -76,12 +76,12 @@ def unsafe_mcp_tools(tools: list[dict], allowed: tuple[str, ...] | None = None) 
     return sorted(set(flagged))
 
 
-def pick_mcp_check_tool(tools: list[dict]) -> str:
+def pick_mcp_check_tool(tools: list[dict]) -> str | None:
     offered = {str(tool.get("name") or "") for tool in tools}
     for candidate in MCP_CHECK_TOOLS:
         if candidate in offered:
             return candidate
-    return MCP_CHECK_TOOLS[0]
+    return None
 
 
 def mcp_prompt(tool_name: str) -> str:
@@ -188,21 +188,37 @@ async def check_model(entry: ModelEntry, skip_mcp: bool) -> tuple[list[Step], di
                 if error:
                     steps.append(Step("mcp", False, f"could not list the MCP tools: {error}", 0.0, Tally(), 0.0, None, b"[]"))
                 else:
-                    unsafe = unsafe_mcp_tools(tools)
-                    if unsafe:
-                        raise ConfigError(
-                            f"the MCP server offers tools that trigger an agent or alter data: {', '.join(unsafe)}"
-                        )
                     target_tool = pick_mcp_check_tool(tools)
-                    steps.append(
-                        await run_step(
-                            "mcp",
-                            Agent(model, toolsets=[toolset]),
-                            mcp_prompt(target_tool),
-                            entry,
-                            make_mcp_judge(target_tool),
+                    if target_tool is None:
+                        steps.append(
+                            Step(
+                                "mcp",
+                                False,
+                                f"the MCP server offers none of {', '.join(MCP_CHECK_TOOLS)}",
+                                0.0,
+                                Tally(),
+                                0.0,
+                                None,
+                                b"[]",
+                            )
                         )
-                    )
+                    else:
+                        unsafe = unsafe_mcp_tools([tool for tool in tools if tool.get("name") == target_tool])
+                        if unsafe:
+                            raise ConfigError(
+                                f"the MCP server's {target_tool} tool triggers an agent or alters data"
+                            )
+                        mcp["offered_to_model"] = [target_tool]
+                        listing_only = toolset.filtered(lambda ctx, tool_def: tool_def.name == target_tool)
+                        steps.append(
+                            await run_step(
+                                "mcp",
+                                Agent(model, toolsets=[listing_only]),
+                                mcp_prompt(target_tool),
+                                entry,
+                                make_mcp_judge(target_tool),
+                            )
+                        )
         except ConfigError:
             raise
         except Exception as exc:

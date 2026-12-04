@@ -727,17 +727,23 @@ async def snapshot_tools(
 def verify_mcp_snapshot(battery: Battery, snapshot: dict) -> list[str] | None:
     if snapshot["error"]:
         raise ConfigError(f"could not list the MCP tools: {snapshot['error']}")
-    unsafe = unsafe_mcp_tools(snapshot["tools"], battery.mcp_tools)
-    if unsafe:
-        raise ConfigError(
-            f"the MCP server offers tools outside mcp_tools that trigger an agent or alter data: {', '.join(unsafe)}"
-        )
     if battery.mcp_tools is None:
+        unsafe = unsafe_mcp_tools(snapshot["tools"])
+        if unsafe:
+            raise ConfigError(
+                f"the MCP server offers tools outside mcp_tools that trigger an agent or alter data: {', '.join(unsafe)}"
+            )
         return None
     offered = [tool.get("name") for tool in snapshot["tools"]]
     missing = [name for name in battery.mcp_tools if name not in offered]
     if missing:
         raise ConfigError(f"{battery.path.name}: the MCP server does not offer {', '.join(missing)}")
+    listed = [tool for tool in snapshot["tools"] if tool.get("name") in battery.mcp_tools]
+    unsafe = unsafe_mcp_tools(listed)
+    if unsafe:
+        raise ConfigError(
+            f"{battery.path.name}: mcp_tools lists tools that trigger an agent or alter data: {', '.join(unsafe)}"
+        )
     return sorted(name for name in offered if name and name not in battery.mcp_tools)
 
 

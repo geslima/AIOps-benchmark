@@ -18,6 +18,28 @@ models = [
   "minimax-m4",
 ]
 
+mcp_tools = [
+  "observability_get_logs",
+  "observability_get_log_groups",
+  "observability_run_log_rate_analysis",
+  "observability_get_log_change_points",
+  "observability_get_metric_change_points",
+  "observability_get_trace_change_points",
+  "observability_get_services",
+  "observability_get_hosts",
+  "observability_get_trace_metrics",
+  "observability_get_traces",
+  "observability_get_runtime_metrics",
+  "observability_get_service_topology",
+  "observability_get_apm_correlations",
+  "observability_get_alerts",
+  "observability_get_anomaly_detection_jobs",
+  "platform_core_execute_esql",
+  "platform_core_list_indices",
+  "platform_core_get_index_mapping",
+  "platform_core_get_document_by_id",
+]
+
 [window]
 start = 2026-12-03T14:00:00Z
 end = 2026-12-03T14:22:00Z

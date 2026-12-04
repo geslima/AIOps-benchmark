@@ -1238,7 +1238,7 @@ chmod 600 harness/.env
 
 Fill in only what you need: the API key of each provider whose models you run (including `AWS_BEARER_TOKEN_BEDROCK` and optional `AWS_REGION`, defaulting to `us-east-1`, for Amazon Bedrock's OpenAI-compatible runtime endpoint), `MCP_URL` (`https://<your-project>.kb.<region>.<csp>.elastic.cloud/api/agent_builder/mcp`), and `MCP_API_KEY`, a dedicated **read-only** Elastic API key (`Authorization: ApiKey …`) scoped strictly to reading the lab's observability indices and data streams (`logs-*`, `metrics-*`, `traces-*`). Never reuse the ingestion key here.
 
-Audit the MCP server's tools with `./harness/run.sh mcp` before running any model, and freeze an explicit `mcp_tools` allow-list in the battery file containing only deterministic, read-only query and discovery tools — for example `platform.core.list_indices`, `platform.core.get_index_mapping`, `platform.core.execute_esql` and `platform.core.get_document_by_id`, to be confirmed during the tool audit rather than assumed in advance. Leave out LLM-backed tools such as `platform.core.generate_esql` or natural-language `platform.core.search` — otherwise Elastic's internal model would help write the queries — as well as any mutating or agent-invoking tools. As an extra safeguard, when `mcp_tools` is omitted during exploratory checks, the harness refuses to start if the MCP server exposes any unapproved tool whose name suggests an internal agent or data modification. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent run only after the battery finishes, in the same project and over the same window.
+Audit the MCP server's tools with `./harness/run.sh mcp` before running any model, and freeze an explicit `mcp_tools` allow-list in the battery file containing only deterministic, read-only query and discovery tools, such as `platform_core_list_indices`, `platform_core_get_index_mapping`, `platform_core_execute_esql`, `platform_core_get_document_by_id` and the `observability_get_*` tools; the audited list of 4 December 2026, with the reason each other tool is withheld, is in [`docs/decisions.md`](docs/decisions.md). Leave out LLM-backed tools such as `platform_core_generate_esql` or natural-language `platform_core_search` — otherwise Elastic's internal model would help write the queries — as well as any mutating or agent-invoking tools. The models see only the tools in `mcp_tools`; the others offered by the server are withheld and recorded under `mcp.withheld` in `manifest.json`. As an extra safeguard, the harness refuses to start if a tool listed in `mcp_tools` is marked as not read-only (`readOnlyHint: false`) or has a name that suggests an internal agent or data modification, and, when `mcp_tools` is omitted during exploratory checks, if the MCP server offers any such tool at all. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent run only after the battery finishes, in the same project and over the same window.
 
 `harness/update-lock.sh` resolves the dependencies again and writes `harness/uv.lock`, for example after a change to `harness/pyproject.toml`; `harness/run.sh` refuses to start without it.
 
@@ -1258,7 +1258,7 @@ Before a model takes part, check that it works through the harness at all:
 |---|---|---|
 | `reply` | answer with one word | the word is in the answer |
 | `tool` | add two numbers with a local tool | the tool was called and its result used |
-| `mcp` | list the indices with the MCP server's `platform.core.list_indices` | the tool was called without errors |
+| `mcp` | list the indices with the MCP server's `platform_core_list_indices`, the only tool it is offered | the tool was called without errors |
 
 The `mcp` step also records the tools the MCP server offers, because the server can change between runs. `--skip-mcp` leaves it out. Everything goes into `harness/results/check-<UTC time>/`: one summary per model and every message exchanged in each step.
 
@@ -1313,8 +1313,8 @@ A battery that stops part of the way carries on with `--resume harness/results/<
 
 ```
 ./harness/run.sh mcp
-./harness/run.sh mcp platform.core.list_indices
-./harness/run.sh mcp platform.core.execute_esql '{"query": "FROM logs-* | LIMIT 5"}'
+./harness/run.sh mcp platform_core_list_indices
+./harness/run.sh mcp platform_core_execute_esql '{"query": "FROM logs-* | LIMIT 5"}'
 ```
 
 It is the way to audit the server's tool list before freezing `mcp_tools`, see exactly what each tool gives the models, and check the evidence in the answer key against what Elastic holds.
@@ -1432,6 +1432,7 @@ ansible-playbook site.yml -K
 | `the first log line of airline-api does not preserve -Xmx1024m ahead of the Java agent` | Check the `Instrumentation` resource in `opentelemetry-operator-system` and the container environment of `deployment/airline-api` to verify that `JAVA_TOOL_OPTIONS` keeps `-Xmx1024m`. |
 | No `postgresql.*` metrics in Elastic | `kubectl -n postgres logs deployment/postgres-metrics` shows connection errors to PostgreSQL (`password authentication failed`) or OTLP export errors to the node collector in `opentelemetry-operator-system`. |
 | `the MCP server offers tools ... that trigger an agent or alter data` | Freeze an explicit `mcp_tools` allow-list of read-only, non-LLM tools in your battery file after auditing `./harness/run.sh mcp`. |
+| `mcp_tools lists tools that trigger an agent or alter data` | Take the named tools out of `mcp_tools`: the models may only be given tools that read data. |
 | `otelcol-contrib validate` fails | The output of the failed task names the wrong setting in the collector configuration. |
 | A download fails in the playbook | Check that the version in `ansible/group_vars/all.yml` exists on the project's release page. |
 

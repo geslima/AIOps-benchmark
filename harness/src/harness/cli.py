@@ -23,7 +23,7 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     run.add_argument("--retry-errors", action="store_true", help="when resuming on the same day and commit, retry remaining infrastructure failures")
 
     mcp = commands.add_parser("mcp", help="list the MCP server's tools, inspect one schema, or call one tool directly")
-    mcp.add_argument("tool", nargs="?", help="the tool's name, such as platform.core.list_indices; leave out to list every tool")
+    mcp.add_argument("tool", nargs="?", help="the tool's name, such as platform_core_list_indices; leave out to list every tool")
     mcp.add_argument("arguments", nargs="?", help="the arguments as a JSON object; leave out to see the tool's input schema")
 
     blind = commands.add_parser("blind", help="export anonymised answers and a blank scores.csv for blind grading")
