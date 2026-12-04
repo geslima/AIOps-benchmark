@@ -469,7 +469,7 @@
       {{ (daemon_svcs | first | default(any_otlp_svcs | first | default(otel_default_daemon_service)))
          ~ '.' ~ otel_operator_namespace ~ '.svc:4317' }}
   vars:
-    svc_items: "{{ (otel_services_json.stdout | from_json).items }}"
+    svc_items: "{{ (otel_services_json.stdout | from_json)['items'] }}"
     daemon_svcs: >-
       {{ svc_items
          | map(attribute='metadata.name')
