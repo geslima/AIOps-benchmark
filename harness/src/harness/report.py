@@ -74,6 +74,8 @@ RUNS_CSV_COLUMNS = (
     "budget_reason",
     "time_up_injected",
     "attempts",
+    "interrupted",
+    "resumed_on_later_day",
     "seconds",
     "model_seconds",
     "tool_seconds",
@@ -103,6 +105,16 @@ def format_infra_note(valid_n: int, infra_m: int) -> str:
     run_word = "run" if valid_n == 1 else "runs"
     fail_word = "failure" if infra_m == 1 else "failures"
     return f"mean of {valid_n} {run_word} ({infra_m} infrastructure {fail_word})"
+
+
+def _was_interrupted(record: dict) -> bool:
+    if (record.get("classification") or {}).get("rule") == "harness-interrupted":
+        return True
+    return any(
+        item.get("phase") == "interrupted"
+        or (item.get("classification") or {}).get("rule") == "harness-interrupted"
+        for item in (record.get("retries") or [])
+    )
 
 
 def _int_field(row: dict, field: str, allowed: set[int], where: str) -> int:
@@ -313,6 +325,8 @@ def write_runs_csv(records: list[dict], destination: Path) -> None:
                 "budget_reason": record.get("budget_reason") or "",
                 "time_up_injected": bool(record.get("time_up_injected")),
                 "attempts": record.get("attempts", 1),
+                "interrupted": _was_interrupted(record),
+                "resumed_on_later_day": bool(record.get("resumed_on_later_day")),
                 "seconds": record.get("seconds", 0.0),
                 "model_seconds": record.get("model_seconds", 0.0),
                 "tool_seconds": record.get("tool_seconds", 0.0),
@@ -353,6 +367,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
 
         counted_mcp_runs = [r for r in mcp_runs if not scores_by_run[r["id"]].get("infra_failure")]
         infra_m = len(mcp_runs) - len(counted_mcp_runs)
+        interrupted_n = sum(1 for r in mcp_runs if _was_interrupted(r))
         counted_n = len(counted_mcp_runs)
 
         ctrl_counted = [r for r in ctrl_runs if not scores_by_run[r["id"]].get("infra_failure")]
@@ -380,6 +395,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
                 "counted_runs": 0,
                 "planned_runs": len(mcp_runs),
                 "infra_failures": infra_m,
+                "interrupted_runs": interrupted_n,
                 "hits": 0,
                 "consistency": "—",
                 "mean_tech": None,
@@ -466,6 +482,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
             "counted_runs": counted_n,
             "planned_runs": len(mcp_runs),
             "infra_failures": infra_m,
+            "interrupted_runs": interrupted_n,
             "hits": hits,
             "consistency": f"{hits}/{counted_n}",
             "mean_tech": mean_tech_1dp,
@@ -634,6 +651,13 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
             f"{_fmt_cost(row['cost_per_correct_usd'])} | {row['median_ttd_seconds']:.1f} |"
         )
 
+    later_day_runs = sum(1 for r in records if r.get("resumed_on_later_day"))
+    if later_day_runs > 0:
+        out.extend([
+            "",
+            f"*Note: {later_day_runs} {'run was' if later_day_runs == 1 else 'runs were'} completed after a resume on a later UTC day.*",
+        ])
+
     if unranked:
         out.extend([
             "",
@@ -651,15 +675,15 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
         "",
         "## MCP Efficiency, Ceilings and Control Runs",
         "",
-        "| Rank | Model | Mean Tool Calls | Query Syntax Error Rate | Invalid Args | Step/Tool Budget | Cost Ceiling | Time Ceiling | Token Ceiling | No Answer / DSML | Infra Failures | Control (No Tools) |",
-        "| ---: | :--- | ---: | ---: | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
+        "| Rank | Model | Mean Tool Calls | Query Syntax Error Rate | Invalid Args | Step/Tool Budget | Cost Ceiling | Time Ceiling | Token Ceiling | No Answer / DSML | Infra Failures | Interrupted | Control (No Tools) |",
+        "| ---: | :--- | ---: | ---: | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
     ])
     for row in summaries:
         rank_str = str(row["rank"]) if row["ranked"] else "—"
         if not row["ranked"]:
             out.append(
                 f"| {rank_str} | {row['display_name']} (no result) | — | — | — | — | — | — | — | — | "
-                f"{row['infra_failures']}/{row['planned_runs']} | {row['control_result']} |"
+                f"{row['infra_failures']}/{row['planned_runs']} | {row['interrupted_runs']} | {row['control_result']} |"
             )
             continue
         no_ans = f"{row['no_answer_count']} ({row['dsml_count']} DSML)" if row["dsml_count"] else str(row["no_answer_count"])
@@ -667,7 +691,7 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
             f"| {rank_str} | {_model_label_md(row)} | {row['mean_tool_calls']:.1f} | "
             f"{row['syntax_error_rate'] * 100:.1f}% | {row['invalid_args_count']} | {row['step_budget_count']}/{row['counted_runs']} | "
             f"{row['cost_ceiling_count']} | {row['time_ceiling_count']} | {row['token_ceiling_count']} | "
-            f"{no_ans} | {row['infra_failures']} | {row['control_result']} |"
+            f"{no_ans} | {row['infra_failures']} | {row['interrupted_runs']} | {row['control_result']} |"
         )
 
     out.extend([
@@ -702,6 +726,7 @@ def write_summary_csv(summaries: list[dict], destination: Path) -> None:
         "counted_runs",
         "planned_runs",
         "infra_failures",
+        "interrupted_runs",
         "mean_tech",
         "median_tech",
         "run_1_tech",
@@ -745,6 +770,7 @@ def write_summary_csv(summaries: list[dict], destination: Path) -> None:
                 "counted_runs": row["counted_runs"],
                 "planned_runs": row["planned_runs"],
                 "infra_failures": row["infra_failures"],
+                "interrupted_runs": row["interrupted_runs"],
                 "mean_tech": "no result" if not row["ranked"] else row["mean_tech"],
                 "median_tech": "" if row["median_tech"] is None else row["median_tech"],
                 "run_1_tech": scores[0] if len(scores) > 0 else "",

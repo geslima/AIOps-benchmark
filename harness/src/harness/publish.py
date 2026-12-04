@@ -180,7 +180,11 @@ def publish_results(
                 else:
                     (tx_dir / name).write_text(sanitiser.scrub_text(src.read_text()))
         for json_file in sorted(results_folder.glob("*.json")):
-            if json_file.name == "manifest.json" or json_file.name.endswith(".key.json"):
+            if (
+                json_file.name == "manifest.json"
+                or json_file.name.endswith(".key.json")
+                or json_file.name.endswith(".started.json")
+            ):
                 continue
             data = sanitiser.scrub_value(json.loads(json_file.read_text()))
             (tx_dir / json_file.name).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

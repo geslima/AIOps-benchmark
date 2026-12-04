@@ -46,6 +46,7 @@ TIME_UP_PROMPT = (
 )
 
 DISCARDED_TOOL_MESSAGE = "Not executed: tool call budget for this investigation has been reached."
+INTERRUPTED_REASON = "harness host interrupted before the run finished"
 
 DIAGNOSIS_HEADINGS = ("what happened", "root cause", "evidence", "what to do")
 
@@ -697,6 +698,17 @@ def previous(folder: Path, planned: Planned) -> dict | None:
     return None
 
 
+def started_marker_path(folder: Path, planned: Planned) -> Path:
+    return folder / f"{planned.id}.started.json"
+
+
+def read_started_marker(folder: Path, planned: Planned) -> dict | None:
+    path = started_marker_path(folder, planned)
+    if path.is_file():
+        return json.loads(path.read_text())
+    return None
+
+
 async def snapshot_tools(
     toolset_builder=observability_toolset,
     mcp_tool_timeout: float = MCP_TOOL_TIMEOUT_SECONDS,
@@ -802,6 +814,99 @@ def _same_day_and_commit(manifest_data: dict, records: list[dict]) -> tuple[bool
     return True, ""
 
 
+def _interrupted_retry_entry(marker: dict) -> dict:
+    return {
+        "attempt": int(marker.get("attempt", 1)),
+        "phase": "interrupted",
+        "started": marker.get("started"),
+        "finished": None,
+        "retried_at": datetime.now(UTC).isoformat(),
+        "outcome": "infra-error",
+        "reason": INTERRUPTED_REASON,
+        "classification": classification_record("harness-interrupted", message=INTERRUPTED_REASON),
+    }
+
+
+def _save_interrupted_exhausted(
+    folder: Path,
+    planned: Planned,
+    entry: ModelEntry,
+    battery: Battery,
+    marker: dict,
+    prior: dict | None = None,
+    resumed_on_later_day: bool = False,
+) -> dict:
+    prior_retries = list((prior or {}).get("retries") or marker.get("retries") or [])
+    if prior is not None:
+        prev_attempt = prior.get("attempts", 1)
+        msg_path = folder / f"{planned.id}.messages.json"
+        if msg_path.is_file():
+            msg_path.rename(folder / f"{planned.id}.attempt-{prev_attempt}.messages.json")
+        prior_retries.append(
+            {
+                "attempt": prev_attempt,
+                "phase": "retry",
+                "started": prior.get("started"),
+                "finished": prior.get("finished"),
+                "retried_at": marker.get("started") or datetime.now(UTC).isoformat(),
+                "outcome": prior.get("outcome"),
+                "reason": prior.get("error"),
+                "classification": prior.get("classification"),
+            }
+        )
+    interrupted_entry = _interrupted_retry_entry(marker)
+    prior_retries.append(interrupted_entry)
+    now_iso = datetime.now(UTC).isoformat()
+    usage = tally([], tool_records=[])
+    record = {
+        "id": planned.id,
+        "position": planned.position,
+        "model": entry.name,
+        "mode": planned.mode,
+        "repeat": planned.repeat,
+        "started": marker.get("started") or now_iso,
+        "finished": now_iso,
+        "seconds": 0.0,
+        "model_seconds": 0.0,
+        "tool_seconds": 0.0,
+        "outcome": "infra-error",
+        "failure_kind": "infrastructure",
+        "no_answer_reason": None,
+        "classification": classification_record("harness-interrupted", message=INTERRUPTED_REASON),
+        "dsml": False,
+        "post_budget_tool_calls": [],
+        "budget_reached": False,
+        "budget_reason": None,
+        "budget_warning": None,
+        "time_up_injected": False,
+        "error": INTERRUPTED_REASON,
+        "model_version": None,
+        "reasoning": {
+            "configured": configured_reasoning(entry),
+            "active": False,
+            "thinking_parts": 0,
+            "reasoning_tokens": 0,
+        },
+        "usage": usage.as_dict(),
+        "tools_used": {},
+        "tool_call_log": [],
+        "web_search_count": 0,
+        "builtin_tools_used": [],
+        "cost_usd": 0.0,
+        "system_prompt": battery.system_prompt(planned.mode, datetime.now(UTC)),
+        "user_prompt": battery.user_prompt(),
+        "answer": None,
+        "attempts": int(marker.get("attempt", MAX_ATTEMPTS)),
+        "retries": prior_retries,
+    }
+    if resumed_on_later_day:
+        record["resumed_on_later_day"] = True
+    (folder / f"{planned.id}.messages.json").write_text("[]\n")
+    write_json(folder / f"{planned.id}.json", record)
+    started_marker_path(folder, planned).unlink(missing_ok=True)
+    return record
+
+
 async def _run_and_save_attempt(
     folder: Path,
     planned: Planned,
@@ -809,9 +914,11 @@ async def _run_and_save_attempt(
     battery: Battery,
     prior: dict | None = None,
     phase: str | None = None,
+    interrupted: dict | None = None,
+    resumed_on_later_day: bool = False,
     **execute_kwargs,
 ) -> dict:
-    prior_retries = list((prior or {}).get("retries", []))
+    prior_retries = list((prior or {}).get("retries") or (interrupted or {}).get("retries") or [])
     if prior is not None:
         prev_attempt = prior.get("attempts", 1)
         msg_path = folder / f"{planned.id}.messages.json"
@@ -822,28 +929,53 @@ async def _run_and_save_attempt(
             "phase": phase or "retry",
             "started": prior.get("started"),
             "finished": prior.get("finished"),
-            "retried_at": datetime.now(UTC).isoformat(),
+            "retried_at": (interrupted or {}).get("started") or datetime.now(UTC).isoformat(),
             "outcome": prior.get("outcome"),
             "reason": prior.get("error"),
             "classification": prior.get("classification"),
         }
         prior_retries.append(retry_entry)
+        if interrupted is None:
+            print(
+                f"Retrying {planned.id} ({retry_entry['phase']}, attempt {prev_attempt + 1}/{MAX_ATTEMPTS}) "
+                f"at {retry_entry['retried_at']} after {retry_entry['outcome']}: {retry_entry['reason']}",
+                flush=True,
+            )
+    if interrupted is not None:
+        interrupted_attempt = int(interrupted.get("attempt", (prior or {}).get("attempts", 0) + 1))
+        interrupted_entry = _interrupted_retry_entry(interrupted)
+        prior_retries.append(interrupted_entry)
+        attempt = interrupted_attempt + 1
         print(
-            f"Retrying {planned.id} ({retry_entry['phase']}, attempt {prev_attempt + 1}/{MAX_ATTEMPTS}) "
-            f"at {retry_entry['retried_at']} after {retry_entry['outcome']}: {retry_entry['reason']}",
+            f"Retrying {planned.id} (interrupted, attempt {attempt}/{MAX_ATTEMPTS}) "
+            f"at {interrupted_entry['retried_at']} after interrupted attempt {interrupted_attempt}: {INTERRUPTED_REASON}",
             flush=True,
         )
-    attempt = (prior or {}).get("attempts", 0) + 1
+    else:
+        attempt = (prior or {}).get("attempts", 0) + 1
     had_model_timeout = any(
         (item.get("classification") or {}).get("rule") == "model-timeout-first"
         or "ModelCallTimeoutError" in (item.get("reason") or "")
         for item in prior_retries
     )
+    marker_path = started_marker_path(folder, planned)
+    marker_payload = {
+        "id": planned.id,
+        "attempt": attempt,
+        "started": datetime.now(UTC).isoformat(),
+        "harness_commit": describe_runtime()["harness_commit"],
+    }
+    if prior_retries and prior is None:
+        marker_payload["retries"] = prior_retries
+    write_json(marker_path, marker_payload)
     record = await execute(planned, entry, battery, had_model_timeout=had_model_timeout, **execute_kwargs)
     record["attempts"] = attempt
     record["retries"] = prior_retries
+    if resumed_on_later_day:
+        record["resumed_on_later_day"] = True
     (folder / f"{planned.id}.messages.json").write_bytes(record.pop("_messages"))
     write_json(folder / f"{planned.id}.json", record)
+    marker_path.unlink(missing_ok=True)
     return record
 
 
@@ -875,8 +1007,31 @@ async def run_battery(
     folder = prepare(battery, models, resume, results_dir=results_dir)
     plan = battery.plan()
     manifest_path = folder / "manifest.json"
+    resumed_on_later_day = False
     if manifest_path.is_file():
         manifest_data = json.loads(manifest_path.read_text())
+        if resume is not None:
+            manifest_commit = (manifest_data.get("runtime") or {}).get("harness_commit", "unknown")
+            current_commit = describe_runtime()["harness_commit"]
+            if current_commit != manifest_commit or current_commit.endswith("-modified"):
+                raise ConfigError(
+                    f"resume needs the same harness commit as the start of the battery ({manifest_commit})"
+                )
+            started_str = manifest_data.get("started")
+            if started_str:
+                started_day = datetime.fromisoformat(started_str).astimezone(UTC).date()
+                now_utc = datetime.now(UTC)
+                today = now_utc.date()
+                if today != started_day:
+                    resumed_on_later_day = True
+                    manifest_data.setdefault("resumes", []).append(
+                        {
+                            "resumed_at": now_utc.isoformat(),
+                            "reason": "resume",
+                            "utc_day": today.isoformat(),
+                        }
+                    )
+                    write_json(manifest_path, manifest_data)
     else:
         manifest_data = {
             "started": datetime.now(UTC).isoformat(),
@@ -890,11 +1045,43 @@ async def run_battery(
     shown = f"harness/{folder.relative_to(RESULTS_DIR.parent)}" if folder.is_relative_to(RESULTS_DIR.parent) else str(folder)
     print(f"Results go to {shown}/")
     records: list[dict] = []
+    executed_in_session: set[str] = set()
 
     for planned in plan:
         entry = models[planned.model]
         prior = previous(folder, planned)
+        marker = read_started_marker(folder, planned)
         if prior is not None:
+            if marker is not None and int(marker.get("attempt", 0)) > prior.get("attempts", 1):
+                interrupted_attempt = int(marker.get("attempt", prior.get("attempts", 1) + 1))
+                if interrupted_attempt >= MAX_ATTEMPTS:
+                    record = _save_interrupted_exhausted(
+                        folder,
+                        planned,
+                        entry,
+                        battery,
+                        marker,
+                        prior=prior,
+                        resumed_on_later_day=resumed_on_later_day,
+                    )
+                else:
+                    record = await _run_and_save_attempt(
+                        folder,
+                        planned,
+                        entry,
+                        battery,
+                        prior=prior,
+                        phase="immediate",
+                        interrupted=marker,
+                        resumed_on_later_day=resumed_on_later_day,
+                        **exec_kw,
+                    )
+                executed_in_session.add(planned.id)
+                records.append(record)
+                print(line(len(records), len(plan), record), flush=True)
+                continue
+            if marker is not None:
+                started_marker_path(folder, planned).unlink(missing_ok=True)
             can_immediate_retry = (
                 retry_errors
                 and prior.get("outcome") in RETRYABLE
@@ -904,8 +1091,16 @@ async def run_battery(
                 allowed, reason = _same_day_and_commit(manifest_data, records or [prior])
                 if allowed:
                     record = await _run_and_save_attempt(
-                        folder, planned, entry, battery, prior=prior, phase="immediate", **exec_kw
+                        folder,
+                        planned,
+                        entry,
+                        battery,
+                        prior=prior,
+                        phase="immediate",
+                        resumed_on_later_day=resumed_on_later_day,
+                        **exec_kw,
                     )
+                    executed_in_session.add(planned.id)
                     records.append(record)
                     print(line(len(records), len(plan), record), flush=True)
                     continue
@@ -913,11 +1108,54 @@ async def run_battery(
             records.append(prior)
             continue
 
-        record = await _run_and_save_attempt(folder, planned, entry, battery, **exec_kw)
+        if marker is not None:
+            interrupted_attempt = int(marker.get("attempt", 1))
+            if interrupted_attempt >= MAX_ATTEMPTS:
+                record = _save_interrupted_exhausted(
+                    folder,
+                    planned,
+                    entry,
+                    battery,
+                    marker,
+                    resumed_on_later_day=resumed_on_later_day,
+                )
+                records.append(record)
+                print(line(len(records), len(plan), record), flush=True)
+                continue
+            record = await _run_and_save_attempt(
+                folder,
+                planned,
+                entry,
+                battery,
+                interrupted=marker,
+                resumed_on_later_day=resumed_on_later_day,
+                **exec_kw,
+            )
+            executed_in_session.add(planned.id)
+            print(line(len(records) + 1, len(plan), record), flush=True)
+            records.append(record)
+            continue
+
+        record = await _run_and_save_attempt(
+            folder,
+            planned,
+            entry,
+            battery,
+            resumed_on_later_day=resumed_on_later_day,
+            **exec_kw,
+        )
+        executed_in_session.add(planned.id)
         print(line(len(records) + 1, len(plan), record), flush=True)
         if record["outcome"] in RETRYABLE and record["attempts"] < 2:
             record = await _run_and_save_attempt(
-                folder, planned, entry, battery, prior=record, phase="immediate", **exec_kw
+                folder,
+                planned,
+                entry,
+                battery,
+                prior=record,
+                phase="immediate",
+                resumed_on_later_day=resumed_on_later_day,
+                **exec_kw,
             )
             print(line(len(records) + 1, len(plan), record), flush=True)
         records.append(record)
@@ -926,9 +1164,11 @@ async def run_battery(
     pending_final = [
         (idx, plan[idx])
         for idx in range(len(records))
-        if records[idx].get("outcome") in RETRYABLE and records[idx].get("attempts", 1) < MAX_ATTEMPTS
+        if records[idx].get("outcome") in RETRYABLE
+        and records[idx].get("attempts", 1) < MAX_ATTEMPTS
+        and (run_final_pass or plan[idx].id in executed_in_session)
     ]
-    if run_final_pass and pending_final:
+    if pending_final:
         allowed, reason = _same_day_and_commit(manifest_data, records)
         if allowed:
             print(f"\nEnd-of-battery retry pass: {len(pending_final)} infrastructure failure(s) remaining", flush=True)

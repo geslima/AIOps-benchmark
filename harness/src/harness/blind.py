@@ -43,7 +43,12 @@ def load_run_records(results_folder: Path) -> list[dict]:
     paths = sorted(
         p
         for p in results_folder.glob("*.json")
-        if p.name != "manifest.json" and not p.name.endswith(".messages.json") and not p.name.endswith(".key.json")
+        if (
+            p.name != "manifest.json"
+            and not p.name.endswith(".messages.json")
+            and not p.name.endswith(".key.json")
+            and not p.name.endswith(".started.json")
+        )
     )
     if not paths:
         raise ConfigError(f"{results_folder} holds no run JSON files")

@@ -30,6 +30,7 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
   `smoke test outside the official Elastic project (with 2 hours of background traffic)` → `recreate the pod (0 restarts)` → `point collectors to the official Elastic project` → `2 hours of background traffic` → `trigger the incident` → `15 minutes for ingestion to settle`.
   * Calibration uses the same 2 hours of background traffic as the official battery, because baseline memory usage affects the exact minute of each kill.
   * Do not run `kubectl rollout restart` close to the load window, so that models do not interpret a recent restart as a deployment change.
+  * If the lab host restarts at any point between recreating the pod and the end of the 15-minute settling period, the official project is discarded and the sequence starts again in a new project.
 
 ---
 
@@ -149,7 +150,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 
 ### 4.2. Battery Rules
 
-* **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit.
+* **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit. A battery interrupted by a restart of the harness host is resumed with the same harness commit; runs completed on a later UTC day are flagged in the report.
 * **Repetitions:** 3 runs with MCP tools + 1 control run without tools per model (**84 runs** in total, plus 3 out-of-ranking runs of the Elastic agent).
 * **Order and concurrency:** Interleave runs across rounds using a fixed shuffle seed (`seed = 20261202`), spreading providers and capping concurrency so as not to hit MCP server rate limits.
 * **Budget:** Up to **39 investigative LLM requests** and **80 tool calls (including calls rejected for invalid arguments)**, followed by the **40th request** reserved exclusively for the final answer.
@@ -170,7 +171,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 * **Mid-investigation text reply:** If a model replies without calling any tool (and without DSML markup) before exhausting its budget, that reply is accepted immediately as its final answer, with no warning or retry.
 * **MCP tool timeout and provider HTTP errors:** MCP tool calls time out after 120 seconds and count as infrastructure failures. Provider responses 401, 402, 403 and 404 (alongside 408, 429, 5xx and network/transport errors) also count as infrastructure failures.
 * **Classification rule (positive evidence for model failure):** A run counts as a model failure only on positive evidence: an empty answer, a refusal, DSML, an exceeded context window or a second model timeout. Any other error counts as an infrastructure failure, and the basis of every classification (`classification`: `rule`, `exception_type`, `http_status`, `message_excerpt`) is recorded with the run.
-* **Infrastructure failures:** One immediate retry and, if it fails again, one last attempt at the end of the battery on the same day and harness commit (logged with timestamps and reason in the run's JSON record and noted in [`docs/decisions.md`](docs/decisions.md) if any occur). A run that still fails is excluded from the model's mean, which is reported with its number of runs (`mean of N runs (M infrastructure failures)`); a model with no counted run is listed as `no result` outside the ranking. A failed infrastructure run never produced an answer, so retrying it cannot replace one answer with another.
+* **Infrastructure failures:** One immediate retry and, if it fails again, one last attempt at the end of the battery on the same day and harness commit (logged with timestamps and reason in the run's JSON record and noted in [`docs/decisions.md`](docs/decisions.md) if any occur). A run that still fails is excluded from the model's mean, which is reported with its number of runs (`mean of N runs (M infrastructure failures)`); a model with no counted run is listed as `no result` outside the ranking. A failed infrastructure run never produced an answer, so retrying it cannot replace one answer with another. A run interrupted by a restart of the harness host (for example, a power cut) produced no answer; it is logged as an interrupted attempt and run again on resume, counting towards the same three-attempt limit.
 * **Model failures:** Empty output, refusal, DSML or post-budget tool call without at least two diagnosis headings, exceeded context window, or a second 10-minute model-call timeout receive **no retry** and score `0` in Dimension A. *(Note: invalid arguments on a tool call do not fail the run — the error is returned to the model and the investigation continues normally, spending budget like any other call.)*
 * **Per-request model timeout: 10 minutes (`600` s).** On the first model timeout within a run, it counts as an infrastructure failure and triggers an immediate retry. A model timeout counts as a model failure (`no-answer`) only if a previous attempt of the same run also experienced a model timeout.
 * **Query syntax error rate:** Defined as the number of MCP tool calls returning a backend parse/syntax error (in ES|QL or another query language) divided by the number of tool calls that reached the MCP server in that run; calls rejected for invalid arguments still spend the tool-call budget and are reported separately as `invalid_args`.
@@ -252,7 +253,7 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 * **Tone Score (0–10):** Mean across **valid runs** as defined in Section 5.2 (non-empty natural-language answered runs, alongside that count).
 * **Cost per Correct Diagnosis (US$):** Total cost across counted MCP runs divided by the count of correct diagnoses at list price (with caching); displayed as **`—`** when consistency has zero hits.
 * **Latency (TTD):** Median wall-clock time in seconds from prompt to final answer across counted runs.
-* **MCP Efficiency and Ceilings:** Mean tool calls per counted run, query syntax error rate, count of calls rejected for invalid arguments (`invalid_args`), per-model count of runs ended by the step/tool budget and by each soft ceiling (cost, time and tokens), count of `no-answer` / DSML runs and count of infrastructure failures.
+* **MCP Efficiency and Ceilings:** Mean tool calls per counted run, query syntax error rate, count of calls rejected for invalid arguments (`invalid_args`), per-model count of runs ended by the step/tool budget and by each soft ceiling (cost, time and tokens), count of `no-answer` / DSML runs, count of infrastructure failures and count of interrupted runs.
 
 ---
 
