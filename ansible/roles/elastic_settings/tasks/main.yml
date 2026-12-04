@@ -23,7 +23,7 @@
   ansible.builtin.pause:
     prompt: |-
 
-      Elastic managed OTLP endpoint, under Project Settings > Endpoints in Elastic Cloud,
+      Elastic managed OTLP endpoint (Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry),
       for example https://my-project.ingest.us-east-1.aws.elastic.cloud:443.
       Leave it empty to run the lab without sending anything to Elastic.
       It is saved in {{ elastic_settings_file }}; delete that file to be asked again

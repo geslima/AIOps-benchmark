@@ -68,7 +68,7 @@ ask_elastic() {
     fi
   else
     echo
-    echo "Elastic managed OTLP endpoint, under Project Settings > Endpoints in Elastic Cloud,"
+    echo "Elastic managed OTLP endpoint (Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry),"
     echo "for example https://my-project.ingest.us-east-1.aws.elastic.cloud:443."
     echo "Leave it empty to run without Elastic."
     read -rp "Elastic OTLP endpoint: " ELASTIC_OTLP_ENDPOINT

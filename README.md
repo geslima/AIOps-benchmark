@@ -26,7 +26,7 @@ On a Debian 13 host with KVM, about 24 GiB of free memory and 180 GiB of free di
    cd AIOps-benchmark
    ```
 
-3. In Elastic Cloud, create a Serverless Observability project (Complete tier), note its managed OTLP endpoint under Project Settings > Endpoints, and create an ingest API key. Without them the lab still builds, but nothing is exported to Elastic.
+3. In Elastic Cloud, create a Serverless Observability project (Complete tier), note its managed OTLP endpoint under **Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry**, and create an ingest API key. Without them the lab still builds, but nothing is exported to Elastic.
 
 4. Build the lab:
 
@@ -46,7 +46,7 @@ On a Debian 13 host with KVM, about 24 GiB of free memory and 180 GiB of free di
 
    Expect three nodes `Ready` and one airport in JSON.
 
-6. Start the background traffic, an ordinary day of requests that runs until you stop it, and leave it for a couple of hours:
+6. Start the background traffic, an ordinary day of requests that runs until you stop it, and leave it for exactly 2 hours:
 
    ```
    ./load/background.sh start
@@ -60,7 +60,7 @@ On a Debian 13 host with KVM, about 24 GiB of free memory and 180 GiB of free di
 
    It adds only the occupancy reports to the background traffic, for a little over 40 minutes. After a warm-up of small reports, the seven-day reports trigger `OOMKilled` restarts (exact count and minutes to be confirmed during calibration): `kubectl -n airline get pods` shows the restarts, and `load/results/<start time>/window.txt` holds the window of the load in UTC, from which the battery's window is worked out (see [Reproducing the benchmark](#reproducing-the-benchmark)). Leave the background traffic running afterwards, as a real service would go on serving.
 
-8. When you have finished:
+8. To move from a smoke-test project to the official Elastic project, rebuild the lab from scratch (`./lab.sh down`, delete `ansible/elastic-settings.yml`, then `./lab.sh up` with the official project's OTLP endpoint and ingest key) so that no log, event or restart from the smoke test reaches the official project, then repeat steps 6 and 7 and wait 15 minutes for ingestion to settle. When you have finished:
 
    ```
    ./load/background.sh stop
@@ -73,7 +73,9 @@ The rest of this guide explains every step in detail. [Troubleshooting](#trouble
 
 These are the steps to rebuild the incident from nothing and put models to work on it, with what each step should show. The rest of this guide explains each of them in detail.
 
-1. **Build the lab** with `./lab.sh up`, as in the [Quick start](#quick-start). Expect three nodes `Ready` and one airport in JSON from `curl -s http://10.77.0.200/api/airports/JFK`. Then run the playbook a second time:
+1. **Smoke test and calibration on a freshly built lab** outside the official Elastic project: run `./lab.sh up` with the smoke-test project's OTLP endpoint and ingest key, verify three nodes `Ready` and one airport in JSON from `curl -s http://10.77.0.200/api/airports/JFK`, run `ansible-playbook site.yml -K` a second time (expect `changed=0` for every host), run exactly 2 hours of background traffic (`./load/background.sh start`), and run calibration as the first incident on that lab (`HEALTHY_RATE=0 DECOY_PER_MINUTE=0 ./load/run.sh`).
+
+2. **Rebuild the lab from scratch for the official project** (`./lab.sh down`, delete `ansible/elastic-settings.yml`, and run `./lab.sh up` with the official project's OTLP endpoint and ingest key). A fresh lab guarantees that no log, event or restart from the smoke test reaches the official project. Run the playbook a second time to verify idempotence:
 
    ```
    cd ansible
@@ -83,7 +85,7 @@ These are the steps to rebuild the incident from nothing and put models to work 
 
    The recap should show `changed=0` for every host: the lab is exactly as the playbooks describe it.
 
-2. **Start the background traffic** and leave it for a few hours before the incident:
+3. **Start the background traffic** and leave it for exactly 2 hours before the incident:
 
    ```
    ./load/background.sh start
@@ -92,17 +94,17 @@ These are the steps to rebuild the incident from nothing and put models to work 
 
    `status` shows the `airline-background` container running. Without the reports, the application's memory does not reach its limit, so `kubectl -n airline get pods` should still show no restarts when you come back.
 
-3. **Cause the incident** on a lab whose application has served no reports since it started, as on one that has just been built:
+4. **Cause the incident** on this freshly built lab whose application has served no reports since it started:
 
    ```
    HEALTHY_RATE=0 DECOY_PER_MINUTE=0 ./load/run.sh
    ```
 
-   Do not restart the application before the load: the restart stays in the cluster's history, and the models treat it as a change. To cause the incident a second time, build the lab again. The run sends only the occupancy reports for JFK, on top of the background traffic, for a little over 40 minutes. Expect the pod to be killed with `OOMKilled` during seven-day reports (from 2024-07-29 to 2024-08-04; exact kill count and minutes to be confirmed during calibration), while smaller reports answer `200`. `kubectl -n airline get pods` then shows the restarts. Leave the background traffic running afterwards.
+   Do not restart the application before the load: the restart stays in the cluster's history, and the models treat it as a change. To cause the incident a second time, rebuild the lab from scratch. The run sends only the occupancy reports for JFK, on top of the background traffic, for a little over 40 minutes. Expect the pod to be killed with `OOMKilled` during seven-day reports (from 2024-07-29 to 2024-08-04; exact kill count and minutes to be confirmed during calibration), while smaller reports answer `200`. `kubectl -n airline get pods` then shows the restarts. Leave the background traffic running afterwards.
 
-4. **Work out the window** for the battery from `load/results/<UTC start time>/window.txt`, which holds the start and the end of the load. The battery's window starts after the warm-up of small one- and two-day reports (exact warm-up cut-off to be confirmed during calibration) and ends at `finished`, so that the models do not see the reports' traffic begin at the same moment as the window. Wait 15 minutes after the load finishes so that ingestion in Elastic settles completely before running any model. If the lab host restarts at any point between recreating the pod and the end of this 15-minute settling period, discard the official Elastic project and restart the sequence in a new project.
+5. **Work out the window** for the battery from `load/results/<UTC start time>/window.txt`, which holds the start and the end of the load. The battery's window starts after the warm-up of small one- and two-day reports (exact warm-up cut-off to be confirmed during calibration) and ends at `finished`, so that the models do not see the reports' traffic begin at the same moment as the window. Wait 15 minutes after the load finishes so that ingestion in Elastic settles completely before running any model. If the lab host restarts at any point between the start of `./lab.sh up` and the end of this 15-minute settling period, discard the official Elastic project and restart the sequence in a new project.
 
-5. **Prepare the harness** as in [The benchmark harness](#the-benchmark-harness): fill in `harness/.env` with your provider API keys, the Kibana Agent Builder MCP URL (`MCP_URL`) and a read-only API key scoped to the lab's indices and data streams (`MCP_API_KEY`). Audit the MCP tools offered by the server and check each model:
+6. **Prepare the harness** as in [The benchmark harness](#the-benchmark-harness): fill in `harness/.env` with your provider API keys, the Kibana Agent Builder MCP URL (`MCP_URL`) and a read-only API key scoped to the lab's indices and data streams (`MCP_API_KEY`). Audit the MCP tools offered by the server and check each model:
 
    ```
    ./harness/run.sh mcp
@@ -111,7 +113,7 @@ These are the steps to rebuild the incident from nothing and put models to work 
 
    Every step should pass, and the summary prints how many tools the MCP server offered. Freeze the permitted read-only, non-LLM tools in `mcp_tools` inside the battery file.
 
-6. **Run a battery.** Update `[window]` and `mcp_tools` in `harness/batteries/dry-run.toml` or `harness/batteries/official.toml` (or a copy under a new name):
+7. **Run a battery.** Update `[window]` and `mcp_tools` in `harness/batteries/dry-run.toml` or `harness/batteries/official.toml` (or a copy under a new name):
 
    ```
    ./harness/run.sh run dry-run --plan
@@ -119,7 +121,7 @@ These are the steps to rebuild the incident from nothing and put models to work 
    ./harness/run.sh run official
    ```
 
-   `--plan` prints the interleaved order of the runs and the user prompt with your window in it. The results go into `harness/results/<battery>-<UTC time>/`, from which `blind`, `report` and `publish` prepare blind grading, summary tables, `ranking.svg` and sanitised public files.
+   `--plan` prints the interleaved order of the runs and the user prompt with your window in it. The results go into `harness/results/<battery>-<UTC time>/`, from which `blind`, `report` and `publish` prepare blind grading, summary tables, `ranking.svg` and sanitised public files. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent happen only after the battery finishes, in the same project and over the same window.
 
 The models themselves can change: a provider may update a model behind the same id, change its prices or withdraw it, so check each one before you run a battery. Models released after the results are published are not comparable with them, because the results, and this repository, may be part of what they were trained on.
 
@@ -419,12 +421,12 @@ The first run of `site.yml` asks where to send the data, right at the start, aft
 
 | Question | Where to find the answer | Kept |
 |---|---|---|
-| Elastic managed OTLP endpoint | Elastic Cloud, Project Settings, Endpoints: the managed OTLP endpoint of the project (for example `https://my-project.ingest.us-east-1.aws.elastic.cloud:443`) | on this machine, in `ansible/elastic-settings.yml` (out of git), because it is not secret |
+| Elastic managed OTLP endpoint | Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry: the managed OTLP endpoint of the project (for example `https://my-project.ingest.us-east-1.aws.elastic.cloud:443`) | on this machine, in `ansible/elastic-settings.yml` (out of git), because it is not secret |
 | Elastic ingest API key | Elastic Cloud: an API key with ingestion privileges for the project | **only on the VMs** and in the cluster secret that runs on them, never on this machine |
 
 The API key is typed without being shown and is never written on the host: not in the repository folder, not in a log. On each VM it is kept in `/etc/otelcol-contrib/otelcol-contrib.conf`, readable only by root and the collector, and passed to the collector as an environment variable; it never appears in the configuration file. The `otel_operator` role reads it from there too and keeps it in the cluster, in the `elastic-secret-otel` secret (see [Telemetry with Elastic Cloud](#telemetry-with-elastic-cloud)). It has to stay in both places while the lab runs, because the collectors send data all the time, and it goes away with the VMs when you run `lab-vms.sh destroy`. A dedicated ingest-only key for the lab limits the damage if it leaks, and can be revoked on its own.
 
-Later runs ask nothing: they read the endpoint from `ansible/elastic-settings.yml` and find the key already on the VMs. After `lab-vms.sh destroy` and `create`, the new VMs have no key, so the next run asks for it once. To point the collectors at a new Elastic project (for instance when moving from a smoke-test project to the official benchmark project), delete `ansible/elastic-settings.yml` and run `ansible-playbook telemetry.yml -K -e elastic_ask_key=true`, which updates all three VMs, replaces the cluster secret and restarts the collectors.
+Later runs ask nothing: they read the endpoint from `ansible/elastic-settings.yml` and find the key already on the VMs. After `lab-vms.sh destroy` and `create`, the new VMs have no key, so the next run asks for it once. To rotate the key or retarget an existing non-official lab, delete `ansible/elastic-settings.yml` and run `ansible-playbook telemetry.yml -K -e elastic_ask_key=true`, which updates all three VMs, replaces the cluster secret and restarts the collectors. For the official benchmark project after a smoke test, rebuild the lab from scratch (`./lab.sh down`, delete `ansible/elastic-settings.yml`, `./lab.sh up`) instead.
 
 Other choices:
 
@@ -1234,9 +1236,9 @@ cp harness/.env.example harness/.env
 chmod 600 harness/.env
 ```
 
-Fill in only what you need: the API key of each provider whose models you run (including `AWS_BEARER_TOKEN_BEDROCK` and optional `AWS_REGION`, defaulting to `us-east-1`, for Amazon Bedrock's OpenAI-compatible runtime endpoint), `MCP_URL` (`https://<your-project>.kb.<region>.<csp>.elastic.cloud/api/agent_builder/mcp`), and `MCP_API_KEY`, a dedicated **read-only** Elastic API key (`Authorization: ApiKey …`) scoped strictly to reading the lab's observability indices and data streams (`logs-*`, `metrics-*`, `traces-*`, `.ds-*`). Never reuse the ingestion key here.
+Fill in only what you need: the API key of each provider whose models you run (including `AWS_BEARER_TOKEN_BEDROCK` and optional `AWS_REGION`, defaulting to `us-east-1`, for Amazon Bedrock's OpenAI-compatible runtime endpoint), `MCP_URL` (`https://<your-project>.kb.<region>.<csp>.elastic.cloud/api/agent_builder/mcp`), and `MCP_API_KEY`, a dedicated **read-only** Elastic API key (`Authorization: ApiKey …`) scoped strictly to reading the lab's observability indices and data streams (`logs-*`, `metrics-*`, `traces-*`). Never reuse the ingestion key here.
 
-Audit the MCP server's tools with `./harness/run.sh mcp` before running any model, and freeze an explicit `mcp_tools` allow-list in the battery file containing only deterministic, read-only query and discovery tools (`platform.core.list_indices`, `platform.core.get_index_mapping`, `platform.core.execute_esql`, `platform.core.get_document_by_id`). Leave out LLM-backed tools such as `platform.core.generate_esql` or natural-language `platform.core.search` — otherwise Elastic's internal model would help write the queries — as well as any mutating or agent-invoking tools. As an extra safeguard, when `mcp_tools` is omitted during exploratory checks, the harness refuses to start if the MCP server exposes any unapproved tool whose name suggests an internal agent or data modification. Do not run Elastic's own conversational agents on the project before or during the battery.
+Audit the MCP server's tools with `./harness/run.sh mcp` before running any model, and freeze an explicit `mcp_tools` allow-list in the battery file containing only deterministic, read-only query and discovery tools — for example `platform.core.list_indices`, `platform.core.get_index_mapping`, `platform.core.execute_esql` and `platform.core.get_document_by_id`, to be confirmed during the tool audit rather than assumed in advance. Leave out LLM-backed tools such as `platform.core.generate_esql` or natural-language `platform.core.search` — otherwise Elastic's internal model would help write the queries — as well as any mutating or agent-invoking tools. As an extra safeguard, when `mcp_tools` is omitted during exploratory checks, the harness refuses to start if the MCP server exposes any unapproved tool whose name suggests an internal agent or data modification. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent run only after the battery finishes, in the same project and over the same window.
 
 `harness/update-lock.sh` resolves the dependencies again and writes `harness/uv.lock`, for example after a change to `harness/pyproject.toml`; `harness/run.sh` refuses to start without it.
 

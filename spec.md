@@ -27,10 +27,11 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
 * **The decoy:** A slow passenger search (~3 seconds) that never fails.
 * **The blind spot:** The service's own internal telemetry reports a 0% error rate; HTTP 503 responses appear only in the Envoy Gateway access logs. *(Note: symptom discovery is intentionally excluded from Dimension A scoring.)*
 * **Mandatory preparation sequence for the official incident:**
-  `smoke test outside the official Elastic project (with 2 hours of background traffic)` → `recreate the pod (0 restarts)` → `point collectors to the official Elastic project` → `2 hours of background traffic` → `trigger the incident` → `15 minutes for ingestion to settle`.
-  * Calibration uses the same 2 hours of background traffic as the official battery, because baseline memory usage affects the exact minute of each kill.
+  `smoke test on a freshly built lab outside the official Elastic project (with 2 hours of background traffic)` → `rebuild the lab from scratch (./lab.sh down, delete ansible/elastic-settings.yml, ./lab.sh up with the official project's OTLP endpoint and ingest key)` → `2 hours of background traffic` → `trigger the incident` → `15 minutes for ingestion to settle`.
+  * Rebuilding the lab from scratch guarantees that no log, event or restart from the smoke test reaches the official project.
+  * The smoke test also runs on a freshly built lab, and calibration is the first incident on that lab after exactly 2 hours of background traffic — the same condition as the official battery, because baseline memory usage affects the exact minute of each kill.
   * Do not run `kubectl rollout restart` close to the load window, so that models do not interpret a recent restart as a deployment change.
-  * If the lab host restarts at any point between recreating the pod and the end of the 15-minute settling period, the official project is discarded and the sequence starts again in a new project.
+  * If the lab host restarts at any point between the start of `./lab.sh up` and the end of the 15-minute settling period, the official project is discarded and the sequence starts again in a new project.
 
 ---
 
@@ -43,7 +44,7 @@ Every model runs on **its own lab's official API**, with **prompt caching enable
 * **GLM-5.4:** Weights not yet open on the date of testing; reported as *"weights not yet released on test date"*, not as open-weight.
 * **Muse Wonder:** `muse-wonder-1.0` from the Model API is tested; `muse-wonder-full-1.0` is available only via Muse Code subscription and is excluded.
 * **Web access:** The harness supplies only the MCP tools. If a model or provider invokes built-in web search on its own, the run stands; the searches and their count are recorded, and web search charges are not included in the cost.
-* **Out-of-ranking reference (Elastic agent):** The default AI agent in Elastic Agent Builder is included **outside the ranking** as a reference (3 runs on the same window, in a fresh conversation each time), with the underlying LLM it uses, the full conversations, any reported cost and the dates recorded immediately.
+* **Out-of-ranking reference (Elastic agent):** The default AI agent in Elastic Agent Builder is included **outside the ranking** as a reference: 3 runs executed **after the battery finishes**, in the same project and over the same window (in a fresh conversation each time), with the underlying LLM it uses, the full conversations, any reported cost and the dates recorded immediately.
 * **No tiers:** All 21 endpoints enter a single overall ranking (Section 6). The table below groups them by provider only.
 
 | Provider | Model / API ID *(pin exact snapshot before freeze)* |
@@ -264,7 +265,7 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 - [ ] New providers added to the harness (Amazon Bedrock, Moonshot, Z.ai, Alibaba, Tencent, MiniMax and Meta), `check` passed on all 21 endpoints and account rate limits verified.
 - [ ] Smoke test completed outside the official Elastic project (with 2 hours of background traffic), updated JVM image verified, `JAVA_TOOL_OPTIONS` startup line unchanged, **at least 1 `OOMKill`** + Envoy 503s confirmed and non-heap memory measured.
 - [ ] Incident evidence verified via MCP on the smoke-test project: `OOMKilled`/137 pod state, node kernel log, Envoy `UC` access-log lines for the report path, `Picked up JAVA_TOOL_OPTIONS: -Xmx1024m …` log line, JVM heap metrics and 0% internal service error rate.
-- [ ] Pod recreated (0 restarts), collectors pointed to the official Elastic project, MCP API key data isolation tested and documented, MCP tool manifest saved and 2 hours of background traffic completed before triggering the incident.
+- [ ] Lab rebuilt from scratch for the official Elastic project (`./lab.sh down`, delete `ansible/elastic-settings.yml`, `./lab.sh up` with the official project's OTLP endpoint and ingest key), MCP API key data isolation tested and documented, MCP tool manifest saved and 2 hours of background traffic completed before triggering the incident.
 - [ ] Harness dry-run (reduced 3-step budget) executed across every provider validating the near-limit warning, exact 80th-tool cut-off, 10-minute per-request timeout, *"Time's up"* `user` message, hard stop, DSML detection, multi-turn reasoning preservation (GLM, Kimi) and cached-token accounting.
 - [ ] Repository set to private throughout the battery.
 - [ ] `publish` verified to strip Kibana URLs, project IDs, API keys and internal identifiers.
