@@ -21,6 +21,11 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     run.add_argument("--plan", action="store_true", help="only print the order of the runs and the user prompt")
     run.add_argument("--resume", metavar="FOLDER", help="carry on with a battery that stopped, from its results folder")
     run.add_argument("--retry-errors", action="store_true", help="when resuming on the same day and commit, retry remaining infrastructure failures")
+    run.add_argument(
+        "--allow-modified",
+        action="store_true",
+        help="start or resume a battery from uncommitted or unknown harness code, for dry runs and tests; recorded in manifest.json",
+    )
 
     mcp = commands.add_parser("mcp", help="list the MCP server's tools, inspect one schema, or call one tool directly")
     mcp.add_argument("tool", nargs="?", help="the tool's name, such as platform_core_list_indices; leave out to list every tool")
@@ -147,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
             from .run import run_battery
 
             resume = inside(args.resume) if args.resume else None
-            return asyncio.run(run_battery(battery, models, resume, args.retry_errors))
+            return asyncio.run(run_battery(battery, models, resume, args.retry_errors, allow_modified=args.allow_modified))
         unknown = [name for name in args.models if name not in models]
         if unknown:
             raise ConfigError(f"not in models.toml: {', '.join(unknown)}; known: {', '.join(models)}")

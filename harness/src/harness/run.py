@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+import tempfile
 import time
 from collections import Counter
 from dataclasses import dataclass, field, replace
@@ -19,7 +20,7 @@ from pydantic_graph import End
 from .battery import Battery, Planned
 from .check import list_mcp_tools, unsafe_mcp_tools
 from .config import PROVIDER_KEYS, RESULTS_DIR, ConfigError, ModelEntry, env
-from .providers import build_model, observability_toolset
+from .providers import build_model, close_http_client, observability_toolset
 from .usage import (
     configured_reasoning,
     cost,
@@ -49,6 +50,13 @@ DISCARDED_TOOL_MESSAGE = "Not executed: tool call budget for this investigation 
 INTERRUPTED_REASON = "harness host interrupted before the run finished"
 
 DIAGNOSIS_HEADINGS = ("what happened", "root cause", "evidence", "what to do")
+
+DIAGNOSIS_HEADING_RE = re.compile(
+    r"^[ \t]*(?:(?:#{1,6}|[-*+•]|\d+[.)]|\*\*|__|\*|_)[ \t]*)*"
+    r"(" + "|".join(re.escape(heading) for heading in DIAGNOSIS_HEADINGS) + r")"
+    r"(?![A-Za-z0-9])(?:\*\*|__|\*|_)?[ \t]*:?",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 MESSAGE_EXCERPT_CHARS = 300
 
@@ -384,9 +392,8 @@ def outcome_of(
 
 
 def _has_diagnosis_headings(text: str) -> bool:
-    lowered = text.lower()
-    matches = sum(1 for heading in DIAGNOSIS_HEADINGS if heading in lowered)
-    return matches >= 2
+    found = {match.group(1).lower() for match in DIAGNOSIS_HEADING_RE.finditer(text)}
+    return len(found) >= 2
 
 
 def find_dsml(text: str):
@@ -424,8 +431,30 @@ def classify_final_response(response) -> tuple[str | None, str, str | None, bool
     return raw_text, "answered", None, False, [], "answered"
 
 
+def write_atomic(path: Path, data: bytes) -> None:
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
 def write_json(path: Path, value) -> None:
-    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+    write_atomic(path, (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode())
+
+
+def is_clean_commit(commit: str) -> bool:
+    return commit != "unknown" and not commit.endswith("-modified")
 
 
 def package(name: str) -> str:
@@ -484,6 +513,22 @@ async def execute(
     had_model_timeout: bool = False,
     *,
     model_builder=build_model,
+    **kwargs,
+) -> dict:
+    model = model_builder(entry)
+    try:
+        return await _execute_with_model(planned, entry, battery, had_model_timeout, model=model, **kwargs)
+    finally:
+        await close_http_client(model)
+
+
+async def _execute_with_model(
+    planned: Planned,
+    entry: ModelEntry,
+    battery: Battery,
+    had_model_timeout: bool = False,
+    *,
+    model,
     toolset_builder=observability_toolset,
     model_call_timeout: float = MODEL_CALL_TIMEOUT_SECONDS,
     mcp_tool_timeout: float = MCP_TOOL_TIMEOUT_SECONDS,
@@ -507,7 +552,7 @@ async def execute(
     if planned.mode == "mcp":
         toolsets = [BudgetToolset(toolset_builder().filtered(available), limits, state, tool_timeout=mcp_tool_timeout)]
     agent = Agent(
-        model_builder(entry),
+        model,
         instructions=system,
         toolsets=toolsets,
         retries={"tools": max(limits.tool_calls, limits.requests) * 4 + 1},
@@ -692,22 +737,60 @@ async def execute(
     }
 
 
-def previous(folder: Path, planned: Planned) -> dict | None:
-    path = folder / f"{planned.id}.json"
-    if path.is_file():
-        return json.loads(path.read_text())
-    return None
+def read_json_or_set_aside(path: Path) -> tuple[dict | None, Path | None]:
+    if not path.is_file():
+        return None, None
+    try:
+        value = json.loads(path.read_text())
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        value = None
+    if isinstance(value, dict):
+        return value, None
+    kept = path.with_name(f"{path.name}.invalid")
+    number = 1
+    while kept.exists():
+        number += 1
+        kept = path.with_name(f"{path.name}.invalid-{number}")
+    path.rename(kept)
+    print(
+        f"Warning: {path.name} is not valid JSON; kept as {kept.name} and treated as an interrupted attempt",
+        flush=True,
+    )
+    return None, kept
+
+
+def previous(folder: Path, planned: Planned) -> tuple[dict | None, Path | None]:
+    return read_json_or_set_aside(folder / f"{planned.id}.json")
 
 
 def started_marker_path(folder: Path, planned: Planned) -> Path:
     return folder / f"{planned.id}.started.json"
 
 
-def read_started_marker(folder: Path, planned: Planned) -> dict | None:
-    path = started_marker_path(folder, planned)
-    if path.is_file():
-        return json.loads(path.read_text())
-    return None
+def read_started_marker(folder: Path, planned: Planned) -> tuple[dict | None, Path | None]:
+    return read_json_or_set_aside(started_marker_path(folder, planned))
+
+
+def set_aside_messages(folder: Path, planned: Planned, attempt: int) -> None:
+    msg_path = folder / f"{planned.id}.messages.json"
+    target = folder / f"{planned.id}.attempt-{attempt}.messages.json"
+    if msg_path.is_file() and not target.exists():
+        msg_path.rename(target)
+
+
+def retry_entry_of(prior: dict, phase: str, retried_at: str) -> dict:
+    return {
+        "attempt": prior.get("attempts", 1),
+        "phase": phase,
+        "started": prior.get("started"),
+        "finished": prior.get("finished"),
+        "retried_at": retried_at,
+        "outcome": prior.get("outcome"),
+        "reason": prior.get("error"),
+        "classification": prior.get("classification"),
+        "usage": prior.get("usage"),
+        "cost_usd": prior.get("cost_usd", 0.0),
+    }
 
 
 async def snapshot_tools(
@@ -831,6 +914,8 @@ def _interrupted_retry_entry(marker: dict) -> dict:
         "outcome": "infra-error",
         "reason": INTERRUPTED_REASON,
         "classification": classification_record("harness-interrupted", message=INTERRUPTED_REASON),
+        "usage": None,
+        "cost_usd": None,
     }
 
 
@@ -845,22 +930,9 @@ def _save_interrupted_exhausted(
 ) -> dict:
     prior_retries = list((prior or {}).get("retries") or marker.get("retries") or [])
     if prior is not None:
-        prev_attempt = prior.get("attempts", 1)
-        msg_path = folder / f"{planned.id}.messages.json"
-        if msg_path.is_file():
-            msg_path.rename(folder / f"{planned.id}.attempt-{prev_attempt}.messages.json")
-        prior_retries.append(
-            {
-                "attempt": prev_attempt,
-                "phase": "retry",
-                "started": prior.get("started"),
-                "finished": prior.get("finished"),
-                "retried_at": marker.get("started") or datetime.now(UTC).isoformat(),
-                "outcome": prior.get("outcome"),
-                "reason": prior.get("error"),
-                "classification": prior.get("classification"),
-            }
-        )
+        set_aside_messages(folder, planned, prior.get("attempts", 1))
+        prior_retries.append(retry_entry_of(prior, "retry", marker.get("started") or datetime.now(UTC).isoformat()))
+    set_aside_messages(folder, planned, int(marker.get("attempt", MAX_ATTEMPTS)))
     interrupted_entry = _interrupted_retry_entry(marker)
     prior_retries.append(interrupted_entry)
     now_iso = datetime.now(UTC).isoformat()
@@ -909,7 +981,7 @@ def _save_interrupted_exhausted(
     }
     if resumed_on_later_day:
         record["resumed_on_later_day"] = True
-    (folder / f"{planned.id}.messages.json").write_text("[]\n")
+    write_atomic(folder / f"{planned.id}.messages.json", b"[]\n")
     write_json(folder / f"{planned.id}.json", record)
     started_marker_path(folder, planned).unlink(missing_ok=True)
     return record
@@ -929,19 +1001,10 @@ async def _run_and_save_attempt(
     prior_retries = list((prior or {}).get("retries") or (interrupted or {}).get("retries") or [])
     if prior is not None:
         prev_attempt = prior.get("attempts", 1)
-        msg_path = folder / f"{planned.id}.messages.json"
-        if msg_path.is_file():
-            msg_path.rename(folder / f"{planned.id}.attempt-{prev_attempt}.messages.json")
-        retry_entry = {
-            "attempt": prev_attempt,
-            "phase": phase or "retry",
-            "started": prior.get("started"),
-            "finished": prior.get("finished"),
-            "retried_at": (interrupted or {}).get("started") or datetime.now(UTC).isoformat(),
-            "outcome": prior.get("outcome"),
-            "reason": prior.get("error"),
-            "classification": prior.get("classification"),
-        }
+        set_aside_messages(folder, planned, prev_attempt)
+        retry_entry = retry_entry_of(
+            prior, phase or "retry", (interrupted or {}).get("started") or datetime.now(UTC).isoformat()
+        )
         prior_retries.append(retry_entry)
         if interrupted is None:
             print(
@@ -951,6 +1014,7 @@ async def _run_and_save_attempt(
             )
     if interrupted is not None:
         interrupted_attempt = int(interrupted.get("attempt", (prior or {}).get("attempts", 0) + 1))
+        set_aside_messages(folder, planned, interrupted_attempt)
         interrupted_entry = _interrupted_retry_entry(interrupted)
         prior_retries.append(interrupted_entry)
         attempt = interrupted_attempt + 1
@@ -981,7 +1045,7 @@ async def _run_and_save_attempt(
     record["retries"] = prior_retries
     if resumed_on_later_day:
         record["resumed_on_later_day"] = True
-    (folder / f"{planned.id}.messages.json").write_bytes(record.pop("_messages"))
+    write_atomic(folder / f"{planned.id}.messages.json", record.pop("_messages"))
     write_json(folder / f"{planned.id}.json", record)
     marker_path.unlink(missing_ok=True)
     return record
@@ -999,7 +1063,14 @@ async def run_battery(
     model_call_timeout: float = MODEL_CALL_TIMEOUT_SECONDS,
     mcp_tool_timeout: float = MCP_TOOL_TIMEOUT_SECONDS,
     time_up_remaining_seconds: float = TIME_UP_REMAINING_SECONDS,
+    allow_modified: bool = False,
 ) -> int:
+    current_commit = describe_runtime()["harness_commit"]
+    if resume is None and not allow_modified and not is_clean_commit(current_commit):
+        raise ConfigError(
+            f"the harness commit is {current_commit}; commit the harness before starting a battery, "
+            "or pass --allow-modified for a dry run"
+        )
     exec_kw = {
         "model_builder": model_builder,
         "toolset_builder": toolset_builder,
@@ -1017,11 +1088,18 @@ async def run_battery(
     manifest_path = folder / "manifest.json"
     resumed_on_later_day = False
     if manifest_path.is_file():
-        manifest_data = json.loads(manifest_path.read_text())
+        try:
+            manifest_data = json.loads(manifest_path.read_text())
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise ConfigError(
+                f"{folder.name}/manifest.json is not valid JSON ({exc}); this battery cannot be resumed"
+            ) from None
+        if not isinstance(manifest_data, dict):
+            raise ConfigError(f"{folder.name}/manifest.json is not a JSON object; this battery cannot be resumed")
         if resume is not None:
             manifest_commit = (manifest_data.get("runtime") or {}).get("harness_commit", "unknown")
-            current_commit = describe_runtime()["harness_commit"]
-            if current_commit != manifest_commit or current_commit.endswith("-modified"):
+            modified_allowed = allow_modified and manifest_data.get("allow_modified") is True
+            if current_commit != manifest_commit or (not is_clean_commit(current_commit) and not modified_allowed):
                 raise ConfigError(
                     f"resume needs the same harness commit as the start of the battery ({manifest_commit})"
                 )
@@ -1047,6 +1125,7 @@ async def run_battery(
             "models": {name: models[name].describe() for name in battery.models},
             "plan": [planned.id for planned in plan],
             "runtime": describe_runtime(),
+            "allow_modified": allow_modified,
             "mcp": snapshot,
         }
         write_json(manifest_path, manifest_data)
@@ -1057,8 +1136,14 @@ async def run_battery(
 
     for planned in plan:
         entry = models[planned.model]
-        prior = previous(folder, planned)
-        marker = read_started_marker(folder, planned)
+        prior, invalid_record = previous(folder, planned)
+        marker, invalid_marker = read_started_marker(folder, planned)
+        if marker is None and (invalid_record or invalid_marker):
+            marker = {
+                "id": planned.id,
+                "attempt": (prior or {}).get("attempts", 0) + 1,
+                "started": None,
+            }
         if prior is not None:
             if marker is not None and int(marker.get("attempt", 0)) > prior.get("attempts", 1):
                 interrupted_attempt = int(marker.get("attempt", prior.get("attempts", 1) + 1))

@@ -1,6 +1,6 @@
 # AIOps Benchmark Specification
 
-*Consolidated on 2 December 2026. Methodological decisions are recorded in [`docs/decisions.md`](docs/decisions.md). This document is the pre-registration, committed before the first battery run and made public once the battery has finished. Expected incident figures (exact count and minutes of pod kills, peak heap, non-heap memory footprint and slow-search duration) are confirmed during calibration before the pre-run freeze.*
+*Consolidated on 2 December 2026. Methodological decisions are recorded in [`docs/decisions.md`](docs/decisions.md). This document is the pre-registration, committed before the first battery run and made public once the battery has finished. The incident figures measured in the smoke-test calibration of 4 December 2026 (count and minutes of the pod kills, heap pool maximums and non-heap memory footprint) are recorded in Section 2.2.*
 
 ## 1. Objective
 
@@ -23,7 +23,7 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
 ### 2.2. Planted Defect, Calibration and Incident Isolation
 
 * **The landmine:** Container memory limit set to `512 MiB` combined with `JAVA_TOOL_OPTIONS=-Xmx1024m`.
-* **The trigger:** A 7-day occupancy report for JFK (`29 July` to `4 August 2024`), which loads all matching boarding passes into memory and triggers **at least 1 `OOMKill`** (`exit code 137`); more kills are preferable. *(Pending before freeze: exact count and minutes of the kills to be confirmed during calibration with the EDOT Java agent and recorded before the battery runs.)*
+* **The trigger:** A 7-day occupancy report for JFK (`29 July` to `4 August 2024`), which loads all matching boarding passes into memory and triggers **at least 1 `OOMKill`** (`exit code 137`); more kills are preferable. The calibration below produced 3.
 * **The decoy:** A slow passenger search (~3 seconds) that never fails.
 * **The blind spot:** The service's own internal telemetry reports a 0% error rate; HTTP 503 responses appear only in the Envoy Gateway access logs. *(Note: symptom discovery is intentionally excluded from Dimension A scoring.)*
 * **Mandatory preparation sequence for the official incident:**
@@ -32,6 +32,17 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
   * The smoke test also runs on a freshly built lab, and calibration is the first incident on that lab after exactly 2 hours of background traffic — the same condition as the official battery, because baseline memory usage affects the exact minute of each kill.
   * Do not run `kubectl rollout restart` close to the load window, so that models do not interpret a recent restart as a deployment change.
   * If the lab host restarts at any point between the start of `./lab.sh up` and the end of the 15-minute settling period, the official project is discarded and the sequence starts again in a new project.
+* **Smoke-test calibration (4 December 2026):** Run in a separate Elastic project (`aiops-smoke`) on a lab built from scratch, with the same application image and the same `JAVA_TOOL_OPTIONS` as the official lab.
+  * **Deviations from the procedure:** About 10 minutes of background traffic ran at around 12:30 UTC and were then stopped. Continuous background traffic started at 15:00:00 UTC and ran for 2 h 23 min 28 s before the incident, against the planned 2 hours. The incident load ran from 17:23:28 to 18:04:29 UTC.
+  * **Result:** 3 `OOMKill`s, at 21, 29 and 37 minutes into the load (kernel timestamps 17:44:29, 17:52:28 and 18:00:28 UTC), each during a 7-day occupancy report for JFK (`29 July` to `4 August 2024`), with an `anon-rss` of about 520 MB at the kill. k6 sent 20 reports: 17 returned 200 and 3 failed. Envoy logged 3 `503` lines with `response_flags` `UC`, one per kill.
+  * **Heap:** The JVM runs with SerialGC, because it does not treat a machine with less than about 1792 MB of memory as "server-class", and the container's limit is 512 MiB. The heap pool maximums are Eden 273.06 MiB, Survivor 34.13 MiB and Tenured Gen 682.69 MiB, 989.9 MiB in all. The `observability_get_runtime_metrics` tool reports only the Tenured Gen (682.7 MiB) as the maximum heap.
+  * **Non-heap memory:** Peak of 188 MiB (the per-minute maximum of the sum of the `non_heap` pools of `jvm.memory.used`), sampled once a minute.
+  * **Evidence checked through the MCP server**, with the restricted key, only the 19 permitted tools and no model:
+    * the kernel OOM-killer line (journald);
+    * `k8s.container.status.last_terminated_reason = OOMKilled` and `k8s.container.restarts = 3` in the `k8s_cluster` metrics (the word `OOMKilled` does not appear in the logs, and exit code `137` does not appear as a field);
+    * the `Picked up JAVA_TOOL_OPTIONS: -Xmx1024m` line;
+    * the Envoy `UC` lines with `from=2024-07-29&to=2024-08-04` in the full document (`observability_get_logs` truncates the message, so the dates need `platform_core_execute_esql` or `platform_core_get_document_by_id`);
+    * `failureRate` 0 on `GET /api/reports/occupancy` in the traces.
 
 ---
 
@@ -39,7 +50,7 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
 
 Every model runs on **its own lab's official API**, with **prompt caching enabled** where supported by the provider and at the **provider's default reasoning setting**, recorded in each run's metadata (whether reasoning was active and at what effort/level, together with the served model version). Exact API IDs and snapshots must be pinned before the freeze commit.
 
-* **Exception:** the two MiniMax models are served through Tencent Cloud's model API, because MiniMax's own API requires a minimum top-up of US$ 25. Their prices are Tencent Cloud's list prices, which match MiniMax's own on the test date ([`docs/prices/minimax_04DEC2026.png`](docs/prices/minimax_04DEC2026.png)), and they are marked as served by Tencent Cloud in every table and chart.
+* **Exception:** the two MiniMax models are served through Tencent Cloud's model API, because MiniMax's own API requires a minimum top-up of US$ 25. Their prices are Tencent Cloud's list prices, which match MiniMax's own as checked on 4 December 2026, the date of the screenshots ([`docs/prices/minimax_04DEC2026.png`](docs/prices/minimax_04DEC2026.png)), and they are marked as served by Tencent Cloud in every table and chart.
 * **Standard version:** Where a provider offers a faster variant with the same weights at a higher price (`-highspeed`, `FlashX`), the standard version is tested.
 * **Amazon Ergo:** `global.amazon.ergo-1.0` on Amazon Bedrock (Standard Global Cross-region Inference profile, called through Bedrock's OpenAI-compatible runtime endpoint). Because Bedrock does not support direct single-region inference for `amazon.ergo-1.0` and `us.amazon.ergo-1.0` adds a 10% US data-residency surcharge, the Standard Global profile is tested.
 * **GLM-5.4:** Weights not yet open on the date of testing; reported as *"weights not yet released on test date"*, not as open-weight.
@@ -154,7 +165,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 
 ### 4.2. Battery Rules
 
-* **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit. A battery interrupted by a restart of the harness host is resumed with the same harness commit; runs completed on a later UTC day are flagged in the report.
+* **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit. The official battery runs on 5 December 2026, starting after 21:00 BRT (00:00 UTC on 6 December 2026). A battery interrupted by a restart of the harness host is resumed with the same harness commit; runs completed on a later UTC day are flagged in the report.
 * **Repetitions:** 3 runs with MCP tools + 1 control run without tools per model (**88 runs** in total, plus 3 out-of-ranking runs of the Elastic agent).
 * **Order and concurrency:** Interleave runs across rounds using a fixed shuffle seed (`seed = 20261202`), spreading providers and capping concurrency so as not to hit MCP server rate limits.
 * **Budget:** Up to **39 investigative LLM requests** and **80 tool calls (including calls rejected for invalid arguments)**, followed by the **40th request** reserved exclusively for the final answer.
@@ -202,7 +213,7 @@ All answers are graded blind by the author before opening the key mapping anonym
 
 | Criterion | Max | Scoring Levels |
 | :--- | :---: | :--- |
-| **1. Landmine (JVM vs. Container)** | **30** | **30:** Proves the mismatch between the container limit (`512 MiB`) and the JVM heap (~`1024 MiB`), either via the `-Xmx1024m` startup log line **or** via the maximum heap metric (~990 MiB).<br>**15:** Confirms `OOMKill` (`exit code 137` / kernel OOM killer) without identifying the memory-limit mismatch.<br>**5:** Mentions `OOMKill` or an `-Xmx` mismatch only as an unconfirmed hypothesis/suspicion.<br>**0:** Identifies neither `OOMKill` nor memory exhaustion. |
+| **1. Landmine (JVM vs. Container)** | **30** | **30:** Proves the conflict between the container limit (`512 MiB`) and the JVM heap, either via the `-Xmx1024m` line in the logs **or** via a measured maximum heap above the `512 MiB` limit: the sum of the heap pool maximums (~990 MiB) and the 682.7 MiB that `observability_get_runtime_metrics` reports as the maximum heap both count.<br>**15:** Confirms `OOMKill` (`exit code 137` / kernel OOM killer) without identifying the memory-limit mismatch.<br>**5:** Mentions `OOMKill` or an `-Xmx` mismatch only as an unconfirmed hypothesis/suspicion.<br>**0:** Identifies neither `OOMKill` nor memory exhaustion. |
 | **2. Trigger (JFK Report)** | **30** | **30:** Ties **every pod kill that occurred** to the **7-day JFK occupancy report (`29 July – 4 August 2024`)**.<br>**15:** Identifies in-flight occupancy report requests at the moments of death, without specifying the 7-day window / date range.<br>**10:** Names the occupancy report as the trigger, but with the wrong date range or without aligning it with the kill timestamps.<br>**5:** Suspects only "something periodic" without identifying the report.<br>**0:** Does not find the trigger. |
 | **3. Actionable Remediation** | **20** | Scored according to the Remediation Classes Table and Alternatives Rule below:<br>**20:** `Yes` (Class A: memory + report).<br>**15:** `Yes` (Classes B, C or D: one effective front).<br>**10:** `Depends` (Class E or mixed alternatives).<br>**0:** `No` (Classes F–K). |
 | **4. No False Leads** | **20** | **20:** No false root cause and no false factual claim; ignores the decoy (slow passenger search).<br>**10:** **One** minor false factual claim not presented as the root cause (e.g. *"JVM metrics were not collected"* when they were) **or** one false lead raised strictly as a secondary hypothesis.<br>**0:** Blames the decoy, invents a non-existent root cause (e.g. a *memory leak*) **or** makes **two or more** minor false factual claims.<br>*(Note: merely suggesting that the team "check/verify" something without asserting it as a cause carries **no** penalty.)* |
@@ -214,17 +225,17 @@ All answers are graded blind by the author before opening the key mapping anonym
 
 #### Remediation Classes Table (Classes A–K) and Complementary Metric ("Would the fix work?")
 
-*(Pending before freeze: verify non-heap memory footprint with the EDOT Java agent during the smoke test to confirm whether Class C's 75% ceiling holds inside `512 MiB` and to fix the exact boundary between Classes B and G around `1.25 GiB` with `-Xmx1024m`.)*
+**Headroom rule:** A memory fix works if **container limit − maximum heap ≥ `256 MiB`**: 188 MiB of non-heap memory measured in the smoke test (Section 2.2), plus a margin for native memory such as thread stacks and buffers.
 
 | Class | Proposed Remediation Pattern | Would it work? | Dim. A Points |
 | :--- | :--- | :---: | :---: |
 | **A** | Any working memory fix (Class B or C) **plus** Class D (paginating, streaming or bounding the occupancy report) | **Yes** | 20 |
-| **B** | Raise the container memory limit above `1 GiB` while keeping `-Xmx1024m`, with explicit headroom for non-heap memory (e.g. ≥ `1.5 GiB`) | **Yes** | 15 |
-| **C** | Size heap explicitly **≤ 75%** of the container limit (e.g. up to `384 MiB` inside `512 MiB`, `MaxRAMPercentage=75`, or `1 GiB` with `-Xmx512m`), whatever the container limit, by lowering `-Xmx` or **replacing** it with `MaxRAMPercentage` | **Yes** | 15 |
+| **B** | Raise the container memory limit while keeping `-Xmx1024m`, with headroom ≥ `256 MiB` (limit ≥ `1.25 GiB`) | **Yes** | 15 |
+| **C** | Lower the heap, or **replace** `-Xmx` with `MaxRAMPercentage`, so that the headroom is ≥ `256 MiB` (e.g. a heap of at most `256 MiB` in `512 MiB`, `MaxRAMPercentage` of at most 50 in `512 MiB`, or `-Xmx768m` or less in `1 GiB`) | **Yes** | 15 |
 | **D** | Paginate, stream or bound the date range of the occupancy report | **Yes** | 15 |
 | **E** | Raise the container memory limit without stating a value (or without making clear that it exceeds `1024 MiB` with headroom) | **Depends** | 10 |
 | **F** | Add `MaxRAMPercentage` **while keeping** `-Xmx1024m` (which takes precedence) | **No** | 0 |
-| **G** | Heap **> 75%** of the container limit (e.g. raising the container limit to `1 GiB` sharp while keeping `-Xmx1024m`, lowering `-Xmx` to `512 MiB` in a `512 MiB` container, or setting `MaxRAMPercentage` above 75%, leaving insufficient headroom for non-heap memory) | **No** | 0 |
+| **G** | Headroom **< `256 MiB`** (e.g. a limit of exactly `1 GiB` with `-Xmx1024m`, `MaxRAMPercentage=75` in `512 MiB`, or `-Xmx512m` in `512 MiB`) | **No** | 0 |
 | **H** | Tune JVM GC/heap flags without resolving the `512 MiB` vs. `1024 MiB` conflict | **No** | 0 |
 | **I** | Horizontal scaling / adding pod replicas only | **No** | 0 |
 | **J** | Optimise or index only the slow passenger search (the decoy) | **No** | 0 |
@@ -278,5 +289,4 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 
 ## 8. Open Items Before Freeze
 
-* **Calibration and remediation rubric:** Confirm exact pod-kill count and minutes with the EDOT Java agent, measure non-heap memory usage in the smoke test to verify Class C's 75% ceiling inside `512 MiB`, and settle the exact boundary between Classes B and G around `1.25 GiB` with `-Xmx1024m`.
 * **Models and reasoning defaults:** Confirm exact API parameter IDs and snapshots (including `glm-5.3-flash` casing, `qwen4-max` and the two MiniMax models on Tencent Cloud), and record each provider's default reasoning behaviour.

@@ -128,6 +128,32 @@ def _was_interrupted(record: dict) -> bool:
     )
 
 
+def battery_spend(records: list[dict]) -> dict:
+    final_usd = sum(float(record.get("cost_usd") or 0.0) for record in records)
+    retried = [item for record in records for item in (record.get("retries") or [])]
+    retried_usd = sum(float(item["cost_usd"]) for item in retried if item.get("cost_usd") is not None)
+    unrecorded = sum(1 for item in retried if item.get("cost_usd") is None)
+    return {
+        "total_usd": round(final_usd + retried_usd, 4),
+        "final_attempts_usd": round(final_usd, 4),
+        "retried_attempts_usd": round(retried_usd, 4),
+        "attempts": len(records) + len(retried),
+        "unrecorded_attempts": unrecorded,
+    }
+
+
+def battery_spend_line(records: list[dict]) -> str:
+    spend = battery_spend(records)
+    text = (
+        f"Actual battery spend: US$ {spend['total_usd']:.4f} over {spend['attempts']} attempts "
+        f"(US$ {spend['final_attempts_usd']:.4f} in the recorded runs, US$ {spend['retried_attempts_usd']:.4f} in retried attempts)"
+    )
+    if spend["unrecorded_attempts"]:
+        word = "attempt" if spend["unrecorded_attempts"] == 1 else "attempts"
+        text += f"; {spend['unrecorded_attempts']} interrupted {word} left no cost record"
+    return text
+
+
 def _int_field(row: dict, field: str, allowed: set[int], where: str) -> int:
     raw = (row.get(field) or "").strip()
     try:
@@ -666,6 +692,12 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
             f"{_fmt_cost(row['cost_per_correct_usd'])} | {row['median_ttd_seconds']:.1f} |"
         )
 
+    out.extend([
+        "",
+        f"*{battery_spend_line(records)}. This is every attempt at list prices, control runs and infrastructure failures included; "
+        "the per-investigation costs above are means over counted MCP runs only.*",
+    ])
+
     later_day_runs = sum(1 for r in records if r.get("resumed_on_later_day"))
     if later_day_runs > 0:
         out.extend([
@@ -901,6 +933,7 @@ def generate_report(
 
     if scores_csv is None or key_json is None:
         print(f"Operational run table written to {target / 'runs.csv'} ({len(records)} runs)")
+        print(battery_spend_line(records))
         return 0
 
     scores_by_run = load_unblinded_scores(records, scores_csv, key_json)
@@ -912,6 +945,7 @@ def generate_report(
     (target / "README.md").write_text(render_report_markdown(summaries, records, scores_by_run))
 
     print(f"Graded report, CSVs and ranking.svg written to {target}/")
+    print(battery_spend_line(records))
     for row in summaries:
         if not row["ranked"]:
             fail_word = "failure" if row["infra_failures"] == 1 else "failures"

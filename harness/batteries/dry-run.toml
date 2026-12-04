@@ -41,8 +41,8 @@ mcp_tools = [
 ]
 
 [window]
-start = 2026-12-03T14:00:00Z
-end = 2026-12-03T14:22:00Z
+start = 2026-12-04T17:23:28Z
+end = 2026-12-04T18:04:29Z
 
 [prompts]
 system_mcp = "prompts/system-mcp.md"

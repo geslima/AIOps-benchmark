@@ -10,7 +10,7 @@ from pydantic_ai.messages import ModelMessagesTypeAdapter
 from pydantic_ai.usage import UsageLimits
 
 from .config import PROVIDER_KEYS, RESULTS_DIR, ConfigError, ModelEntry, env
-from .providers import build_model, observability_toolset
+from .providers import build_model, close_http_client, observability_toolset
 from .usage import Tally, cost, tally
 
 STEP_TIMEOUT_SECONDS = 180
@@ -174,6 +174,13 @@ async def list_mcp_tools(toolset) -> tuple[list[dict], str | None]:
 
 async def check_model(entry: ModelEntry, skip_mcp: bool) -> tuple[list[Step], dict]:
     model = build_model(entry)
+    try:
+        return await _check_with_model(entry, model, skip_mcp)
+    finally:
+        await close_http_client(model)
+
+
+async def _check_with_model(entry: ModelEntry, model, skip_mcp: bool) -> tuple[list[Step], dict]:
     steps = [
         await run_step("reply", Agent(model), REPLY_PROMPT, entry, judge_reply),
         await run_step("tool", adder_agent(model), TOOL_PROMPT, entry, judge_tool),
