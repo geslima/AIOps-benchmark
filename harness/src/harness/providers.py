@@ -9,7 +9,6 @@ MOONSHOT_BASE_URL = "https://api.moonshot.ai/v1"
 ZAI_BASE_URL = "https://api.z.ai/api/paas/v4/"
 ALIBABA_BASE_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 TENCENT_BASE_URL = "https://tokenhub-intl.tencentcloudmaas.com/v1"
-MINIMAX_BASE_URL = "https://api.minimax.io/v1"
 META_BASE_URL = "https://api.meta.ai/v1"
 
 OPENAI_COMPATIBLE_URLS = {
@@ -17,7 +16,6 @@ OPENAI_COMPATIBLE_URLS = {
     "zai": ZAI_BASE_URL,
     "alibaba": ALIBABA_BASE_URL,
     "tencent": TENCENT_BASE_URL,
-    "minimax": MINIMAX_BASE_URL,
     "meta": META_BASE_URL,
 }
 

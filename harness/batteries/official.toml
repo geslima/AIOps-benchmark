@@ -25,6 +25,7 @@ models = [
   "glm-5-3-flash",
   "deepseek-flash",
   "minimax-m3-1-flash",
+  "minimax-m4",
 ]
 
 mcp_tools = [

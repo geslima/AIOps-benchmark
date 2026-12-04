@@ -286,13 +286,27 @@ checked = 2026-12-02
 source = "DeepSeek API pricing page, peak rates (off-peak is half) (docs/prices/Deepseek_02DEC2026.png)"
 
 [models.minimax-m3-1-flash]
-provider = "minimax"
-model = "MiniMax-M3.1-Flash"
+provider = "tencent"
+model = "minimax-m3.1-flash"
+served_by = "Tencent Cloud"
 
 [models.minimax-m3-1-flash.prices]
 input = 0.15
 output = 0.6
 cache_read = 0.015
 cache_write = 0.15
-checked = 2026-12-02
-source = "MiniMax API Platform pricing page, Standard tier (docs/prices/minimax_02DEC2026.png)"
+checked = 2026-12-04
+source = "Tencent Cloud model page for MiniMax-M3.1-Flash (docs/prices/TENCENT_MINIMAX_M3.1_FLASH_04DEC2026.png)"
+
+[models.minimax-m4]
+provider = "tencent"
+model = "minimax-m4"
+served_by = "Tencent Cloud"
+
+[models.minimax-m4.prices]
+input = 0.8
+output = 3.1
+cache_read = 0.05
+cache_write = 0.8
+checked = 2026-12-04
+source = "Tencent Cloud model page for MiniMax-M4 (docs/prices/TENCENT_MINIMAX_M4_04DEC2026.png)"

@@ -4,7 +4,7 @@
 
 ## 1. Objective
 
-Evaluate the diagnostic accuracy, consistency, cost, latency and communication quality of **21 LLM endpoints** on root-cause analysis (RCA) of a **realistic, planted incident** in Kubernetes, using exclusively read-only telemetry accessed through the Elastic Cloud MCP server (with no access to source code).
+Evaluate the diagnostic accuracy, consistency, cost, latency and communication quality of **22 LLM endpoints** on root-cause analysis (RCA) of a **realistic, planted incident** in Kubernetes, using exclusively read-only telemetry accessed through the Elastic Cloud MCP server (with no access to source code).
 
 ---
 
@@ -35,17 +35,19 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
 
 ---
 
-## 3. Model Line-up (21 Endpoints)
+## 3. Model Line-up (22 Endpoints)
 
 Every model runs on **its own lab's official API**, with **prompt caching enabled** where supported by the provider and at the **provider's default reasoning setting**, recorded in each run's metadata (whether reasoning was active and at what effort/level, together with the served model version). Exact API IDs and snapshots must be pinned before the freeze commit.
 
+* **Exception:** the two MiniMax models are served through Tencent Cloud's model API, because MiniMax's own API requires a minimum top-up of US$ 25. Their prices are Tencent Cloud's list prices, which match MiniMax's own on the test date ([`docs/prices/minimax_04DEC2026.png`](docs/prices/minimax_04DEC2026.png)), and they are marked as served by Tencent Cloud in every table and chart.
 * **Standard version:** Where a provider offers a faster variant with the same weights at a higher price (`-highspeed`, `FlashX`), the standard version is tested.
 * **Amazon Ergo:** `global.amazon.ergo-1.0` on Amazon Bedrock (Standard Global Cross-region Inference profile, called through Bedrock's OpenAI-compatible runtime endpoint). Because Bedrock does not support direct single-region inference for `amazon.ergo-1.0` and `us.amazon.ergo-1.0` adds a 10% US data-residency surcharge, the Standard Global profile is tested.
 * **GLM-5.4:** Weights not yet open on the date of testing; reported as *"weights not yet released on test date"*, not as open-weight.
+* **MiniMax-M4:** Released on 3 December 2026, with weights not yet open on the date of testing; reported as *"weights not yet released on test date"*, not as open-weight.
 * **Muse Wonder:** `muse-wonder-1.0` from the Model API is tested; `muse-wonder-full-1.0` is available only via Muse Code subscription and is excluded.
 * **Web access:** The harness supplies only the MCP tools. If a model or provider invokes built-in web search on its own, the run stands; the searches and their count are recorded, and web search charges are not included in the cost.
 * **Out-of-ranking reference (Elastic agent):** The default AI agent in Elastic Agent Builder is included **outside the ranking** as a reference: 3 runs executed **after the battery finishes**, in the same project and over the same window (in a fresh conversation each time), with the underlying LLM it uses, the full conversations, any reported cost and the dates recorded immediately.
-* **No tiers:** All 21 endpoints enter a single overall ranking (Section 6). The table below groups them by provider only.
+* **No tiers:** All 22 endpoints enter a single overall ranking (Section 6). The table below groups them by provider only.
 
 | Provider | Model / API ID *(pin exact snapshot before freeze)* |
 | :--- | :--- |
@@ -59,11 +61,11 @@ Every model runs on **its own lab's official API**, with **prompt caching enable
 | Moonshot | `kimi-k3.1-pro` |
 | Z.ai | `glm-5.4`, `glm-5.3-flash` *(confirm exact API parameter casing before freeze)* |
 | DeepSeek | `deepseek-flash` |
-| MiniMax | `MiniMax-M3.1-Flash` |
+| MiniMax (served by Tencent Cloud) | `minimax-m3.1-flash`, `minimax-m4` |
 
 ### 3.1. List Prices
 
-In US$ per million tokens, taken from each provider's official pricing page on 2 December 2026 for standard pay-as-you-go usage (excluding batch, priority, fast mode and regional surcharges). Dated screenshots of every pricing page are kept in [`docs/prices/`](docs/prices/). These are the prices used to calculate run costs (Section 4.4).
+In US$ per million tokens, taken from each provider's official pricing page on 2 December 2026 (for the two MiniMax models, from their model pages in the Tencent Cloud console on 4 December 2026; Tencent Cloud's prices for both models match MiniMax's own list prices on 4 December 2026, [`docs/prices/minimax_04DEC2026.png`](docs/prices/minimax_04DEC2026.png); MiniMax's list prices on 2 December 2026, before the release of `minimax-m4` on 3 December 2026, are kept in [`docs/prices/minimax_02DEC2026.png`](docs/prices/minimax_02DEC2026.png)) for standard pay-as-you-go usage (excluding batch, priority, fast mode and regional surcharges). Dated screenshots of every pricing page are kept in [`docs/prices/`](docs/prices/). These are the prices used to calculate run costs (Section 4.4).
 
 | Model | Provider | Input | Cached input | Cache write | Output |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -92,7 +94,8 @@ In US$ per million tokens, taken from each provider's official pricing page on 2
 | `glm-5.4` | Z.ai | 1.40 | 0.26 | — | 4.40 |
 | `glm-5.3-flash` | Z.ai | 0.15 | 0.03 | — | 0.50 |
 | `deepseek-flash` (peak rate) | DeepSeek | 0.30 | 0.006 | — | 1.20 |
-| `MiniMax-M3.1-Flash` | MiniMax | 0.15 | 0.015 | — | 0.60 |
+| `minimax-m3.1-flash` | MiniMax (served by Tencent Cloud) | 0.15 | 0.015 | — | 0.60 |
+| `minimax-m4` | MiniMax (served by Tencent Cloud) | 0.80 | 0.05 | — | 3.10 |
 
 * **Cache writes:** Priced at the provider's default cache TTL (5 minutes on Anthropic and Moonshot, 30 minutes on OpenAI and Amazon Bedrock). `—` indicates that the provider does not charge separately for cache writes or report them separately (implicit caching); uncached input rates apply when written.
 * **Automatic caching:** Google, Alibaba and the remaining providers cache automatically; on Anthropic, the harness explicitly enables prompt caching on every request.
@@ -152,7 +155,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 ### 4.2. Battery Rules
 
 * **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit. A battery interrupted by a restart of the harness host is resumed with the same harness commit; runs completed on a later UTC day are flagged in the report.
-* **Repetitions:** 3 runs with MCP tools + 1 control run without tools per model (**84 runs** in total, plus 3 out-of-ranking runs of the Elastic agent).
+* **Repetitions:** 3 runs with MCP tools + 1 control run without tools per model (**88 runs** in total, plus 3 out-of-ranking runs of the Elastic agent).
 * **Order and concurrency:** Interleave runs across rounds using a fixed shuffle seed (`seed = 20261202`), spreading providers and capping concurrency so as not to hit MCP server rate limits.
 * **Budget:** Up to **39 investigative LLM requests** and **80 tool calls (including calls rejected for invalid arguments)**, followed by the **40th request** reserved exclusively for the final answer.
 
@@ -262,7 +265,7 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 
 - [ ] `spec.md`, `docs/decisions.md`, frozen list-price table (with dated screenshots), exact model snapshot IDs, prompts and shuffle `seed` committed before the first run.
 - [ ] MCP tools audited: read-only, non-LLM tools frozen in `mcp_tools`.
-- [ ] New providers added to the harness (Amazon Bedrock, Moonshot, Z.ai, Alibaba, Tencent, MiniMax and Meta), `check` passed on all 21 endpoints and account rate limits verified.
+- [ ] New providers added to the harness (Amazon Bedrock, Moonshot, Z.ai, Alibaba, Tencent and Meta, with the two MiniMax models served through Tencent Cloud), `check` passed on all 22 endpoints and account rate limits verified.
 - [ ] Smoke test completed outside the official Elastic project (with 2 hours of background traffic), updated JVM image verified, `JAVA_TOOL_OPTIONS` startup line unchanged, **at least 1 `OOMKill`** + Envoy 503s confirmed and non-heap memory measured.
 - [ ] Incident evidence verified via MCP on the smoke-test project: `OOMKilled`/137 pod state, node kernel log, Envoy `UC` access-log lines for the report path, `Picked up JAVA_TOOL_OPTIONS: -Xmx1024m …` log line, JVM heap metrics and 0% internal service error rate.
 - [ ] Lab rebuilt from scratch for the official Elastic project (`./lab.sh down`, delete `ansible/elastic-settings.yml`, `./lab.sh up` with the official project's OTLP endpoint and ingest key), MCP API key data isolation tested and documented, MCP tool manifest saved and 2 hours of background traffic completed before triggering the incident.
@@ -277,4 +280,4 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 
 * **Permitted MCP tools (`mcp_tools`):** Complete the audit of Elastic Agent Builder's MCP server tools.
 * **Calibration and remediation rubric:** Confirm exact pod-kill count and minutes with the EDOT Java agent, measure non-heap memory usage in the smoke test to verify Class C's 75% ceiling inside `512 MiB`, and settle the exact boundary between Classes B and G around `1.25 GiB` with `-Xmx1024m`.
-* **Models and reasoning defaults:** Confirm exact API parameter IDs and snapshots (including `glm-5.3-flash` casing and `qwen4-max`), and record each provider's default reasoning behaviour.
+* **Models and reasoning defaults:** Confirm exact API parameter IDs and snapshots (including `glm-5.3-flash` casing, `qwen4-max` and the two MiniMax models on Tencent Cloud), and record each provider's default reasoning behaviour.

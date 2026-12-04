@@ -50,6 +50,7 @@ DISPLAY_NAMES = {
     "glm-5-3-flash": "GLM-5.3-Flash",
     "deepseek-flash": "DeepSeek Flash",
     "minimax-m3-1-flash": "MiniMax-M3.1-Flash",
+    "minimax-m4": "MiniMax-M4",
 }
 
 CONSISTENCY_COLOURS = {
@@ -99,6 +100,16 @@ RUNS_CSV_COLUMNS = (
 
 def display_name(model_key: str) -> str:
     return DISPLAY_NAMES.get(model_key, model_key)
+
+
+def served_by_note(served_by: str | None) -> str:
+    return f"served by {served_by}" if served_by else ""
+
+
+def labelled_name(row: dict) -> str:
+    if row.get("served_by"):
+        return f"{row['display_name']} ({served_by_note(row['served_by'])})"
+    return row["display_name"]
 
 
 def format_infra_note(valid_n: int, infra_m: int) -> str:
@@ -364,6 +375,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
         )
         if not mcp_runs:
             continue
+        served_by = next((r["served_by"] for r in mcp_runs if r.get("served_by")), None)
 
         counted_mcp_runs = [r for r in mcp_runs if not scores_by_run[r["id"]].get("infra_failure")]
         infra_m = len(mcp_runs) - len(counted_mcp_runs)
@@ -392,6 +404,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
                 "run_note": f"no result ({infra_m} infrastructure {'failure' if infra_m == 1 else 'failures'})",
                 "model": model_key,
                 "display_name": display_name(model_key),
+                "served_by": served_by,
                 "counted_runs": 0,
                 "planned_runs": len(mcp_runs),
                 "infra_failures": infra_m,
@@ -479,6 +492,7 @@ def compute_model_summaries(records: list[dict], scores_by_run: dict[str, dict])
             "run_note": run_note,
             "model": model_key,
             "display_name": display_name(model_key),
+            "served_by": served_by,
             "counted_runs": counted_n,
             "planned_runs": len(mcp_runs),
             "infra_failures": infra_m,
@@ -523,10 +537,11 @@ def render_ranking_svg(summaries: list[dict]) -> str:
     ranked = [row for row in summaries if row["ranked"]]
     unranked = [row for row in summaries if not row["ranked"]]
     has_infra_notes = any(row["run_note"] for row in ranked)
+    has_served_notes = any(row.get("served_by") for row in ranked)
 
-    width = 1040 if has_infra_notes else 920
     left_pad = 240
-    right_pad = 310 if has_infra_notes else 190
+    right_pad = 190 + (120 if has_infra_notes else 0) + (160 if has_served_notes else 0)
+    width = left_pad + 490 + right_pad
     top_pad = 108
     extra_footer = 20 if unranked else 0
     bottom_pad = 54 + extra_footer
@@ -588,7 +603,8 @@ def render_ranking_svg(summaries: list[dict]) -> str:
         )
         lx_val = left_pad + bar_w + 8
         cost_text = f"US$ {row['mean_cost_usd']:.2f}" if row["mean_cost_usd"] >= 0.01 else f"US$ {row['mean_cost_usd']:.4f}"
-        note_span = f'<tspan class="note">  ·  {html.escape(row["run_note"])}</tspan>' if row["run_note"] else ""
+        notes = [note for note in (row["run_note"], served_by_note(row.get("served_by"))) if note]
+        note_span = "".join(f'<tspan class="note">  ·  {html.escape(note)}</tspan>' for note in notes)
         lines.append(
             f'<text x="{lx_val:.1f}" y="{cy + row_height / 2 + 4:.1f}">'
             f'<tspan class="value">{score:.1f}</tspan>'
@@ -604,7 +620,7 @@ def render_ranking_svg(summaries: list[dict]) -> str:
         '</text>'
     )
     if unranked:
-        names = ", ".join(row["display_name"] for row in unranked)
+        names = ", ".join(labelled_name(row) for row in unranked)
         lines.append(
             f'<text class="note" x="28" y="{height - 14}">'
             f'Outside ranking (no result): {html.escape(names)}.'
@@ -623,9 +639,8 @@ def _fmt_cost(val: float | None) -> str:
 
 
 def _model_label_md(row: dict) -> str:
-    if row["ranked"] and row["run_note"]:
-        return f"{row['display_name']} *({row['run_note']})*"
-    return row["display_name"]
+    notes = [note for note in (row["run_note"] if row["ranked"] else "", served_by_note(row.get("served_by"))) if note]
+    return " ".join([row["display_name"], *(f"*({note})*" for note in notes)])
 
 
 def render_report_markdown(summaries: list[dict], records: list[dict], scores_by_run: dict[str, dict]) -> str:
@@ -668,7 +683,7 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
         ])
         for row in unranked:
             out.append(
-                f"| {row['display_name']} | no result | {row['infra_failures']}/{row['planned_runs']} | {row['control_result']} |"
+                f"| {_model_label_md(row)} | no result | {row['infra_failures']}/{row['planned_runs']} | {row['control_result']} |"
             )
 
     out.extend([
@@ -682,7 +697,7 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
         rank_str = str(row["rank"]) if row["ranked"] else "—"
         if not row["ranked"]:
             out.append(
-                f"| {rank_str} | {row['display_name']} (no result) | — | — | — | — | — | — | — | — | "
+                f"| {rank_str} | {_model_label_md(row)} (no result) | — | — | — | — | — | — | — | — | "
                 f"{row['infra_failures']}/{row['planned_runs']} | {row['interrupted_runs']} | {row['control_result']} |"
             )
             continue
@@ -705,7 +720,7 @@ def render_report_markdown(summaries: list[dict], records: list[dict], scores_by
         s = row["run_scores"]
         cols = [str(s[i]) if i < len(s) else "—" for i in range(3)]
         if not row["ranked"]:
-            out.append(f"| {row['display_name']} | {cols[0]} | {cols[1]} | {cols[2]} | no result | — |")
+            out.append(f"| {_model_label_md(row)} | {cols[0]} | {cols[1]} | {cols[2]} | no result | — |")
         else:
             out.append(
                 f"| {_model_label_md(row)} | {cols[0]} | {cols[1]} | {cols[2]} | **{row['mean_tech']:.1f}** | {row['median_tech']:.1f} |"
@@ -720,6 +735,7 @@ def write_summary_csv(summaries: list[dict], destination: Path) -> None:
         "status",
         "model",
         "display_name",
+        "served_by",
         "run_note",
         "consistency",
         "hits",
@@ -764,6 +780,7 @@ def write_summary_csv(summaries: list[dict], destination: Path) -> None:
                 "status": row["status"],
                 "model": row["model"],
                 "display_name": row["display_name"],
+                "served_by": row.get("served_by") or "",
                 "run_note": row["run_note"],
                 "consistency": row["consistency"],
                 "hits": row["hits"] if row["ranked"] else "",
@@ -898,11 +915,11 @@ def generate_report(
     for row in summaries:
         if not row["ranked"]:
             fail_word = "failure" if row["infra_failures"] == 1 else "failures"
-            print(f"   —  {row['display_name']:<22}  no result ({row['infra_failures']} infrastructure {fail_word})")
+            print(f"   —  {labelled_name(row):<22}  no result ({row['infra_failures']} infrastructure {fail_word})")
             continue
         note = f"  [{row['run_note']}]" if row["run_note"] else ""
         print(
-            f"  {row['rank']:>2}. {row['display_name']:<22}  mean {row['mean_tech']:>5.1f}  "
+            f"  {row['rank']:>2}. {labelled_name(row):<22}  mean {row['mean_tech']:>5.1f}  "
             f"({row['consistency']})  US$ {row['mean_cost_usd']:.4f}{note}"
         )
     return 0

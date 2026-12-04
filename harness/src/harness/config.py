@@ -19,7 +19,6 @@ PROVIDER_KEYS = {
     "moonshot": "MOONSHOT_API_KEY",
     "zai": "ZAI_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
-    "minimax": "MINIMAX_API_KEY",
 }
 
 
@@ -59,6 +58,7 @@ class ModelEntry:
     model: str
     prices: Prices
     settings: dict = field(default_factory=dict)
+    served_by: str | None = None
 
     def describe(self) -> dict:
         return {
@@ -66,6 +66,7 @@ class ModelEntry:
             "provider": self.provider,
             "model": self.model,
             "settings": self.settings,
+            "served_by": self.served_by,
             "prices_per_million_usd": {
                 "input": self.prices.input,
                 "output": self.prices.output,
@@ -112,12 +113,16 @@ def load_models(path: Path = MODELS_FILE) -> dict[str, ModelEntry]:
             provider = raw["provider"]
             if provider not in PROVIDER_KEYS:
                 raise ConfigError(f"models.toml: {name} has provider '{provider}'; use one of {', '.join(PROVIDER_KEYS)}")
+            served_by = raw.get("served_by")
+            if served_by is not None and (not isinstance(served_by, str) or not served_by.strip()):
+                raise ConfigError(f"models.toml: served_by of {name} must be the name of the service that serves it")
             entries[name] = ModelEntry(
                 name=name,
                 provider=provider,
                 model=str(raw["model"]),
                 prices=_prices(name, raw["prices"]),
                 settings=dict(raw.get("settings", {})),
+                served_by=served_by.strip() if served_by else None,
             )
         except KeyError as exc:
             raise ConfigError(f"models.toml: {name} has no '{exc.args[0]}'") from None
