@@ -100,13 +100,104 @@
   register: otel_rendered_manifests
   changed_when: false
 
-- name: Validate that every collector pipeline only references defined components
+- name: Validate rendered collector pipelines and hostNetwork port conflicts
   ansible.builtin.command:
     argv:
       - python3
       - -c
       - |
-        import sys, yaml
+        import re, sys, yaml
+        host_ports = {
+            int(sys.argv[1]): "health_check",
+            int(sys.argv[2]): "telemetry",
+        }
+        ext_defaults = {
+            "health_check": 13133,
+            "pprof": 1777,
+            "zpages": 55679,
+        }
+        client_only_receivers = {
+            "kubeletstats",
+            "k8s_cluster",
+            "k8sobjects",
+            "hostmetrics",
+            "filelog",
+            "prometheus",
+            "postgresql",
+        }
+        def extract_port(endpoint):
+            if isinstance(endpoint, int):
+                return endpoint
+            if not isinstance(endpoint, str):
+                return None
+            text = endpoint.strip()
+            if not text or text.startswith(("http://", "https://")):
+                return None
+            m = re.search(r":(\d+)$", text)
+            return int(m.group(1)) if m else None
+        def walk_endpoints(obj, prefix, found):
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    if k == "endpoint":
+                        port = extract_port(v)
+                        if port is not None:
+                            found.append((port, prefix))
+                    else:
+                        walk_endpoints(v, f"{prefix}.{k}", found)
+            elif isinstance(obj, list):
+                for item in obj:
+                    walk_endpoints(item, prefix, found)
+        def collector_host_ports(spec, cfg):
+            opened = []
+            extensions = cfg.get("extensions") or {}
+            active_exts = set((cfg.get("service") or {}).get("extensions") or []) | set(extensions.keys())
+            for ext_name in sorted(active_exts):
+                base_ext = ext_name.split("/", 1)[0]
+                ext_cfg = extensions.get(ext_name)
+                port = extract_port(ext_cfg.get("endpoint")) if isinstance(ext_cfg, dict) else None
+                if port is None and base_ext in ext_defaults:
+                    port = ext_defaults[base_ext]
+                if port is not None:
+                    opened.append((port, f"extension:{ext_name}"))
+            telemetry = (cfg.get("service") or {}).get("telemetry") or {}
+            metrics_tel = telemetry.get("metrics") or {}
+            if isinstance(metrics_tel, dict) and metrics_tel.get("level") != "none":
+                tel_ports = []
+                addr_port = extract_port(metrics_tel.get("address"))
+                if addr_port is not None:
+                    tel_ports.append(addr_port)
+                for reader in metrics_tel.get("readers") or []:
+                    if not isinstance(reader, dict):
+                        continue
+                    prom = ((reader.get("pull") or {}).get("exporter") or {}).get("prometheus")
+                    if isinstance(prom, dict):
+                        tel_ports.append(int(prom.get("port") or 8888))
+                if not tel_ports:
+                    tel_ports.append(8888)
+                for tp in tel_ports:
+                    opened.append((tp, "service.telemetry.metrics"))
+            receivers = cfg.get("receivers") or {}
+            for rname, rcfg in receivers.items():
+                base_r = rname.split("/", 1)[0]
+                if base_r in client_only_receivers:
+                    continue
+                before = len(opened)
+                if isinstance(rcfg, dict):
+                    walk_endpoints(rcfg, f"receiver:{rname}", opened)
+                    if base_r == "otlp":
+                        protos = rcfg.get("protocols") or {}
+                        if isinstance(protos, dict):
+                            if "grpc" in protos and (not isinstance(protos["grpc"], dict) or not protos["grpc"].get("endpoint")):
+                                opened.append((4317, f"receiver:{rname}.protocols.grpc"))
+                            if "http" in protos and (not isinstance(protos["http"], dict) or not protos["http"].get("endpoint")):
+                                opened.append((4318, f"receiver:{rname}.protocols.http"))
+                elif base_r == "otlp" and len(opened) == before:
+                    opened.append((4317, f"receiver:{rname}.protocols.grpc"))
+                    opened.append((4318, f"receiver:{rname}.protocols.http"))
+            for pdef in spec.get("ports") or []:
+                if isinstance(pdef, dict) and pdef.get("hostPort"):
+                    opened.append((int(pdef["hostPort"]), f"spec.ports:{pdef.get('name', 'unnamed')}"))
+            return opened
         errors = []
         collectors = 0
         for doc in yaml.safe_load_all(sys.stdin):
@@ -138,11 +229,22 @@
                             errors.append(
                                 f"collector '{name}' pipeline '{pname}' references undefined {section[:-1]} '{ref}'"
                             )
+            if spec.get("hostNetwork"):
+                opened = collector_host_ports(spec, cfg)
+                listed = ", ".join(f"{p} ({src})" for p, src in opened)
+                print(f"hostNetwork collector '{name}' ports: {listed}")
+                for port, src in opened:
+                    if port in host_ports:
+                        errors.append(
+                            f"hostNetwork collector '{name}' opens port {port} ({src}), which conflicts with host_collector ({host_ports[port]})"
+                        )
         if collectors == 0:
             errors.append("no OpenTelemetryCollector manifests were rendered from the merged values")
         if errors:
             sys.stderr.write("Invalid OpenTelemetry collector configuration:\n  - " + "\n  - ".join(errors) + "\n")
             sys.exit(1)
+      - "{{ host_collector_health_port }}"
+      - "{{ host_collector_telemetry_port }}"
   args:
     stdin: "{{ otel_rendered_manifests.stdout }}"
   changed_when: false

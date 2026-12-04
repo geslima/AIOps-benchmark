@@ -435,13 +435,13 @@ Other choices:
 | User | `otelcol-contrib`, with `systemd-journal` as an extra group | reads the journal without running as root |
 | Memory | collector limit 200 MiB, systemd `MemoryMax=256M` | the collector cannot take memory from the node; it fits in the memory reserved for the system |
 | Journal position | kept in `/var/lib/otelcol-contrib` | a restart neither repeats nor skips log lines |
-| Network | no receiver listens on the network; the health check answers on `127.0.0.1:13133` only | the collector only reads the VM and sends |
+| Network | no receiver listens on the network; health check on `127.0.0.1:13134` and internal metrics on `127.0.0.1:18888` only | stays off default OpenTelemetry Collector ports (`8888`, `13133`) so the `hostNetwork` EDOT node collector can bind them without conflict |
 | Configuration | validated with `otelcol-contrib validate` before every restart | a broken configuration stops the playbook instead of the collector |
 
 To check it on a VM:
 
 ```
-ssh -t $USER@10.77.0.12 'systemctl is-active otelcol-contrib; curl -s 127.0.0.1:13133; echo; sudo journalctl -u otelcol-contrib --since -1min --no-pager | tail -n 4'
+ssh -t $USER@10.77.0.12 'systemctl is-active otelcol-contrib; curl -s 127.0.0.1:13134; echo; sudo journalctl -u otelcol-contrib --since -1min --no-pager | tail -n 4'
 ```
 
 Expect `active`, a health status of `Server available`, and, without Elastic settings, recent `Metrics` and `Logs` lines from the `debug` exporter that count what would have been sent. `sudo` is needed because only root and the `adm` and `systemd-journal` groups can read the logs of system services.
@@ -1424,6 +1424,7 @@ ansible-playbook site.yml -K
 | `'...' is not an OTLP endpoint URL` | The Elastic managed OTLP endpoint was typed wrongly. Fix or delete `ansible/elastic-settings.yml` and run again to be asked again. |
 | `missing port in address` in the EDOT collector logs | The Elastic managed OTLP endpoint was saved without a port (gRPC exporters require `:443`). `lab.sh` and the `elastic_settings` role now append `:443` automatically when omitted and rewrite `ansible/elastic-settings.yml`; run `ansible-playbook telemetry.yml -K` (or `./lab.sh up`) to update the saved file, replace `elastic-secret-otel` and restart the collectors. |
 | `invalid root_path: stat /hostfs: no such file or directory` in the node collector logs | Elastic's `managed_otlp/values.yaml` defines `receivers.hostmetrics` (`root_path: /hostfs`) and binds it into the daemon collector's metrics pipeline even when `presets.hostMetrics.enabled: false` drops the `/hostfs` mount. The `otel_operator` role now strips `hostmetrics` from the daemon collector's `receivers` and pipelines when merging values and validates all rendered collector pipelines before installing (host metrics remain collected solely by `host_collector` on the VMs); run `ansible-playbook telemetry.yml -K` to re-merge and upgrade the release. |
+| `bind: address already in use` in the node collector logs (for example `127.0.0.1:8888` or `127.0.0.1:13133`) | The EDOT node collector runs with `hostNetwork: true`, so it shares the VM's loopback ports with the systemd `otelcol-contrib` host collector. The `host_collector` role moves its internal telemetry to `127.0.0.1:18888` and health check to `127.0.0.1:13134`, and `otel_operator` checks rendered `hostNetwork` ports against them before installing; run `ansible-playbook telemetry.yml -K` to update the host collectors and restart the node collectors. |
 | Nothing arrives in Elastic | Check the endpoint in `ansible/elastic-settings.yml`, then look for export errors with `journalctl -u otelcol-contrib` on a VM or `kubectl -n opentelemetry-operator-system logs -l app.kubernetes.io/component=opentelemetry-collector`. A wrong or revoked key shows up as `401` / `Unauthenticated`; replace it with `ansible-playbook telemetry.yml -K -e elastic_ask_key=true`. |
 | `No Elastic OTLP endpoint or API key, so the OpenTelemetry operator and the PostgreSQL metrics collector are not installed.` | The lab was built without Elastic settings. Delete `ansible/elastic-settings.yml` and run `ansible-playbook telemetry.yml -K` (or `site.yml -K`) to be asked for the endpoint and the ingest API key, then run `ansible-playbook application.yml` so `airline-api` picks up Java auto-instrumentation. |
 | `the OpenTelemetry node collectors run on ... nodes, fewer than the ... workers` | The node collectors do not tolerate the `lab/role=db` taint; check `collectors.daemon.tolerations` in `addons/otel-operator/values.yaml`. |

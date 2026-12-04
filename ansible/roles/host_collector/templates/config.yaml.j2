@@ -1,6 +1,6 @@
 extensions:
   health_check:
-    endpoint: 127.0.0.1:13133
+    endpoint: 127.0.0.1:{{ host_collector_health_port }}
   file_storage:
     directory: /var/lib/otelcol-contrib
 
@@ -84,6 +84,14 @@ exporters:
 
 service:
   extensions: [health_check, file_storage]
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 127.0.0.1
+                port: {{ host_collector_telemetry_port }}
   pipelines:
     metrics:
       receivers: [hostmetrics]

@@ -115,5 +115,7 @@ airline_api_check_path: /api/airports/JFK
 otelcol_version: "0.164.0"
 otelcol_deb_sha256: 1995260c54cf5d74964a85e5e7d27834bb9a252c87a2582a4fb6a6c34565a90d
 host_metrics_interval: 15s
+host_collector_health_port: 13134
+host_collector_telemetry_port: 18888
 elastic_settings_file: "{{ playbook_dir }}/elastic-settings.yml"
 elastic_ask_key: false
