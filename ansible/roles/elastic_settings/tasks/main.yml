@@ -23,8 +23,8 @@
   ansible.builtin.pause:
     prompt: |-
 
-      Elastic managed OTLP endpoint (Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry),
-      for example https://my-project.ingest.us-east-1.aws.elastic.cloud:443.
+      Elastic managed OTLP endpoint with port (Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry),
+      for example https://my-project.ingest.us-east-1.aws.elastic.cloud:443 (:443 is added if omitted).
       Leave it empty to run the lab without sending anything to Elastic.
       It is saved in {{ elastic_settings_file }}; delete that file to be asked again
   register: elastic_endpoint_answer
@@ -38,20 +38,26 @@
     elastic_otlp_endpoint: "{{ elastic_saved.elastic_otlp_endpoint | default(elastic_endpoint_answer.user_input | default('')) | trim }}"
   when: elastic_otlp_endpoint is not defined
 
-- name: Normalise the Elastic OTLP endpoint scheme
+- name: Normalise the Elastic OTLP endpoint scheme and port
   ansible.builtin.set_fact:
     elastic_otlp_endpoint: >-
-      {{ ('https://' ~ elastic_otlp_endpoint)
-         if (elastic_otlp_endpoint | length > 0 and not (elastic_otlp_endpoint is match('^https?://')))
-         else (elastic_otlp_endpoint | regex_replace('/+$', '')) }}
+      {{ (with_scheme ~ ':443')
+         if (with_scheme | length > 0 and not (with_scheme is search(':[0-9]+$')))
+         else with_scheme }}
+  vars:
+    trimmed: "{{ elastic_otlp_endpoint | trim | regex_replace('/+$', '') }}"
+    with_scheme: >-
+      {{ ('https://' ~ trimmed)
+         if (trimmed | length > 0 and not (trimmed is match('^https?://')))
+         else trimmed }}
 
 - name: Check the Elastic OTLP endpoint
   ansible.builtin.assert:
     that: >-
       elastic_otlp_endpoint | length == 0
-      or elastic_otlp_endpoint is match('^https?://[A-Za-z0-9.-]+(:[0-9]+)?$')
+      or elastic_otlp_endpoint is match('^https?://[A-Za-z0-9.-]+:[0-9]+$')
     fail_msg: >-
-      '{{ elastic_otlp_endpoint }}' is not an OTLP endpoint URL such as
+      '{{ elastic_otlp_endpoint }}' is not an OTLP endpoint URL with port such as
       https://my-project.ingest.us-east-1.aws.elastic.cloud:443; fix or delete {{ elastic_settings_file }}
     quiet: true
 
@@ -63,7 +69,9 @@
   delegate_to: localhost
   become: false
   run_once: true
-  when: not elastic_settings_saved.stat.exists
+  when: >-
+    not elastic_settings_saved.stat.exists
+    or (elastic_saved.elastic_otlp_endpoint | default('')) != elastic_otlp_endpoint
 
 - name: Read the Elastic API key already on this VM
   ansible.builtin.slurp:

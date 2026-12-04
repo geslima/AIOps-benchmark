@@ -58,28 +58,46 @@ ask_vm_password() {
   [[ "$VM_PASSWORD" == "$again" ]] || die "the passwords do not match"
 }
 
+normalise_otlp_endpoint() {
+  local value="$1"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  [[ -n "$value" ]] || { printf ''; return 0; }
+  while [[ "$value" == */ ]]; do
+    value="${value%/}"
+  done
+  if [[ ! "$value" =~ ^https?:// ]]; then
+    value="https://$value"
+  fi
+  [[ "$value" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] \
+    || die "'$value' is not a valid OTLP endpoint URL"
+  if [[ ! "$value" =~ :[0-9]+$ ]]; then
+    value="$value:443"
+  fi
+  printf '%s' "$value"
+}
+
 ask_elastic() {
   if [[ -f "$SETTINGS" ]]; then
-    ELASTIC_OTLP_ENDPOINT="$(saved_setting elastic_otlp_endpoint)"
+    local saved_endpoint
+    saved_endpoint="$(saved_setting elastic_otlp_endpoint)"
+    ELASTIC_OTLP_ENDPOINT="$(normalise_otlp_endpoint "$saved_endpoint")"
     if [[ -n "$ELASTIC_OTLP_ENDPOINT" ]]; then
-      log "Elastic OTLP endpoint from $SETTINGS: $ELASTIC_OTLP_ENDPOINT"
+      if [[ "$ELASTIC_OTLP_ENDPOINT" != "$saved_endpoint" ]]; then
+        log "Elastic OTLP endpoint from $SETTINGS normalised to: $ELASTIC_OTLP_ENDPOINT"
+      else
+        log "Elastic OTLP endpoint from $SETTINGS: $ELASTIC_OTLP_ENDPOINT"
+      fi
     else
       log "$SETTINGS says not to send to Elastic; delete it to be asked again"
     fi
   else
     echo
-    echo "Elastic managed OTLP endpoint (Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry),"
-    echo "for example https://my-project.ingest.us-east-1.aws.elastic.cloud:443."
+    echo "Elastic managed OTLP endpoint with port (Elastic Cloud, your project, Manage, Application endpoints, OpenTelemetry),"
+    echo "for example https://my-project.ingest.us-east-1.aws.elastic.cloud:443 (:443 is added if omitted)."
     echo "Leave it empty to run without Elastic."
-    read -rp "Elastic OTLP endpoint: " ELASTIC_OTLP_ENDPOINT
-    if [[ -n "$ELASTIC_OTLP_ENDPOINT" ]]; then
-      ELASTIC_OTLP_ENDPOINT="${ELASTIC_OTLP_ENDPOINT%/}"
-      if [[ ! "$ELASTIC_OTLP_ENDPOINT" =~ ^https?:// ]]; then
-        ELASTIC_OTLP_ENDPOINT="https://$ELASTIC_OTLP_ENDPOINT"
-      fi
-      [[ "$ELASTIC_OTLP_ENDPOINT" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] \
-        || die "'$ELASTIC_OTLP_ENDPOINT' is not a valid OTLP endpoint URL"
-    fi
+    read -rp "Elastic OTLP endpoint (with port, e.g. :443): " ELASTIC_OTLP_ENDPOINT
+    ELASTIC_OTLP_ENDPOINT="$(normalise_otlp_endpoint "$ELASTIC_OTLP_ENDPOINT")"
   fi
   [[ -n "$ELASTIC_OTLP_ENDPOINT" ]] || return 0
   echo

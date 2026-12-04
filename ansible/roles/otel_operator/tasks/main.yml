@@ -45,6 +45,22 @@
                 continue
             if cfg.get("mode") == "daemonset" or name == "daemon":
                 merge(cfg, daemon_over)
+                col_cfg = cfg.get("config")
+                if isinstance(col_cfg, dict):
+                    receivers = col_cfg.get("receivers")
+                    if isinstance(receivers, dict):
+                        for rkey in [k for k in receivers if k == "hostmetrics" or k.startswith("hostmetrics/")]:
+                            receivers.pop(rkey, None)
+                    pipelines = (col_cfg.get("service") or {}).get("pipelines")
+                    if isinstance(pipelines, dict):
+                        for pname, pipeline in list(pipelines.items()):
+                            if isinstance(pipeline, dict) and isinstance(pipeline.get("receivers"), list):
+                                pipeline["receivers"] = [
+                                    r for r in pipeline["receivers"]
+                                    if not (r == "hostmetrics" or (isinstance(r, str) and r.startswith("hostmetrics/")))
+                                ]
+                                if not pipeline["receivers"]:
+                                    pipelines.pop(pname, None)
             else:
                 merge(cfg, cluster_over)
         print(yaml.safe_dump(merged, sort_keys=False), end="")
@@ -66,6 +82,69 @@
 
 - name: Refresh the OpenTelemetry Helm chart repository
   ansible.builtin.command: helm repo update open-telemetry
+  changed_when: false
+
+- name: Render the OpenTelemetry kube-stack chart to validate collector pipelines
+  ansible.builtin.command:
+    argv:
+      - helm
+      - template
+      - opentelemetry-kube-stack
+      - open-telemetry/opentelemetry-kube-stack
+      - --namespace
+      - "{{ otel_operator_namespace }}"
+      - --version
+      - "{{ otel_kube_stack_version }}"
+      - --values
+      - "{{ otel_merged_values_file }}"
+  register: otel_rendered_manifests
+  changed_when: false
+
+- name: Validate that every collector pipeline only references defined components
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - |
+        import sys, yaml
+        errors = []
+        collectors = 0
+        for doc in yaml.safe_load_all(sys.stdin):
+            if not isinstance(doc, dict) or doc.get("kind") != "OpenTelemetryCollector":
+                continue
+            collectors += 1
+            name = (doc.get("metadata") or {}).get("name") or "<unnamed>"
+            spec = doc.get("spec") or {}
+            raw_cfg = spec.get("config") or {}
+            cfg = yaml.safe_load(raw_cfg) if isinstance(raw_cfg, str) else raw_cfg
+            if not isinstance(cfg, dict):
+                continue
+            connectors = set((cfg.get("connectors") or {}).keys())
+            defined = {
+                "receivers": set((cfg.get("receivers") or {}).keys()) | connectors,
+                "processors": set((cfg.get("processors") or {}).keys()),
+                "exporters": set((cfg.get("exporters") or {}).keys()) | connectors,
+            }
+            pipelines = (cfg.get("service") or {}).get("pipelines") or {}
+            for pname, pipeline in pipelines.items():
+                if not isinstance(pipeline, dict):
+                    continue
+                for req_section in ("receivers", "exporters"):
+                    if not (pipeline.get(req_section) or []):
+                        errors.append(f"collector '{name}' pipeline '{pname}' has no {req_section}")
+                for section in ("receivers", "processors", "exporters"):
+                    for ref in pipeline.get(section) or []:
+                        if ref not in defined[section]:
+                            errors.append(
+                                f"collector '{name}' pipeline '{pname}' references undefined {section[:-1]} '{ref}'"
+                            )
+        if collectors == 0:
+            errors.append("no OpenTelemetryCollector manifests were rendered from the merged values")
+        if errors:
+            sys.stderr.write("Invalid OpenTelemetry collector configuration:\n  - " + "\n  - ".join(errors) + "\n")
+            sys.exit(1)
+  args:
+    stdin: "{{ otel_rendered_manifests.stdout }}"
   changed_when: false
 
 - name: Compare the OpenTelemetry operator namespace with the cluster
