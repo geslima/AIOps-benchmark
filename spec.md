@@ -48,7 +48,7 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
 
 ## 3. Model Line-up (17 Endpoints)
 
-Every model in the official battery is called through **its own maker's official API**; no model is served by a third-party platform or reseller. Every model runs with **prompt caching enabled** where supported by the provider and at the **provider's default reasoning setting**, recorded in each run's metadata (whether reasoning was active and at what effort/level, together with the served model version). Exact API IDs and snapshots must be pinned before the freeze commit.
+Every model in the official battery is called through **its own maker's official API**; no model is served by a third-party platform or reseller. Every model runs with **prompt caching enabled** where supported by the provider and at the **provider's default reasoning setting**, recorded in each run's metadata (whether reasoning was active and at what effort/level, together with the served model version). No provider offers a dated snapshot for these models; on 5 December 2026 every API returned the same model ID that was requested, and the model ID returned by the API is recorded with every run.
 
 * **Withdrawn models:** `hy4` and `hy4-flash` (Tencent), `minimax-m3.1-flash` and `minimax-m4` (MiniMax) and `global.amazon.ergo-1.0` (Amazon Bedrock) were withdrawn from the official battery before the freeze; the reasons are recorded in [`docs/decisions.md`](docs/decisions.md) (*Hy4, MiniMax and Ergo withdrawn from the official battery*).
 * **Standard version:** Where a provider offers a faster variant with the same weights at a higher price (`-highspeed`, `FlashX`), the standard version is tested.
@@ -59,7 +59,7 @@ Every model in the official battery is called through **its own maker's official
 * **Out-of-ranking reference (Elastic agent):** The default AI agent in Elastic Agent Builder is included **outside the ranking** as a reference: 3 runs executed **after the battery finishes**, in the same project and over the same window (in a fresh conversation each time), with the underlying LLM it uses, the full conversations, any reported cost and the dates recorded immediately.
 * **No tiers:** All 17 endpoints enter a single overall ranking (Section 6). The table below groups them by provider only.
 
-| Provider | Model / API ID *(pin exact snapshot before freeze)* |
+| Provider | Model / API ID |
 | :--- | :--- |
 | Google | `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen` |
 | OpenAI | `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` |
@@ -265,7 +265,7 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 
 ## 7. Pre-flight Checklist
 
-- [ ] `spec.md`, `docs/decisions.md`, frozen list-price table (with dated screenshots), exact model snapshot IDs, prompts and shuffle `seed` committed before the first run.
+- [ ] `spec.md`, `docs/decisions.md`, frozen list-price table (with dated screenshots), exact model IDs, prompts and shuffle `seed` committed before the first run.
 - [ ] MCP tools audited: read-only, non-LLM tools frozen in `mcp_tools`.
 - [ ] New providers added to the harness (Moonshot, Z.ai, Alibaba on Qwen Cloud and Meta), `check` passed on all 17 endpoints and account rate limits verified.
 - [ ] Smoke test completed outside the official Elastic project (with 2 hours of background traffic), updated JVM image verified, `JAVA_TOOL_OPTIONS` startup line unchanged, **at least 1 `OOMKill`** + Envoy 503s confirmed and non-heap memory measured.
@@ -275,9 +275,3 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 - [ ] Repository set to private throughout the battery.
 - [ ] `publish` verified to strip Kibana URLs, project IDs, API keys and internal identifiers.
 - [ ] Telemetry export planned ahead of the Elastic Cloud trial expiry.
-
----
-
-## 8. Open Items Before Freeze
-
-* **Models and reasoning defaults:** Confirm exact API parameter IDs and snapshots (including `qwen4-max` on Qwen Cloud), and record each provider's default reasoning behaviour.
