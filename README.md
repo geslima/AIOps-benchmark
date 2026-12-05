@@ -1227,7 +1227,7 @@ Hours of the healthy and decoy background traffic alone leave the application's 
 
 `harness/` holds the program that puts the models to work on the incident: a small Python project on [Pydantic AI](https://pydantic.dev/docs/ai/), which calls each provider's API directly and gives the model Elastic's telemetry tools through the Kibana Agent Builder MCP server (`{KIBANA_URL}/api/agent_builder/mcp`). It runs from the host in the `ghcr.io/astral-sh/uv` image, like k6, so the host needs nothing but Docker or Podman; `uv` installs the exact versions recorded in `harness/uv.lock`, and `harness/run.sh` mounts the repository root so commands can write directly under `docs/` when asked.
 
-The models live in `harness/models.toml`, covering ten direct first-party providers (`anthropic`, `openai`, `google`, `amazon`, `meta`, `alibaba`, `tencent`, `moonshot`, `zai` and `deepseek`), with the two MiniMax models served through Tencent Cloud's model API (`provider = "tencent"` with `served_by = "Tencent Cloud"`, marked as such in the report's tables and chart) because MiniMax's own API requires a minimum top-up of US$ 25, each with its exact model id and the prices used to work out what a run cost, in US dollars per million tokens, with the date they were checked, their source URL and dated screenshots in `docs/prices/`. Some providers charge more for a long prompt, such as above 100,000 or 272,000 input tokens: a `long` table under the prices gives that threshold (`above`) and the prices beyond it. The harness works out the cost of each request at the prices that apply to it, and records the largest request of every run (`largest_request_input_tokens`). Off-peak discounts and regional residency surcharges are ignored in favour of standard list prices so that what a run costs does not depend on the hour or client region it ran from.
+The models live in `harness/models.toml`, covering eight first-party providers (`anthropic`, `openai`, `google`, `meta`, `alibaba`, `moonshot`, `zai` and `deepseek`), every model called through its own maker's API, each with its exact model id and the prices used to work out what a run cost, in US dollars per million tokens, with the date they were checked, their source URL and dated screenshots in `docs/prices/`. Some providers charge more for a long prompt, such as above 100,000 or 272,000 input tokens: a `long` table under the prices gives that threshold (`above`) and the prices beyond it. The harness works out the cost of each request at the prices that apply to it, and records the largest request of every run (`largest_request_input_tokens`). Off-peak discounts and regional residency surcharges are ignored in favour of standard list prices so that what a run costs does not depend on the hour or client region it ran from.
 
 The keys go in `harness/.env`, which is kept out of git and must be readable only by you:
 
@@ -1236,7 +1236,7 @@ cp harness/.env.example harness/.env
 chmod 600 harness/.env
 ```
 
-Fill in only what you need: the API key of each provider whose models you run (including `AWS_BEARER_TOKEN_BEDROCK` and optional `AWS_REGION`, defaulting to `us-east-1`, for Amazon Bedrock's OpenAI-compatible runtime endpoint), `MCP_URL` (`https://<your-project>.kb.<region>.<csp>.elastic.cloud/api/agent_builder/mcp`), and `MCP_API_KEY`, a dedicated **read-only** Elastic API key (`Authorization: ApiKey …`) scoped strictly to reading the lab's observability indices and data streams (`logs-*`, `metrics-*`, `traces-*`). Never reuse the ingestion key here.
+Fill in only what you need: the API key of each provider whose models you run, `MCP_URL` (`https://<your-project>.kb.<region>.<csp>.elastic.cloud/api/agent_builder/mcp`), and `MCP_API_KEY`, a dedicated **read-only** Elastic API key (`Authorization: ApiKey …`) scoped strictly to reading the lab's observability indices and data streams (`logs-*`, `metrics-*`, `traces-*`). Never reuse the ingestion key here.
 
 Audit the MCP server's tools with `./harness/run.sh mcp` before running any model, and freeze an explicit `mcp_tools` allow-list in the battery file containing only deterministic, read-only query and discovery tools, such as `platform_core_list_indices`, `platform_core_get_index_mapping`, `platform_core_execute_esql`, `platform_core_get_document_by_id` and the `observability_get_*` tools; the audited list of 4 December 2026, with the reason each other tool is withheld, is in [`docs/decisions.md`](docs/decisions.md). Leave out LLM-backed tools such as `platform_core_generate_esql` or natural-language `platform_core_search` — otherwise Elastic's internal model would help write the queries — as well as any mutating or agent-invoking tools. The models see only the tools in `mcp_tools`; the others offered by the server are withheld and recorded under `mcp.withheld` in `manifest.json`. As an extra safeguard, the harness refuses to start if a tool listed in `mcp_tools` is marked as not read-only (`readOnlyHint: false`) or has a name that suggests an internal agent or data modification, and, when `mcp_tools` is omitted during exploratory checks, if the MCP server offers any such tool at all. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent run only after the battery finishes, in the same project and over the same window.
 
@@ -1249,7 +1249,7 @@ Before a model takes part, check that it works through the harness at all:
 ```
 ./harness/run.sh models
 ./harness/run.sh check deepseek-flash
-./harness/run.sh check amazon-ergo-1-0
+./harness/run.sh check qwen4-max
 ```
 
 `check` runs three short steps against each model it is given, and prints, for each, whether it passed, how long it took, the tokens and what it cost:
@@ -1264,7 +1264,7 @@ The `mcp` step also records the tools the MCP server offers, because the server 
 
 ### Running a battery
 
-A battery is a file in `harness/batteries/` (`dry-run.toml`, `test-warning.toml` for checking the near-limit warning on a single cheap model with `requests = 12` and `tool_calls = 20`, and `official.toml` for the full 22-endpoint, 88-run benchmark): the models, how many runs each gets with the MCP server (`mcp_runs`) and without any tools (`baseline_runs`), the seed of the order, the incident window, the prompts, the `mcp_tools` allow-list and the limits of each run.
+A battery is a file in `harness/batteries/` (`dry-run.toml`, `test-warning.toml` for checking the near-limit warning on a single cheap model with `requests = 12` and `tool_calls = 20`, and `official.toml` for the full 17-endpoint, 68-run benchmark): the models, how many runs each gets with the MCP server (`mcp_runs`) and without any tools (`baseline_runs`), the seed of the order, the incident window, the prompts, the `mcp_tools` allow-list and the limits of each run.
 
 ```
 ./harness/run.sh run test-warning --plan

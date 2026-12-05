@@ -1,5 +1,3 @@
-import os
-
 from pydantic_ai.mcp import MCPToolset
 
 from .config import PROVIDER_KEYS, ModelEntry, env
@@ -8,14 +6,12 @@ DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 MOONSHOT_BASE_URL = "https://api.moonshot.ai/v1"
 ZAI_BASE_URL = "https://api.z.ai/api/paas/v4/"
 ALIBABA_BASE_URL = "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1"
-TENCENT_BASE_URL = "https://tokenhub-intl.tencentcloudmaas.com/v1"
 META_BASE_URL = "https://api.meta.ai/v1"
 
 OPENAI_COMPATIBLE_URLS = {
     "moonshot": MOONSHOT_BASE_URL,
     "zai": ZAI_BASE_URL,
     "alibaba": ALIBABA_BASE_URL,
-    "tencent": TENCENT_BASE_URL,
     "meta": META_BASE_URL,
 }
 
@@ -66,18 +62,6 @@ def _openai_profile(send_back: str):
     )
 
 
-def bedrock_openai_base_url() -> str:
-    override = os.environ.get("BEDROCK_OPENAI_BASE_URL", "").strip()
-    if override:
-        return override
-    region = (
-        os.environ.get("AWS_REGION", "").strip()
-        or os.environ.get("AWS_DEFAULT_REGION", "").strip()
-        or "us-east-1"
-    )
-    return f"https://bedrock-runtime.{region}.amazonaws.com/openai/v1"
-
-
 def _build_model(entry: ModelEntry, http_client):
     key = env(PROVIDER_KEYS[entry.provider])
     match entry.provider:
@@ -96,14 +80,6 @@ def _build_model(entry: ModelEntry, http_client):
             from pydantic_ai.providers.google import GoogleProvider
 
             return GoogleModel(entry.model, provider=GoogleProvider(api_key=key))
-        case "amazon":
-            from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
-            from pydantic_ai.providers.openai import OpenAIProvider
-
-            provider = OpenAIProvider(base_url=bedrock_openai_base_url(), api_key=key, http_client=http_client())
-            if os.environ.get("BEDROCK_OPENAI_API", "").strip().lower() == "responses":
-                return OpenAIResponsesModel(entry.model, provider=provider)
-            return OpenAIChatModel(entry.model, provider=provider, profile=_openai_profile("auto"))
         case "deepseek":
             from pydantic_ai.models.openai import OpenAIChatModel
 

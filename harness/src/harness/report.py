@@ -40,17 +40,12 @@ DISPLAY_NAMES = {
     "claude-opus-5-5": "Claude Opus 5.5",
     "claude-sonnet-5-5": "Claude Sonnet 5.5",
     "claude-haiku-5-5": "Claude Haiku 5.5",
-    "amazon-ergo-1-0": "Amazon Ergo-1.0",
     "muse-wonder-1-0": "Muse Wonder 1.0",
     "qwen4-max": "Qwen4-Max",
-    "hy4": "Hy4",
-    "hy4-flash": "Hy4 Flash",
     "kimi-k3-1-pro": "Kimi K3.1 Pro",
     "glm-5-4": "GLM-5.4",
     "glm-5-3-flash": "GLM-5.3-Flash",
     "deepseek-flash": "DeepSeek Flash",
-    "minimax-m3-1-flash": "MiniMax-M3.1-Flash",
-    "minimax-m4": "MiniMax-M4",
 }
 
 CONSISTENCY_COLOURS = {

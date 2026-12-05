@@ -7,15 +7,11 @@ models = [
   "gemini-4-hydrogen",
   "gpt-6-luna",
   "claude-haiku-5-5",
-  "amazon-ergo-1-0",
   "muse-wonder-1-0",
   "qwen4-max",
-  "hy4-flash",
   "kimi-k3-1-pro",
   "glm-5-3-flash",
   "deepseek-flash",
-  "minimax-m3-1-flash",
-  "minimax-m4",
 ]
 
 mcp_tools = [
