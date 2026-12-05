@@ -53,6 +53,7 @@ Every model runs on **its own lab's official API**, with **prompt caching enable
 * **Exception:** the two MiniMax models are served through Tencent Cloud's model API, because MiniMax's own API requires a minimum top-up of US$ 25. Their prices are Tencent Cloud's list prices, which match MiniMax's own as checked on 4 December 2026, the date of the screenshots ([`docs/prices/minimax_04DEC2026.png`](docs/prices/minimax_04DEC2026.png)), and they are marked as served by Tencent Cloud in every table and chart.
 * **Standard version:** Where a provider offers a faster variant with the same weights at a higher price (`-highspeed`, `FlashX`), the standard version is tested.
 * **Amazon Ergo:** `global.amazon.ergo-1.0` on Amazon Bedrock (Standard Global Cross-region Inference profile, called through Bedrock's OpenAI-compatible runtime endpoint). Because Bedrock does not support direct single-region inference for `amazon.ergo-1.0` and `us.amazon.ergo-1.0` adds a 10% US data-residency surcharge, the Standard Global profile is tested.
+* **Qwen4-Max:** `qwen4-max` is served by Qwen Cloud, Alibaba's own model platform, through its OpenAI-compatible endpoint in the `ap-southeast-1` (Singapore) region (`https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1`), with the `ALIBABA_API_KEY` key, at the provider's default reasoning setting; no thinking parameter, such as `enable_thinking`, is sent.
 * **GLM-5.4:** Weights not yet open on the date of testing; reported as *"weights not yet released on test date"*, not as open-weight.
 * **MiniMax-M4:** Released on 3 December 2026, with weights not yet open on the date of testing; reported as *"weights not yet released on test date"*, not as open-weight.
 * **Muse Wonder:** `muse-wonder-1.0` from the Model API is tested; `muse-wonder-full-1.0` is available only via Muse Code subscription and is excluded.
@@ -67,7 +68,7 @@ Every model runs on **its own lab's official API**, with **prompt caching enable
 | Anthropic | `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` |
 | Amazon (Bedrock) | `global.amazon.ergo-1.0` |
 | Meta | `muse-wonder-1.0` |
-| Alibaba | `qwen4-max` |
+| Alibaba (Qwen Cloud) | `qwen4-max` |
 | Tencent | `hy4`, `hy4-flash` |
 | Moonshot | `kimi-k3.1-pro` |
 | Z.ai | `glm-5.4`, `glm-5.3-flash` *(confirm exact API parameter casing before freeze)* |
@@ -76,7 +77,7 @@ Every model runs on **its own lab's official API**, with **prompt caching enable
 
 ### 3.1. List Prices
 
-In US$ per million tokens, taken from each provider's official pricing page on 2 December 2026 (for the two MiniMax models, from their model pages in the Tencent Cloud console on 4 December 2026; Tencent Cloud's prices for both models match MiniMax's own list prices on 4 December 2026, [`docs/prices/minimax_04DEC2026.png`](docs/prices/minimax_04DEC2026.png); MiniMax's list prices on 2 December 2026, before the release of `minimax-m4` on 3 December 2026, are kept in [`docs/prices/minimax_02DEC2026.png`](docs/prices/minimax_02DEC2026.png)) for standard pay-as-you-go usage (excluding batch, priority, fast mode and regional surcharges). Dated screenshots of every pricing page are kept in [`docs/prices/`](docs/prices/). These are the prices used to calculate run costs (Section 4.4).
+In US$ per million tokens, taken from each provider's official pricing page on 2 December 2026 (for the two MiniMax models, from their model pages in the Tencent Cloud console on 4 December 2026; Tencent Cloud's prices for both models match MiniMax's own list prices on 4 December 2026, [`docs/prices/minimax_04DEC2026.png`](docs/prices/minimax_04DEC2026.png); MiniMax's list prices on 2 December 2026, before the release of `minimax-m4` on 3 December 2026, are kept in [`docs/prices/minimax_02DEC2026.png`](docs/prices/minimax_02DEC2026.png); for `qwen4-max`, from Qwen Cloud's pricing page on 4 December 2026, [`docs/prices/QWENCLOUD_QWEN4_MAX_04DEC2026.png`](docs/prices/QWENCLOUD_QWEN4_MAX_04DEC2026.png), which matches Model Studio's prices on 2 December 2026) for standard pay-as-you-go usage (excluding batch, priority, fast mode and regional surcharges). Dated screenshots of every pricing page are kept in [`docs/prices/`](docs/prices/). These are the prices used to calculate run costs (Section 4.4).
 
 | Model | Provider | Input | Cached input | Cache write | Output |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -98,7 +99,7 @@ In US$ per million tokens, taken from each provider's official pricing page on 2
 | `claude-haiku-5-5` (prompt > 100k) | Anthropic | 0.50 | 0.05 | 0.625 | 2.50 |
 | `global.amazon.ergo-1.0` | Amazon (Bedrock, Global) | 1.00 | 0.03 | 1.25 | 3.00 |
 | `muse-wonder-1.0` | Meta | 4.00 | 0.20 | — | 20.00 |
-| `qwen4-max` | Alibaba (Singapore) | 1.50 | 0.075 | — | 4.50 |
+| `qwen4-max` | Alibaba (Qwen Cloud, Singapore) | 1.50 | 0.075 | — | 4.50 |
 | `hy4` | Tencent (Singapore) | 0.834 | 0.042 | — | 2.501 |
 | `hy4-flash` | Tencent (Singapore) | 0.07 | 0.003 | — | 0.281 |
 | `kimi-k3.1-pro` | Moonshot | 2.00 | 0.20 | 2.00 | 10.00 |

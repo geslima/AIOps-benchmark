@@ -7,7 +7,7 @@ from .config import PROVIDER_KEYS, ModelEntry, env
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 MOONSHOT_BASE_URL = "https://api.moonshot.ai/v1"
 ZAI_BASE_URL = "https://api.z.ai/api/paas/v4/"
-ALIBABA_BASE_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+ALIBABA_BASE_URL = "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1"
 TENCENT_BASE_URL = "https://tokenhub-intl.tencentcloudmaas.com/v1"
 META_BASE_URL = "https://api.meta.ai/v1"
 
