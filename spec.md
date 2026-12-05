@@ -156,7 +156,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 
 ### 4.2. Battery Rules
 
-* **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit. The official battery runs on 5 December 2026, starting after 21:00 BRT (00:00 UTC on 6 December 2026). A battery interrupted by a restart of the harness host is resumed with the same harness commit; runs completed on a later UTC day are flagged in the report.
+* **Single window:** Generate the incident, finish the incident load, wait 15 minutes for ingestion in Elastic to settle, freeze the MCP tool manifest and run every model on the same day against the same harness commit. The official battery runs on 5 December 2026, starting at about 16:50 UTC, on the same UTC day as the incident. A battery interrupted by a restart of the harness host is resumed with the same harness commit; runs completed on a later UTC day are flagged in the report.
 * **Repetitions:** 3 runs with MCP tools + 1 control run without tools per model (**68 runs** in total: 51 with MCP tools and 17 control runs, plus 3 out-of-ranking runs of the Elastic agent).
 * **Order and concurrency:** Interleave runs across rounds using a fixed shuffle seed (`seed = 20261202`), spreading providers and capping concurrency so as not to hit MCP server rate limits.
 * **Budget:** Up to **39 investigative LLM requests** and **80 tool calls (including calls rejected for invalid arguments)**, followed by the **40th request** reserved exclusively for the final answer.
