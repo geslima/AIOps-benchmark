@@ -16,6 +16,13 @@ SYNTAX_ERROR_PATTERNS = (
     ),
     re.compile(r"\b(?:mismatched input|extraneous input|no viable alternative at input|token recognition error at)\b", re.IGNORECASE),
     re.compile(r"\b(?:unexpected token|unrecognized token)\b", re.IGNORECASE),
+    re.compile(r"\bverification_exception\b", re.IGNORECASE),
+)
+
+REJECTED_QUERY_PATTERNS = (
+    re.compile(r"\b(?:parsing_exception|parse_exception|verification_exception)\b", re.IGNORECASE),
+    re.compile(r"\bKQLSyntaxError\b"),
+    re.compile(r"\bExpected\b[^\n]*\bbut\b[^\n]*\bfound\.\n[\s\S]*\n-*\^\s*$"),
 )
 
 
@@ -73,12 +80,36 @@ def _looks_like_error_payload(payload, is_error: bool) -> bool:
     return False
 
 
+def _mcp_results(payload) -> list | None:
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except ValueError:
+            return None
+    if isinstance(payload, dict) and isinstance(payload.get("results"), list):
+        return payload["results"]
+    return None
+
+
+def _is_rejected_query_result(item) -> bool:
+    if not isinstance(item, dict) or item.get("type") != "error":
+        return False
+    data = item.get("data")
+    message = data.get("message") if isinstance(data, dict) else data
+    if not isinstance(message, str):
+        return False
+    return any(pattern.search(message) for pattern in REJECTED_QUERY_PATTERNS)
+
+
 def is_query_syntax_error(payload, is_error: bool = False) -> bool:
+    results = _mcp_results(payload)
+    if results is not None:
+        return any(_is_rejected_query_result(item) for item in results)
     text = _as_text(payload)
     if not _looks_like_error_payload(payload, is_error):
         return bool(
             re.search(
-                r"\b(?:parsing_exception|parse_exception)\b|\bline\s+\d+:\d+:\s*(?:mismatched input|extraneous input|no viable alternative)",
+                r"\b(?:parsing_exception|parse_exception|verification_exception)\b|\bline\s+\d+:\d+:\s*(?:mismatched input|extraneous input|no viable alternative)",
                 text,
                 re.IGNORECASE,
             )

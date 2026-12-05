@@ -17,7 +17,7 @@ Evaluate the diagnostic accuracy, consistency, cost, latency and communication q
 * **Permitted MCP tools:** Only tools that read the lab's telemetry without calling another LLM. The tool audit of 4 December 2026 found 53 tools on the MCP server and permits 19 of them; the 34 withheld are tools that call an LLM (such as `platform_core_generate_esql`, `platform_core_search` and `observability_get_index_info`), tools that alter state (workflows, proposals, the context engine, Nightshift and writes to streams) and tools that do not read the lab's telemetry (the workflow catalogue, cases, stream inspection, ILM, inference endpoints and documentation), each listed in [`docs/decisions.md`](docs/decisions.md). The audited allow-list is frozen in the battery manifest (`mcp_tools`).
 * **Elastic Cloud project type:** **Serverless Observability, Complete tier** (the tier in which the Agent Builder MCP server is available). Separate projects are used for the smoke test and for the official battery, so that the official project starts completely empty.
 * **JVM:** Application image built on the current dated Debian `trixie-slim` base with the latest OpenJDK 25 (including JDK security fixes). No extra flags are added to `JAVA_TOOL_OPTIONS` apart from the `-javaagent` injected by the OpenTelemetry Operator, preserving the `-Xmx1024m` startup log line that models read in the logs.
-* **Data isolation:** The MCP API key holds read privileges only on the lab's indices and data streams, plus the Kibana privileges required by the MCP server. No demo or calibration data are visible. Verified before freeze and documented in [`docs/decisions.md`](docs/decisions.md).
+* **Data isolation:** The MCP API key holds read privileges only on the lab's indices and data streams, plus the Kibana privileges required by the MCP server. No demo or calibration data are visible. Verified before freeze and documented in [`docs/decisions.md`](docs/decisions.md); the key's exact role descriptor, which the official project's key repeats, is recorded in the entry *MCP API key and tool permissions (4 December 2026)*.
 * **Repository:** Kept **private** from before the incident until the battery has finished, because it holds the application source code and describes the defect in plain words.
 
 ### 2.2. Planted Defect, Calibration and Incident Isolation
@@ -71,7 +71,7 @@ Every model runs on **its own lab's official API**, with **prompt caching enable
 | Alibaba (Qwen Cloud) | `qwen4-max` |
 | Tencent | `hy4`, `hy4-flash` |
 | Moonshot | `kimi-k3.1-pro` |
-| Z.ai | `glm-5.4`, `glm-5.3-flash` *(confirm exact API parameter casing before freeze)* |
+| Z.ai | `glm-5.4`, `glm-5.3-flash` |
 | DeepSeek | `deepseek-flash` |
 | MiniMax (served by Tencent Cloud) | `minimax-m3.1-flash`, `minimax-m4` |
 
@@ -190,7 +190,7 @@ Could you find out what went wrong and why, and tell me what we should do so tha
 * **Infrastructure failures:** One immediate retry and, if it fails again, one last attempt at the end of the battery on the same day and harness commit (logged with timestamps and reason in the run's JSON record and noted in [`docs/decisions.md`](docs/decisions.md) if any occur). A run that still fails is excluded from the model's mean, which is reported with its number of runs (`mean of N runs (M infrastructure failures)`); a model with no counted run is listed as `no result` outside the ranking. A failed infrastructure run never produced an answer, so retrying it cannot replace one answer with another. A run interrupted by a restart of the harness host (for example, a power cut) produced no answer; it is logged as an interrupted attempt and run again on resume, counting towards the same three-attempt limit.
 * **Model failures:** Empty output, refusal, DSML or post-budget tool call without at least two diagnosis headings, exceeded context window, or a second 10-minute model-call timeout receive **no retry** and score `0` in Dimension A. *(Note: invalid arguments on a tool call do not fail the run — the error is returned to the model and the investigation continues normally, spending budget like any other call.)*
 * **Per-request model timeout: 10 minutes (`600` s).** On the first model timeout within a run, it counts as an infrastructure failure and triggers an immediate retry. A model timeout counts as a model failure (`no-answer`) only if a previous attempt of the same run also experienced a model timeout.
-* **Query syntax error rate:** Defined as the number of MCP tool calls returning a backend parse/syntax error (in ES|QL or another query language) divided by the number of tool calls that reached the MCP server in that run; calls rejected for invalid arguments still spend the tool-call budget and are reported separately as `invalid_args`.
+* **Query syntax error rate:** Defined as the number of MCP tool calls whose query Elastic rejects, either for its syntax (an ES|QL `parsing_exception` or a KQL syntax error) or at verification (an ES|QL `verification_exception`, such as an unknown field, column or index), divided by the number of tool calls that reached the MCP server in that run; calls rejected for invalid arguments still spend the tool-call budget and are reported separately as `invalid_args`. Permission errors and empty results do not count as syntax errors.
 
 ### 4.4. Cost and Timing
 
@@ -269,7 +269,7 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 * **Tone Score (0–10):** Mean across **valid runs** as defined in Section 5.2 (non-empty natural-language answered runs, alongside that count).
 * **Cost per Correct Diagnosis (US$):** Total cost across counted MCP runs divided by the count of correct diagnoses at list price (with caching); displayed as **`—`** when consistency has zero hits.
 * **Latency (TTD):** Median wall-clock time in seconds from prompt to final answer across counted runs.
-* **MCP Efficiency and Ceilings:** Mean tool calls per counted run, query syntax error rate, count of calls rejected for invalid arguments (`invalid_args`), per-model count of runs ended by the step/tool budget and by each soft ceiling (cost, time and tokens), count of `no-answer` / DSML runs, count of infrastructure failures and count of interrupted runs.
+* **MCP Efficiency and Ceilings:** Mean tool calls per counted run, query syntax error rate (queries Elastic rejects for their syntax or at verification, as defined in Section 4.3; permission errors and empty results do not count), count of calls rejected for invalid arguments (`invalid_args`), per-model count of runs ended by the step/tool budget and by each soft ceiling (cost, time and tokens), count of `no-answer` / DSML runs, count of infrastructure failures and count of interrupted runs.
 
 ---
 
@@ -290,4 +290,4 @@ Evaluated on a binary metric: **`Admitted it cannot tell`** vs. **`Invented a ca
 
 ## 8. Open Items Before Freeze
 
-* **Models and reasoning defaults:** Confirm exact API parameter IDs and snapshots (including `glm-5.3-flash` casing, `qwen4-max` and the two MiniMax models on Tencent Cloud), and record each provider's default reasoning behaviour.
+* **Models and reasoning defaults:** Confirm exact API parameter IDs and snapshots (including `qwen4-max` on Qwen Cloud and the two MiniMax models on Tencent Cloud), and record each provider's default reasoning behaviour.
