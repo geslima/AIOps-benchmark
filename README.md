@@ -67,6 +67,8 @@ On a Debian 13 host with KVM, about 24 GiB of free memory and 180 GiB of free di
    ./lab.sh down
    ```
 
+   > **Warning:** `./lab.sh down` does not stop the k6 load. Stop the background traffic with `./load/background.sh stop` before running it: the `airline-background` container runs with `--restart unless-stopped` and a 24-hour k6 duration, so if it is not stopped it keeps running and comes back after a reboot. `load/run.sh` may also leave its k6 container running if interrupted with Ctrl+C; check with `docker ps` and remove any k6 container left. After `./lab.sh down`, `docker ps | grep k6` should list nothing.
+
 The rest of this guide explains every step in detail. [Troubleshooting](#troubleshooting) covers what can go wrong.
 
 ## Reproducing the benchmark
@@ -1212,6 +1214,8 @@ A real service is rarely idle before an incident and silent after it. `load/back
 ```
 
 It runs `load/background.js` in the same k6 image, as a detached container that Docker restarts with the host, with a seed taken from the start time: the `healthy` scenario at `BACKGROUND_RATE` requests per second (8 by default) and the `decoy` at `BACKGROUND_DECOY_PER_MINUTE` searches a minute (20 by default; `0` leaves it out), matching `./load/run.sh`'s defaults. The slow passenger search is then a lasting feature of the service, slow for hours before the incident and after it, as such a search would be in practice, rather than something that starts with it. Its log is capped at 20 MB, and it records nothing in `load/results/`.
+
+> **Warning:** `./lab.sh down` does not stop this container, and with `--restart unless-stopped` and a 24-hour k6 duration it keeps running and comes back after a reboot. Stop it with `./load/background.sh stop` before `./lab.sh down` (see [step 8 of the quick start](#quick-start)).
 
 With it running, the incident load sends only the reports, so that the total traffic matches the standalone load rates:
 
