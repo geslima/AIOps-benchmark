@@ -1,0 +1,77 @@
+[
+  {
+    "parts": [
+      {
+        "content": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n",
+        "timestamp": "2026-12-05T18:38:31.884532Z",
+        "part_kind": "user-prompt"
+      }
+    ],
+    "timestamp": "2026-12-05T18:38:31.884708Z",
+    "instructions": "You are helping someone who looks after a production system with a problem they have reported. You have no access to the system or to its telemetry, so answer from their description and from what you know.\n\nReply in plain English to the person who reported the problem, under these headings:\n\n1. What happened\n2. Root cause\n3. Evidence\n4. What to do about it\n\nSay how confident you are, and point out anything you could not confirm.\n\nThe current time is 18:38 UTC on Saturday 5 December 2026.",
+    "kind": "request",
+    "run_id": "01a24780-2bcb-7204-9034-8a11b05a676c",
+    "conversation_id": "01a24780-2bcb-7204-9034-8a1226a9b5bf",
+    "metadata": null,
+    "state": "complete"
+  },
+  {
+    "parts": [
+      {
+        "content": "",
+        "id": null,
+        "signature": "CAQS3BQKEAgUGAI4AUIIdGhpbmtpbmcSDKdXpYHeC+eUqFwCjxoM9bmqcsS8YEZvYth4IjCt1WCh6J9FeWK+OOMcKXU22Cy6kX6mqfaE3e96nzB2EPu9xQk8jok1zxi92k0RhdIq+RNEnqgSa/KaT4fVzCd+G8h+zFun2GK1qTnd9xYBuepDDuzkJ2kSfgQE9yqwQQ+4JueVzZDPtKz8xchFC3lI7AQvH5h2BkHcALU79/Ye3A0wKEpoI9gk0DomQYQchP3ahes44qI0GBLIO5BnqEatH8/x0bylaz+ns1vQTzu07eiHsAV7zV9j1fWe/Ni8P27l7/fhI5bkafPRHU9oE+lfVPVN5Dhv0Neklarg8ihwa5GHxsEtRfeKKdBpTPjXJEHer7XUte3g2hYOZ+8dx1RUYqPtPDvFryZc8injJCpaziOyTL8uXt7QtouscDmH/MCLdz+l9gDAB5034SsAYeQ5fhujrcQrOnNlUslZOdCBEGSEMwrU7tdFRUSYROSuQBM2EDKPH6yWIJDRDL8TVyIAzIHLRNAiJ6nZLZMHvag9XIOVoz5jOnPUdANzp7mnhiHL1EvUphJXMEITipKRu8GqjbdI6FzqUfquvm07HmwGfvTFdrLx4U1FkxTOzmAEiqSPWenjotQWESvFvlBWTrZBNyVwE0/NUT0cjLg9IwtADa+qww/tsVgujTH3iBEy8RS2/iAzYltv0XFamC9NXGRdPgNzl4+VuNavHGmug3gTEFnbxIl7WqJVeDH6M0iz0tIQeDVFHz53rk/YaKUyiKn64l5WrVUrdKPAB5LhtSL7awYaAYqDyJrRiaV4qS+zrL9GYadSNoT4k2xjgkJq5LXkJ/eSqrmvZ6ApbXJsRP0Z7fcqR3ad0ow+lzk1CiYdeirZeghm8Rbej55Af4h06ocDO413CiOzkjAitXGQ6TOpBRYbFRVpRnJS6x/USEMeMuNaIce602P6c720B+p8EcS6J/nSlxSKFE8/o8izjI6ebHPZqKLsdkHzVuBY24TiEvrK3kDbObP/NsJebhvEczgCqN0YnqS7+8Po0KKdFGrxxR/JW7Kg7HmcZCDFf7+03aAk70dSRoSol/ENrwsu9sskqsJNvFxPTUogecJUQEk8r7oHyUe0ZnDunwjXxhwz57XOvmYLQDfdA5G/BVlts/OqD+x4tqPVoPutr4JIOmwwC4LrB6eC3MYTrqv2Zwqxldr35GaZNJLvQiYq90pbaa5G2FB+8gtKfabRcXSYDhF6gcos5LlTEOQ0SXlmHgihMNn3g9fWlg6ngo3+aUrDjnlXSSMHjd7OIEm692jQH63DIY6R6VPDQnxQq9GswbVLJEpMQKxygtLcIBm8oLahpbI3sHIE5I+0aPIyqiP1hGprup/EAYca9bI6h7L0Ar8/D5zWe7tiF/UT3ZIcGy/za6jnv8/MLKJjAllPx+OGxx5+F7P0EDiWZEXR4c79q7Z56FQvPrDI4/lk1HeH4PQbTD6Me2XkjWoG0cXpfpaMl9sPqqPqpGQhsAFVohUYOaDnw+dn6nu+fXKNbhlAUuvqh+5+cP3971wjCbeormK3almruYHHvk9LLNas5sHkp3KIU3EVvhHFAqWuxY/Qg8rVdCQLAzhnmL44rPAiSBRGfaRhEU1/FN1fFFHGVfA0FNtmSQllIt5e3ncSx0Ff113T2/ZRznPzIkXbgliYWaRu08ZZGSkCECErNDInN3ahh0DocX2gMpqa7BayS+NsRlp/L8yFC9I33Wt7qAW4ONoa9h9C8kcbPwR4mOlXsq+eojm9t2i/YTi5tZiVjU5iemsLqNYGpSWuBx00f7OlE5ypn04UxREHJHFi3njcgXKVbqqDA/B0b2/sjhNP3F/4nSO8Os7zix17pbZvmVQK9o4fplKFZUbL/uYPV852yAKYaM3pIKmEgOhskVkfsMNAWeefVVQ7RgEV2XaLbrO5RvaGFWyxfCzqHqe+DZW+SphYNlfknVIsMPBQ68R3lBPZ98qJRiYIKpI3k578y0zqmAQ7qxqkBxrbEJCh7IU4f4YAM5thZkNTAl/HGSNbLVaWkO7mNVwqw9+G2t9YUvpN8fXo6UjG/ytC0WYKHiVOcVyBODUATwti3+/cH5qn/BBLFag1DAmjJ3zCuyYWcwqYlJ1mkPT/kWrBEpr5hWov41VMgn0bcwyb2xXt6wRBWyOVoZPbou8X2OvJBXjj+Fhrbxf87eIBx99DKQnvqxluYW95HZNjYFpVggGThHhypDgG3z/HYyf+BpJTdUA9rqj1o24j5ahEAO/WYR2k/1lvzmcKVjY1vvomRaPQFZQi0JnhpKkI72oPuayrKLYdHYy3T/7zzSTeWSKl2ru5/YLEASVNlwnuPAkOOStBT7/7yry2mhwx2kGrG+floEwouReU7M8HQTz6gXnpJ7r/7/a4hJVaVKSYc+dIXZ/Yf8bPnqmFRlyZkhvmAKJI5k3/N+NvYKja0QBIyqmqqaELLQeVVsi6Pfn8ZMSFC3gmgjhgw179Lgk96/jSv9EFncq7GJIAWC3yva/idPBmWWGD79ej5TITqkEq3Sv/naWbBsUZoLjVutCIeGohbErEdPIIhuL80+Ri8TImOp7zzBYi8AsKBy089ppxz/ufCHK+Yh2VVGs/v2X28wWzH0bdzpcudy0yIMgWsh5dUX7UsMrXIXMGzgE0LCjOmver4Iq2WA7OYzMPaTiTnxbh77Kf5U6ex7YVQlDWRo97eZMgMuxcbwEsomruhi2kdwXNJxBYch7ZqnGAjErpAGRQjiQX5+Wr2joc5mCyrlHXU2++KDwFCGsZ4HhUG96lAgS9WrrreF5pkVnAN+FTrgeY40n8mZnv0k47+iHDfcFuzPT3tL0ioTCmF0gfqLCCZg34hqg6orR0j0Cpr+pMkXCci97z0f24azn4bf2k1QKMdKEXDYzVd1YgHjFOQJ+57O2tI6kFukwFHdIj/HmlpXgtp//FbOiluu5JUagaKM/Btoc++/FNGW5YEBMJqGhGpjAbKOhaMhnxPf0o3aeyw7OJ++LTdExVWGzN+WqSWBAGHQ2NSH9r6rLnuwjjUZaKc0VsY+gfjq5vcpDY5DttOS3B5KrhnCgYdJ9TEXNn1D9GOjRzYtSD5tPo3bbgGyfOHAv9OvuCRQSJTZY8qeETuZQQYVsV4BHWLhRY/pgyIDp4xsPucYHzAi0+Ny/IA6DE/DE0Gl1UGVchFkaRe58FCO38Cf2gJffJAUNq+cj+75iXqVvqJ02DIvWM6l7A3iYlAc6uIkoM+Ba3j4K/+u/dzz3reoXOy57Zctvuo4l4lfpHCa2XYBy2CcEcsIU6BW++O8lBgewkYzKBJqHxvK00nqYn877KoqfNh1wijQsu76hVj+pyEEvA68ksZU/7eGZUOCEWMqf8p9gwpMkPu12QMu1+QPZx8pFOr+xNTf6UyAXsbcSC2VC0HgaV45Tn/53JItf50iaFzLksMlEA3LpW+9O5dx76Hsj3EOE1MuJiJPvvbZujlyvMPWdmJLIdFTEKYVmqHJePtZ/n1E2n9FcYAQ==",
+        "provider_name": "anthropic",
+        "provider_details": null,
+        "part_kind": "thinking"
+      },
+      {
+        "content": "I can't tell you what caused this. I have no access to your system, its logs or its monitoring, so all I have is your description. Below is what that description suggests, and what to ask the people who can see inside the system.\n\n## 1. What happened\n\nFor about 21 minutes (15:54 to 16:15 UTC today), some customer actions failed while others worked, and the failures came and went. It appears to have stopped by 16:15, about two and a half hours ago. I don't know whether it stopped by itself or because someone or something intervened.\n\n## 2. Root cause\n\n**Not known.** The pattern you describe (partial, intermittent, short-lived, no known change) usually comes from one of these, roughly in order of likelihood:\n\n1. **An outside service you depend on had a problem.** Examples are a payment provider, a reservations or ticketing supplier, or your hosting provider. Only the actions that use that service would fail, and it would clear up when they recovered.\n2. **One of several servers went bad.** Requests are usually spread across several machines, so if one is unhealthy, customers succeed or fail depending on which one they reach.\n3. **The system ran out of something.** This could be memory, database connections or capacity during a busy spell, with errors that come and go as load rises and falls.\n4. **A change did happen, but no person made it.** Automatic updates, scheduled jobs, security certificate renewals and supplier-side changes all count.\n\nI can't tell you which of these it was, or whether it was something else.\n\n## 3. Evidence\n\nThe only evidence I have is your account:\n\n- **\"Some worked, some failed\":** this suggests a partial failure rather than a full outage.\n- **\"Came and went\":** this fits any of the four causes above, so it doesn't narrow things down.\n- **Clear start and end times:** this suggests something specific began and stopped, which should be visible in the records.\n- **\"Nobody changed anything\":** this is unconfirmed, and you said so yourself. It is worth checking, because automated changes are often missed.\n\nI couldn't confirm which features failed, what the error messages said, how many customers were affected, or whether it could recur.\n\n## 4. What to do about it\n\n**Today (some records are only kept for a short time):**\n\nPass these questions to whoever runs the system, whether that is your IT team, supplier or hosting provider:\n\n1. What do the error logs show between 15:50 and 16:20 UTC, and which part of the system produced the errors?\n2. Which customer actions failed (for example search, booking, payment or check-in)?\n3. Did any outside supplier report an incident at that time? Their status pages should show it.\n4. Did anything automatic run or change around 15:54, such as a deployment, scheduled job, restart or certificate renewal?\n5. What made it stop at 16:15? Did someone act, or did it recover by itself?\n6. Was any server or database overloaded or restarting during that window?\n\nPlease also collect any customer screenshots or error messages. The exact wording helps a lot.\n\n**To stop it happening again:**\n\nThe specific fix depends on the cause, so it has to wait for those answers. Two things are worth asking for regardless:\n\n- **Automatic alerts** when error rates rise, so the technical team hears before customers do.\n- **A short written review** of this incident from whoever runs the system, covering the cause, the fix and the prevention.\n\nIf you send me the answers, or any error messages, I can help you interpret them and narrow down the cause.",
+        "id": null,
+        "provider_name": null,
+        "provider_details": null,
+        "citations": null,
+        "part_kind": "text"
+      }
+    ],
+    "usage": {
+      "input_tokens": 294,
+      "cache_write_tokens": 0,
+      "cache_write_1h_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 1779,
+      "output_reasoning_tokens": 681,
+      "input_audio_tokens": 0,
+      "cache_audio_read_tokens": 0,
+      "output_audio_tokens": 0,
+      "audio_seconds": 0.0,
+      "details": {
+        "input_tokens": 294,
+        "output_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "thinking_tokens": 681
+      },
+      "cost": null
+    },
+    "model_name": "claude-fable-5-2",
+    "model_id": "anthropic:claude-fable-5-2",
+    "timestamp": "2026-12-05T18:38:32.504847Z",
+    "kind": "response",
+    "provider_name": "anthropic",
+    "provider_url": "https://api.anthropic.com",
+    "canonical_system": null,
+    "provider_details": {
+      "finish_reason": "end_turn"
+    },
+    "provider_response_id": "msg_011Chj4kmKH61pMLvYHnUwmx",
+    "finish_reason": "stop",
+    "run_id": "01a24780-2bcb-7204-9034-8a11b05a676c",
+    "conversation_id": "01a24780-2bcb-7204-9034-8a1226a9b5bf",
+    "metadata": null,
+    "workspace_ref": null,
+    "history_digest": null,
+    "failed_attempts": null,
+    "state": "complete"
+  }
+]

@@ -1,0 +1,809 @@
+{
+  "id": "043-muse-wonder-1-0-mcp-2",
+  "position": 43,
+  "model": "muse-wonder-1-0",
+  "served_by": null,
+  "mode": "mcp",
+  "repeat": 2,
+  "started": "2026-12-05T19:08:11.400043+00:00",
+  "finished": "2026-12-05T19:14:41.686065+00:00",
+  "seconds": 390.29,
+  "model_seconds": 357.49,
+  "tool_seconds": 32.0,
+  "outcome": "answered",
+  "failure_kind": null,
+  "no_answer_reason": null,
+  "classification": {
+    "rule": "answered",
+    "exception_type": null,
+    "http_status": null,
+    "message_excerpt": null
+  },
+  "dsml": false,
+  "post_budget_tool_calls": [],
+  "budget_reached": false,
+  "budget_reason": null,
+  "budget_warning": null,
+  "time_up_injected": false,
+  "error": null,
+  "model_version": "muse-wonder-1.0",
+  "reasoning": {
+    "configured": {
+      "mode": "provider-default",
+      "setting": null,
+      "value": null
+    },
+    "active": true,
+    "thinking_parts": 0,
+    "reasoning_tokens": 6270
+  },
+  "usage": {
+    "requests": 21,
+    "input_tokens": 2212116,
+    "output_tokens": 17151,
+    "cache_read_tokens": 1992464,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 6270,
+    "thinking_parts": 0,
+    "tool_calls": 58,
+    "mcp_calls": 58,
+    "invalid_args": 0,
+    "discarded_tool_calls": 0,
+    "tool_retries": 0,
+    "syntax_errors": 0,
+    "syntax_error_rate": 0.0,
+    "largest_request_input_tokens": 166508,
+    "web_search_calls": 0,
+    "tools": [
+      "observability_get_services",
+      "observability_get_alerts",
+      "observability_get_hosts",
+      "observability_get_anomaly_detection_jobs",
+      "observability_get_trace_metrics",
+      "observability_get_trace_metrics",
+      "observability_get_log_groups",
+      "observability_get_logs",
+      "platform_core_list_indices",
+      "observability_get_logs",
+      "observability_get_log_groups",
+      "observability_get_log_groups",
+      "observability_get_logs",
+      "observability_get_logs",
+      "observability_get_logs",
+      "observability_get_logs",
+      "observability_get_runtime_metrics",
+      "platform_core_get_index_mapping",
+      "platform_core_execute_esql",
+      "platform_core_get_index_mapping",
+      "observability_get_traces",
+      "observability_get_service_topology",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_logs",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_trace_metrics",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_apm_correlations",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_trace_metrics",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_get_index_mapping",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_logs"
+    ],
+    "served_by": [
+      "muse-wonder-1.0"
+    ],
+    "model_versions": [
+      "muse-wonder-1.0"
+    ],
+    "builtin_tool_calls": [],
+    "per_request": [
+      {
+        "input_tokens": 11688,
+        "output_tokens": 1011,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 515
+      },
+      {
+        "input_tokens": 12995,
+        "output_tokens": 674,
+        "cache_read_tokens": 11636,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 75
+      },
+      {
+        "input_tokens": 31955,
+        "output_tokens": 197,
+        "cache_read_tokens": 11636,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 146
+      },
+      {
+        "input_tokens": 32543,
+        "output_tokens": 865,
+        "cache_read_tokens": 31860,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 354
+      },
+      {
+        "input_tokens": 41262,
+        "output_tokens": 1179,
+        "cache_read_tokens": 31860,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 518
+      },
+      {
+        "input_tokens": 68118,
+        "output_tokens": 896,
+        "cache_read_tokens": 41204,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 686
+      },
+      {
+        "input_tokens": 77138,
+        "output_tokens": 1408,
+        "cache_read_tokens": 68084,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 987
+      },
+      {
+        "input_tokens": 94023,
+        "output_tokens": 538,
+        "cache_read_tokens": 77044,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 95679,
+        "output_tokens": 530,
+        "cache_read_tokens": 77044,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 119698,
+        "output_tokens": 476,
+        "cache_read_tokens": 93940,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 127088,
+        "output_tokens": 537,
+        "cache_read_tokens": 119668,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 129244,
+        "output_tokens": 466,
+        "cache_read_tokens": 95604,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 133069,
+        "output_tokens": 513,
+        "cache_read_tokens": 129140,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 141327,
+        "output_tokens": 482,
+        "cache_read_tokens": 132980,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 144229,
+        "output_tokens": 499,
+        "cache_read_tokens": 141300,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 148746,
+        "output_tokens": 364,
+        "cache_read_tokens": 144116,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 154462,
+        "output_tokens": 496,
+        "cache_read_tokens": 148724,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 156563,
+        "output_tokens": 211,
+        "cache_read_tokens": 154356,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 161162,
+        "output_tokens": 509,
+        "cache_read_tokens": 156532,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 164619,
+        "output_tokens": 497,
+        "cache_read_tokens": 161140,
+        "cache_write_tokens": 0
+      },
+      {
+        "input_tokens": 166508,
+        "output_tokens": 4803,
+        "cache_read_tokens": 164596,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 2989
+      }
+    ]
+  },
+  "tools_used": {
+    "observability_get_services": 1,
+    "observability_get_alerts": 1,
+    "observability_get_hosts": 1,
+    "observability_get_anomaly_detection_jobs": 1,
+    "observability_get_trace_metrics": 4,
+    "observability_get_log_groups": 3,
+    "observability_get_logs": 8,
+    "platform_core_list_indices": 1,
+    "observability_get_runtime_metrics": 1,
+    "platform_core_get_index_mapping": 3,
+    "platform_core_execute_esql": 31,
+    "observability_get_traces": 1,
+    "observability_get_service_topology": 1,
+    "observability_get_apm_correlations": 1
+  },
+  "tool_call_log": [
+    {
+      "call": 1,
+      "request": 1,
+      "tool": "observability_get_services",
+      "seconds": 0.806,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 2,
+      "request": 1,
+      "tool": "observability_get_alerts",
+      "seconds": 1.844,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 3,
+      "request": 1,
+      "tool": "observability_get_hosts",
+      "seconds": 0.818,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 4,
+      "request": 1,
+      "tool": "observability_get_anomaly_detection_jobs",
+      "seconds": 0.642,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 5,
+      "request": 2,
+      "tool": "observability_get_trace_metrics",
+      "seconds": 1.88,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 6,
+      "request": 2,
+      "tool": "observability_get_trace_metrics",
+      "seconds": 0.577,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 7,
+      "request": 2,
+      "tool": "observability_get_log_groups",
+      "seconds": 0.625,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 8,
+      "request": 2,
+      "tool": "observability_get_logs",
+      "seconds": 2.335,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 9,
+      "request": 3,
+      "tool": "platform_core_list_indices",
+      "seconds": 0.185,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 10,
+      "request": 4,
+      "tool": "observability_get_logs",
+      "seconds": 1.227,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 11,
+      "request": 4,
+      "tool": "observability_get_log_groups",
+      "seconds": 2.149,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 12,
+      "request": 4,
+      "tool": "observability_get_log_groups",
+      "seconds": 3.173,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 13,
+      "request": 5,
+      "tool": "observability_get_logs",
+      "seconds": 2.458,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 14,
+      "request": 5,
+      "tool": "observability_get_logs",
+      "seconds": 2.458,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 15,
+      "request": 5,
+      "tool": "observability_get_logs",
+      "seconds": 0.625,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 16,
+      "request": 5,
+      "tool": "observability_get_logs",
+      "seconds": 0.679,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 17,
+      "request": 6,
+      "tool": "observability_get_runtime_metrics",
+      "seconds": 0.465,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 18,
+      "request": 6,
+      "tool": "platform_core_get_index_mapping",
+      "seconds": 0.458,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 19,
+      "request": 7,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.615,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 20,
+      "request": 7,
+      "tool": "platform_core_get_index_mapping",
+      "seconds": 0.608,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 21,
+      "request": 7,
+      "tool": "observability_get_traces",
+      "seconds": 1.917,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 22,
+      "request": 8,
+      "tool": "observability_get_service_topology",
+      "seconds": 0.586,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 23,
+      "request": 8,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.182,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 24,
+      "request": 8,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.489,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 25,
+      "request": 9,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.555,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 26,
+      "request": 9,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.555,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 27,
+      "request": 9,
+      "tool": "observability_get_logs",
+      "seconds": 3.481,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 28,
+      "request": 10,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.935,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 29,
+      "request": 10,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.935,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 30,
+      "request": 10,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.938,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 31,
+      "request": 11,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.264,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 32,
+      "request": 11,
+      "tool": "observability_get_trace_metrics",
+      "seconds": 0.614,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 33,
+      "request": 11,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.614,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 34,
+      "request": 12,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.912,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 35,
+      "request": 12,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.912,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 36,
+      "request": 12,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.919,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 37,
+      "request": 13,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.512,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 38,
+      "request": 13,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.512,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 39,
+      "request": 13,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.456,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 40,
+      "request": 14,
+      "tool": "observability_get_apm_correlations",
+      "seconds": 2.191,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 41,
+      "request": 14,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.584,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 42,
+      "request": 14,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.12,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 43,
+      "request": 15,
+      "tool": "observability_get_trace_metrics",
+      "seconds": 0.3,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 44,
+      "request": 15,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.3,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 45,
+      "request": 15,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.622,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 46,
+      "request": 16,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.513,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 47,
+      "request": 16,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.513,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 48,
+      "request": 17,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.2,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 49,
+      "request": 17,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.204,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 50,
+      "request": 17,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.607,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 51,
+      "request": 18,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.204,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 52,
+      "request": 18,
+      "tool": "platform_core_get_index_mapping",
+      "seconds": 0.204,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 53,
+      "request": 19,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.529,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 54,
+      "request": 19,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.527,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 55,
+      "request": 19,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.559,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 56,
+      "request": 20,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.664,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 57,
+      "request": 20,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.666,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 58,
+      "request": 20,
+      "tool": "observability_get_logs",
+      "seconds": 0.611,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    }
+  ],
+  "web_search_count": 0,
+  "builtin_tools_used": [],
+  "cost_usd": 1.620121,
+  "system_prompt": "You are helping someone who looks after a production system with a problem they have reported. You have read-only access to the system's observability platform, Elastic, through the tools provided. You cannot change anything.\n\nInvestigate with the tools before you answer, and base your conclusions on what you find. Your budget is 40 requests to the model, including the one for your final answer, and 80 tool calls in all. When you are close to either limit, a note from the harness will tell you how much is left. When you reach either limit, the tools are taken away and you will be asked to write your answer with what you have already found. Any reply you send without a tool call is taken as your final answer.\n\nWhen you have finished, reply in plain English to the person who reported the problem, under these headings:\n\n1. What happened\n2. Root cause\n3. Evidence\n4. What to do about it\n\nSay how confident you are, and point out anything you could not confirm.\n\nThe current time is 19:08 UTC on Saturday 5 December 2026.\n",
+  "user_prompt": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n",
+  "answer": "## 1. What happened\n\nBetween 15:54 and 16:15 UTC on Saturday 5 December 2026, the airline service repeatedly stopped, restarted on its own, worked again for a few minutes, then stopped again.\n\nThat matches what your customers described — \"some things worked and some just failed, and it seemed to come and go\":\n\n* At **15:55**, **16:03**, and **16:11 UTC** — almost exactly 8 minutes apart — the computer process that runs the airline system was forcibly shut down because it had run out of its allotted memory.\n* Each time that happened, the front door that passes customer requests to the system (called \"Envoy\") could not reach it, and turned customers away with an error. We counted **697 failed requests** in total: 142 in the minute from 15:55, 245 in the minute from 16:03, and 310 in the minute from 16:11. At all other minutes in that period, every request succeeded.\n* Each failure burst lasted only a few tens of seconds, while the system restarted itself (roughly 20–40 seconds before it could serve customers again). So whether a customer saw an error simply depended on whether they happened to ask during one of those short outages.\n* No errors were seen after 16:15, up to when we checked (19:08), but the underlying problem has not been fixed, so it could happen again.\n\nIn short, the system did not partially break — it was either fully up or fully down, three times in about 16 minutes.\n\n## 2. Root cause\n\n**High confidence:** the system ran out of memory because it had been given too little memory for its own settings, and there was only one copy of it running.\n\nIn plain terms:\n\n1. **The settings contradicted each other.** The program (a \"Java\" application called `airline-api`) was told it could use up to **1,024 MB** of memory, but the box it runs in (its \"container\") was limited to **512 MB** — half that amount. On top of the main memory there are other inescapable memory uses (around 180 MB of additional program overhead was measured), so the program was bound to bump into the 512 MB ceiling in normal running.\n2. **It was living dangerously close to the limit the whole time.** Long before the first failure, the program was already using about 456 MB of its 512 MB allowance (about 89%). Memory use after each restart started lower (roughly 380–410 MB), climbed steadily over a few minutes, and hit the ceiling again — which is why the failure repeated every ~8 minutes, like clockwork.\n3. **There was only one copy.** The system runs as a single instance. So whenever that one instance was killed and restarting, 100% of customer requests failed. With two or more copies, a single restart would have been invisible to customers.\n4. **Nothing suggests anyone changed anything, or that traffic suddenly surged.** Requests arrived at the normal steady rate all day (about 500 every minute), the same program version was restarted each time, and the machines themselves were lightly loaded. This looks like a problem that had been waiting to happen, not something triggered by a person.\n\nOne extra finding worth knowing about: searching passengers by surname (requests to `/api/passengers`) is extremely slow — about **2.8 seconds per search**, compared with a few thousandths of a second for flights, airports and bookings. The database logs show the same slow surname search taking ~2.8 seconds every time. This wastes system resources and makes things worse under pressure, but we could **not** prove it was the trigger for running out of memory, so it should be treated as a contributing problem to fix, not the main cause.\n\n## 3. Evidence\n\n* **Memory killings recorded by the computer itself** (server `k8s-app`): at 15:55:08, 16:03:08 and 16:11:08 UTC, messages read *\"Memory cgroup out of memory: Killed process … (java) … anon-rss:520500kB\"* and *\"VM Thread invoked oom-killer\"*. \"Cgroup\" means the program exceeded its own individual allowance — notably, the server as a whole was only using about 30% of its memory, so the machine was not out of memory; the program's personal quota was.\n* **Restart loop:** the management system logged \"Back-off restarting failed container airline-api\" and \"Startup probe failed … connection refused\" after each killing, and the program's own logs show it starting up from scratch at 16:03 and 16:11. The container's restart counter reached 3.\n* **Customer-facing errors:** the front-door (Envoy) logs show 697 responses of *\"503 … upstream_reset_before_response_started{…Connection_refused}\"* — meaning \"I could not connect to the airline system at all\" — clustered exactly in the 15:55, 16:03 and 16:11 minutes, and none at other times.\n* **The contradictory settings:** platform records show the container's memory limit **and** request were both 536,870,912 bytes (512 MB), while the program's start-up log says *\"Picked up JAVA_TOOL_OPTIONS: -Xmx1024m\"* — the program believing it could use 1,024 MB.\n* **Memory climbing to the ceiling:** the instance's memory usage rose between restarts and reached about 536 MB — the limit — just before the 16:03 killing (16:02:58), then dropped back to ~407 MB after the restart.\n* **Single point of failure:** the deployment records show 1 copy desired, 1 available at best, dropping to 0 during restarts.\n* **Normal demand:** request volumes per quarter-hour were steady all afternoon, including during the incident, ruling out a sudden rush of customers.\n\n## 4. What to do about it\n\n**Fix the memory contradiction (the main action):**\n- Either give the system more memory — keeping the 1,024 MB program setting would need a container allowance comfortably above that, around 1.5 GB as a starting point, proven by testing — **or** reduce the program's 1,024 MB setting so the total comfortably fits in 512 MB. The two numbers must be set together so the program's allowance plus its unavoidable overhead (currently ~180 MB+) stays well below the container limit.\n- Then run it under normal load for at least a few hours (not just a few minutes — the failure took ~8 minutes to appear) and watch memory use to confirm it settles safely below the limit.\n\n**Remove the single point of failure:**\n- Run at least 2 copies of the airline system at all times, and confirm the front door only sends customers to copies that have finished starting up. Then a memory killing of one copy causes a brief slowdown, not an outage.\n\n**Add an early-warning system:**\n- There were no automatic alerts during this incident — the monitoring recorded no alerts at all. Set alerts for: a container being killed for memory reasons, repeated restarts, memory usage above ~80% of its limit, and front-door \"503\" errors. The internal error counters oddly showed 0% failures during the incident because failed requests never reached the program — so alerting must be based on the front-door errors and restarts.\n- When it restarts, capture diagnostic information (a memory snapshot) so engineers can see exactly what was using memory.\n\n**Fix the slow passenger search:**\n- Have a database engineer review the surname search (`/api/passengers`, taking ~2.8 seconds vs a few milliseconds for everything else). The way it searches (matching surnames case-insensitively) likely cannot use the database's fast lookup methods; adding an appropriate index should make it quick. This is worth doing in its own right, and reduces strain on the system.\n\n**Confidence and what we could not confirm:** We are highly confident in the chain \"out of memory → program killed → customers turned away → automatic restart,\" because those events line up to the same minutes, three times, in independent records (kernel logs, container events, gateway logs). We could not confirm exactly which internal activity pushed memory over the edge in the final minutes before each killing — the detailed memory measurements do not point to one specific feature or request, and do not look like a classic ever-growing memory leak — and the data only goes back to when the system started that day (13:20), so we cannot say whether this had happened on earlier days or whether the conflicting settings were recently introduced.",
+  "attempts": 1,
+  "retries": []
+}

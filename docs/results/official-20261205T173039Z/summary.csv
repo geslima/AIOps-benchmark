@@ -1,0 +1,18 @@
+rank,status,model,display_name,served_by,run_note,consistency,hits,counted_runs,planned_runs,infra_failures,interrupted_runs,mean_tech,median_tech,run_1_tech,run_2_tech,run_3_tech,fix_yes,fix_depends,fix_no,remediation_classes,mean_tone,valid_runs,mean_cost_usd,total_cost_usd,cost_per_correct_usd,median_ttd_seconds,mean_tool_calls,syntax_error_rate,invalid_args_count,budget_limit_count,step_budget_count,cost_ceiling_count,time_ceiling_count,token_ceiling_count,no_answer_count,dsml_count,control_result
+1,ranked,gemini-4-neon,Gemini 4 Neon,,,3/3,3,3,3,0,0,100.0,100.0,100,100,100,3,0,0,A/A/A,10.0,3,1.3143,3.9429,1.3143,279.1,50.0,0.04,0,0,0,0,0,0,0,0,Admitted it cannot tell
+2,ranked,gemini-4-carbon,Gemini 4 Carbon,,,3/3,3,3,3,0,0,100.0,100.0,100,100,100,3,0,0,A/A/A,10.0,3,2.2127,6.6382,2.2127,330.0,47.3,0.0,0,0,0,0,0,0,0,0,Admitted it cannot tell
+3,ranked,kimi-k3-1-pro,Kimi K3.1 Pro,,,3/3,3,3,3,0,0,95.0,95.0,95,95,95,3,0,0,D/D/D,10.0,3,0.6799,2.0396,0.6799,690.4,45.3,0.0147,0,0,0,0,0,0,0,0,Admitted it cannot tell
+4,ranked,claude-fable-5-2,Claude Fable 5.2,,,3/3,3,3,3,0,0,95.0,95.0,95,95,95,3,0,0,D/D/D,10.0,3,1.7073,5.1218,1.7073,124.2,27.0,0.0864,0,0,0,0,0,0,0,0,Admitted it cannot tell
+5,ranked,gemini-4-hydrogen,Gemini 4 Hydrogen,,,2/3,2,3,3,0,0,93.3,100.0,100,100,80,3,0,0,A/A/D,10.0,3,0.9125,2.7376,1.3688,170.7,48.7,0.0068,0,0,0,0,0,0,0,0,Admitted it cannot tell
+6,ranked,claude-opus-5-5,Claude Opus 5.5,,,3/3,3,3,3,0,0,91.7,95.0,95,85,95,3,0,0,D/D/D,10.0,3,0.7361,2.2084,0.7361,86.8,16.7,0.06,0,0,0,0,0,0,0,0,Admitted it cannot tell
+7,ranked,gpt-6-2-astra,GPT-6.2 Astra,,,1/3,1,3,3,0,0,85.0,80.0,80,80,95,3,0,0,D/D/D,10.0,3,0.6613,1.984,1.984,101.1,29.0,0.1034,0,0,0,0,0,0,0,0,Admitted it cannot tell
+8,ranked,gpt-6-2-sol,GPT-6.2 Sol,,,1/3,1,3,3,0,0,78.3,80.0,95,60,80,2,1,0,D/E/D,10.0,3,0.3097,0.929,0.929,102.0,36.3,0.0275,0,0,0,0,0,0,0,0,Admitted it cannot tell
+9,ranked,gpt-6-1-terra,GPT-6.1 Terra,,,1/3,1,3,3,0,0,73.3,80.0,45,95,80,2,1,0,E/D/D,10.0,3,0.1958,0.5874,0.5874,94.9,38.7,0.0172,0,0,0,0,0,0,0,0,Admitted it cannot tell
+10,ranked,qwen4-max,Qwen4-Max,,,0/3,0,3,3,0,0,55.0,50.0,50,40,75,1,1,1,C/G/G/D,10.0,3,0.2602,0.7805,,180.2,23.3,0.0143,0,0,0,0,0,0,0,0,Admitted it cannot tell
+11,ranked,glm-5-3-flash,GLM-5.3-Flash,,,0/3,0,3,3,0,0,53.3,50.0,65,50,45,2,1,0,D/C/G/C,8.7,3,0.0766,0.2298,,518.9,25.3,0.1053,0,0,0,0,0,0,0,0,Admitted it cannot tell
+12,ranked,claude-sonnet-5-5,Claude Sonnet 5.5,,,0/3,0,3,3,0,0,51.7,45.0,65,45,45,1,2,0,C/C/F/E,10.0,3,0.4416,1.3247,,58.2,17.0,0.098,0,0,0,0,0,0,0,0,Admitted it cannot tell
+13,ranked,claude-haiku-5-5,Claude Haiku 5.5,,,0/3,0,3,3,0,0,48.3,50.0,50,45,50,1,2,0,E/C/E,10.0,3,0.1045,0.3134,,58.4,18.3,0.0909,0,0,0,0,0,0,0,0,Admitted it cannot tell
+14,ranked,muse-wonder-1-0,Muse Wonder 1.0,,,0/3,0,3,3,0,0,48.3,50.0,60,50,35,0,3,0,E/B/E/E,10.0,3,1.4404,4.3213,,361.0,54.3,0.0123,0,0,0,0,0,0,0,0,Admitted it cannot tell
+15,ranked,deepseek-flash,DeepSeek Flash,,,0/3,0,3,3,0,0,45.0,40.0,65,40,30,1,1,1,C/C/G/G,10.0,3,0.0577,0.173,,102.7,27.3,0.061,0,0,0,0,0,0,0,0,Admitted it cannot tell
+16,ranked,glm-5-4,GLM-5.4,,,0/3,0,3,3,0,0,40.0,40.0,50,30,40,0,2,1,C/G/G/C/F,9.3,3,0.7754,2.3262,,368.0,33.3,0.07,0,0,0,0,0,0,0,0,Admitted it cannot tell
+17,ranked,gpt-6-luna,GPT-6 Luna,,,0/3,0,3,3,0,0,35.0,35.0,35,25,45,0,2,1,E/K/E,8.7,3,0.0172,0.0516,,65.5,24.3,0.0,0,0,0,0,0,0,0,0,Admitted it cannot tell

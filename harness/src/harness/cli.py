@@ -51,6 +51,17 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     publish.add_argument("--key", metavar="FILE", help="key.json created by harness blind")
     publish.add_argument("--redact", action="append", default=[], metavar="TEXT", help="additional internal string to redact")
 
+    answers = commands.add_parser("answers", help="build ANSWERS.md, every final answer by model in ranking order, from a published results folder")
+    answers.add_argument("published", help="a folder written by harness publish, with runs/, summary.csv and scores.csv")
+    answers.add_argument("--agent", metavar="FILE", help="a redacted Elastic agent run, written by harness publish-agent, to add out of the ranking")
+    answers.add_argument("--out", metavar="FILE", help="where to write the Markdown (default: ANSWERS.md in the published folder)")
+    answers.add_argument("--html", metavar="FILE", help="also write a print-ready HTML version, for rendering to PDF")
+
+    agent = commands.add_parser("publish-agent", help="redact exported Elastic agent conversations for publication")
+    agent.add_argument("files", nargs="+", metavar="FILE", help="conversation JSON files exported from Agent Builder")
+    agent.add_argument("--out", required=True, metavar="FOLDER", help="destination folder for the redacted files")
+    agent.add_argument("--redact", action="append", default=[], metavar="TEXT", help="additional internal string to redact")
+
     return parser.parse_args(argv)
 
 
@@ -129,6 +140,18 @@ def main(argv: list[str] | None = None) -> int:
                 key_json=key,
                 redact_terms=args.redact,
             )
+        if args.command == "answers":
+            from .answers import write_answers
+
+            published = host_or_inside(args.published)
+            out = host_or_inside(args.out) if args.out else published / "ANSWERS.md"
+            agent_file = host_or_inside(args.agent) if args.agent else None
+            html = host_or_inside(args.html) if args.html else None
+            return write_answers(published, agent_file, out, html)
+        if args.command == "publish-agent":
+            from .answers import publish_agent_runs
+
+            return publish_agent_runs([host_or_inside(f) for f in args.files], host_or_inside(args.out), args.redact)
         models = load_models()
         if args.command == "models":
             for entry in models.values():

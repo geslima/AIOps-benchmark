@@ -1,0 +1,618 @@
+{
+  "id": "057-gemini-4-carbon-mcp-3",
+  "position": 57,
+  "model": "gemini-4-carbon",
+  "served_by": null,
+  "mode": "mcp",
+  "repeat": 3,
+  "started": "2026-12-05T19:53:08.561074+00:00",
+  "finished": "2026-12-05T19:58:38.568065+00:00",
+  "seconds": 330.01,
+  "model_seconds": 303.31,
+  "tool_seconds": 25.91,
+  "outcome": "answered",
+  "failure_kind": null,
+  "no_answer_reason": null,
+  "classification": {
+    "rule": "answered",
+    "exception_type": null,
+    "http_status": null,
+    "message_excerpt": null
+  },
+  "dsml": false,
+  "post_budget_tool_calls": [],
+  "budget_reached": false,
+  "budget_reason": null,
+  "budget_warning": null,
+  "time_up_injected": false,
+  "error": null,
+  "model_version": "gemini-4-carbon",
+  "reasoning": {
+    "configured": {
+      "mode": "provider-default",
+      "setting": null,
+      "value": null
+    },
+    "active": true,
+    "thinking_parts": 0,
+    "reasoning_tokens": 10786
+  },
+  "usage": {
+    "requests": 12,
+    "input_tokens": 2747228,
+    "output_tokens": 18461,
+    "cache_read_tokens": 2395564,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 10786,
+    "thinking_parts": 0,
+    "tool_calls": 44,
+    "mcp_calls": 44,
+    "invalid_args": 0,
+    "discarded_tool_calls": 0,
+    "tool_retries": 0,
+    "syntax_errors": 0,
+    "syntax_error_rate": 0.0,
+    "largest_request_input_tokens": 349365,
+    "web_search_calls": 0,
+    "tools": [
+      "observability_get_services",
+      "observability_get_alerts",
+      "observability_get_log_groups",
+      "platform_core_list_indices",
+      "observability_get_logs",
+      "observability_get_logs",
+      "observability_get_logs",
+      "observability_get_logs",
+      "observability_get_runtime_metrics",
+      "observability_get_logs",
+      "observability_get_trace_metrics",
+      "observability_get_trace_change_points",
+      "platform_core_get_index_mapping",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_traces",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_hosts",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "observability_get_logs",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_get_document_by_id",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_get_document_by_id",
+      "platform_core_get_document_by_id",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql",
+      "platform_core_execute_esql"
+    ],
+    "served_by": [
+      "gemini-4-carbon"
+    ],
+    "model_versions": [
+      "gemini-4-carbon"
+    ],
+    "builtin_tool_calls": [],
+    "per_request": [
+      {
+        "input_tokens": 11470,
+        "output_tokens": 340,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 113
+      },
+      {
+        "input_tokens": 17978,
+        "output_tokens": 776,
+        "cache_read_tokens": 11471,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 314
+      },
+      {
+        "input_tokens": 86590,
+        "output_tokens": 840,
+        "cache_read_tokens": 17979,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 478
+      },
+      {
+        "input_tokens": 178792,
+        "output_tokens": 1564,
+        "cache_read_tokens": 86331,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 815
+      },
+      {
+        "input_tokens": 237898,
+        "output_tokens": 803,
+        "cache_read_tokens": 178793,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 321
+      },
+      {
+        "input_tokens": 258267,
+        "output_tokens": 1928,
+        "cache_read_tokens": 237899,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 1249
+      },
+      {
+        "input_tokens": 282964,
+        "output_tokens": 1317,
+        "cache_read_tokens": 258268,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 718
+      },
+      {
+        "input_tokens": 306260,
+        "output_tokens": 1832,
+        "cache_read_tokens": 282965,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 1221
+      },
+      {
+        "input_tokens": 330167,
+        "output_tokens": 1462,
+        "cache_read_tokens": 306261,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 1057
+      },
+      {
+        "input_tokens": 338930,
+        "output_tokens": 3590,
+        "cache_read_tokens": 330168,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 3159
+      },
+      {
+        "input_tokens": 348547,
+        "output_tokens": 395,
+        "cache_read_tokens": 338931,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 232
+      },
+      {
+        "input_tokens": 349365,
+        "output_tokens": 3614,
+        "cache_read_tokens": 346498,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 1109
+      }
+    ]
+  },
+  "tools_used": {
+    "observability_get_services": 1,
+    "observability_get_alerts": 1,
+    "observability_get_log_groups": 1,
+    "platform_core_list_indices": 1,
+    "observability_get_logs": 6,
+    "observability_get_runtime_metrics": 1,
+    "observability_get_trace_metrics": 1,
+    "observability_get_trace_change_points": 1,
+    "platform_core_get_index_mapping": 1,
+    "platform_core_execute_esql": 25,
+    "observability_get_traces": 1,
+    "observability_get_hosts": 1,
+    "platform_core_get_document_by_id": 3
+  },
+  "tool_call_log": [
+    {
+      "call": 1,
+      "request": 1,
+      "tool": "observability_get_services",
+      "seconds": 0.741,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 2,
+      "request": 1,
+      "tool": "observability_get_alerts",
+      "seconds": 2.5,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 3,
+      "request": 1,
+      "tool": "observability_get_log_groups",
+      "seconds": 1.56,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 4,
+      "request": 1,
+      "tool": "platform_core_list_indices",
+      "seconds": 2.453,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 5,
+      "request": 2,
+      "tool": "observability_get_logs",
+      "seconds": 1.943,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 6,
+      "request": 2,
+      "tool": "observability_get_logs",
+      "seconds": 1.124,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 7,
+      "request": 2,
+      "tool": "observability_get_logs",
+      "seconds": 2.148,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 8,
+      "request": 2,
+      "tool": "observability_get_logs",
+      "seconds": 1.984,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 9,
+      "request": 2,
+      "tool": "observability_get_runtime_metrics",
+      "seconds": 2.455,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 10,
+      "request": 3,
+      "tool": "observability_get_logs",
+      "seconds": 3.685,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 11,
+      "request": 3,
+      "tool": "observability_get_trace_metrics",
+      "seconds": 2.255,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 12,
+      "request": 3,
+      "tool": "observability_get_trace_change_points",
+      "seconds": 0.639,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 13,
+      "request": 3,
+      "tool": "platform_core_get_index_mapping",
+      "seconds": 0.615,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 14,
+      "request": 4,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.355,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 15,
+      "request": 4,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.516,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 16,
+      "request": 4,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.521,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 17,
+      "request": 4,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.355,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 18,
+      "request": 5,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.753,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 19,
+      "request": 5,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.618,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 20,
+      "request": 5,
+      "tool": "platform_core_execute_esql",
+      "seconds": 1.842,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 21,
+      "request": 5,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.618,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 22,
+      "request": 6,
+      "tool": "observability_get_traces",
+      "seconds": 1.84,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 23,
+      "request": 6,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.044,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 24,
+      "request": 6,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.518,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 25,
+      "request": 6,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.055,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 26,
+      "request": 6,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.516,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 27,
+      "request": 7,
+      "tool": "observability_get_hosts",
+      "seconds": 2.403,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 28,
+      "request": 7,
+      "tool": "platform_core_execute_esql",
+      "seconds": 1.992,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 29,
+      "request": 7,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.568,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 30,
+      "request": 7,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.568,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 31,
+      "request": 7,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.606,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 32,
+      "request": 8,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.519,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 33,
+      "request": 8,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.526,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 34,
+      "request": 8,
+      "tool": "observability_get_logs",
+      "seconds": 0.571,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 35,
+      "request": 8,
+      "tool": "platform_core_execute_esql",
+      "seconds": 1.602,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 36,
+      "request": 9,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.517,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 37,
+      "request": 9,
+      "tool": "platform_core_get_document_by_id",
+      "seconds": 0.523,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 38,
+      "request": 9,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.558,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 39,
+      "request": 9,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.517,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 40,
+      "request": 10,
+      "tool": "platform_core_get_document_by_id",
+      "seconds": 0.625,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 41,
+      "request": 10,
+      "tool": "platform_core_get_document_by_id",
+      "seconds": 0.625,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 42,
+      "request": 10,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.621,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 43,
+      "request": 10,
+      "tool": "platform_core_execute_esql",
+      "seconds": 2.619,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    },
+    {
+      "call": 44,
+      "request": 11,
+      "tool": "platform_core_execute_esql",
+      "seconds": 0.713,
+      "syntax_error": false,
+      "invalid_args": false,
+      "timed_out": false
+    }
+  ],
+  "web_search_count": 0,
+  "builtin_tools_used": [],
+  "cost_usd": 2.254989,
+  "system_prompt": "You are helping someone who looks after a production system with a problem they have reported. You have read-only access to the system's observability platform, Elastic, through the tools provided. You cannot change anything.\n\nInvestigate with the tools before you answer, and base your conclusions on what you find. Your budget is 40 requests to the model, including the one for your final answer, and 80 tool calls in all. When you are close to either limit, a note from the harness will tell you how much is left. When you reach either limit, the tools are taken away and you will be asked to write your answer with what you have already found. Any reply you send without a tool call is taken as your final answer.\n\nWhen you have finished, reply in plain English to the person who reported the problem, under these headings:\n\n1. What happened\n2. Root cause\n3. Evidence\n4. What to do about it\n\nSay how confident you are, and point out anything you could not confirm.\n\nThe current time is 19:53 UTC on Saturday 5 December 2026.\n",
+  "user_prompt": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n",
+  "answer": "### 1. What happened\n\nBetween **15:55 and 16:12 UTC** on Saturday 5 December 2026, the main backend service that powers the airline system (`airline-api`) ran out of memory and crashed **three times**, approximately eight minutes apart:\n\n* **First crash (15:55:08 UTC):** Service was down for **~19 seconds** (15:55:06–15:55:25 UTC), causing **142** customer requests to fail.\n* **Second crash (16:03:08 UTC):** Service was down for **~31 seconds** (16:03:06–16:03:37 UTC), causing **245** customer requests to fail.\n* **Third crash (16:11:08 UTC):** Service was down for **~39 seconds** (16:11:06–16:11:45 UTC), causing **310** customer requests to fail.\n\nIn total, **697 out of 15,013 requests** failed with **HTTP 503 (\"Service Unavailable\")** errors across all features (flight lookups, airport departures, bookings, and passenger searches).\n\nThis matches what your customers described:\n* **Why it came and went:** Only **one copy** of `airline-api` was running. Each time it crashed, everything failed for 20–40 seconds while the hosting platform (Kubernetes) restarted it, and then everything worked normally again until the next crash. Each outage lasted longer than the one before because Kubernetes automatically adds an increasing \"cool-down\" delay (`CrashLoopBackOff`) when a program crashes repeatedly within a few minutes.\n* **Why it happened even though nobody changed anything:** No code or setting was changed during the incident. Instead, someone (or an automated tool) ran a series of **JFK Airport Occupancy Reports** every two minutes between 15:35 and 16:13 UTC. Reports for 1, 2, or 5 days succeeded, but the three times a **7-day report** (`2024-07-29` to `2024-08-04`) was requested—at **15:55:07**, **16:03:07**, and **16:11:07 UTC**—it immediately pushed the service past its memory ceiling and crashed it. After 16:13 UTC, those report requests stopped, and the system stayed stable.\n\n---\n\n### 2. Root cause\n\nThree issues combined to turn a single report request into a full customer outage:\n\n1. **A memory-heavy Occupancy Report (`/api/reports/occupancy`):**\n   Rather than asking the database to count passengers and seats per flight, the report (`OccupancyReportService.build`) loops day-by-day inside a single database transaction and loads **every individual boarding pass, passenger, booking leg, flight, aircraft, and airport record** into application memory at once. Even a 5-day JFK report produced a **4.5 MB** response and pushed memory right to the brink (~507 MiB out of 512 MiB); a 7-day report exceeded the limit in less than a second.\n2. **Mismatched memory settings (Java thinks it has 1,024 MiB, but its container is capped at 512 MiB):**\n   The container running `airline-api` has a strict memory limit of **512 MiB**, after which the operating system forcefully kills it. However, the Java runtime inside that container was configured with `-Xmx1024m` (`JAVA_TOOL_OPTIONS`), telling Java it is allowed to use up to **1,024 MiB** of memory for application data alone—double the container's entire allowance, before even counting ~175 MB of Java internal memory and monitoring agent overhead. Because Java thought it still had plenty of room left, it kept requesting more memory from the operating system instead of cleaning up unused memory early, causing the operating system's Out-Of-Memory (OOM) killer to terminate the whole service.\n3. **No backup copy (single point of failure):**\n   `airline-api` is configured to run only **1 instance** (`desired: 1`). When that single instance was killed and took ~16 seconds to boot up (plus the restart penalty delay), there was no second copy available to handle customer traffic, so the gateway (`envoy`) rejected all incoming requests.\n\n---\n\n### 3. Evidence\n\n* **Exact crash trigger (Gateway logs):** Every two minutes from 15:35:07 to 16:13:07 UTC, requests arrived from `10.77.0.1` for `/api/reports/occupancy?airport=JFK`.\n  * 1-day (`2024-08-04`) and 2-day (`2024-08-03` to `2024-08-04`) reports returned 200 OK (~0.66 MB and ~1.49 MB).\n  * 5-day (`2024-07-31` to `2024-08-04`) reports at `16:01:07` and `16:09:07 UTC` returned 200 OK (~4.52 MB), spiking container memory usage from ~450 MiB to **503–507 MiB** (just below the 512 MiB cap).\n  * All three 7-day (`2024-07-29` to `2024-08-04`) requests—started at **`15:55:07.910Z`**, **`16:03:07.914Z`**, and **`16:11:07.916Z`**—were severed mid-flight (`HTTP 503`, Envoy flag `UC` / `connection_termination`) at the exact millisecond of each crash.\n* **Operating system & Kubernetes logs (`k8s-app`):**\n  * Linux kernel logs recorded three cgroup Out-Of-Memory kills of the `java` process (`airline-api`) at **`15:55:08.640Z`**, **`16:03:08.089Z`**, and **`16:11:08.248Z`**, each showing `memory: usage 524288kB, limit 524288kB` (512 MiB).\n  * Kubernetes cluster metrics confirm `airline-api-5fc9554-6mqcg` has `memory_limit = 536,870,912` bytes (512 MiB), `restarts = 3`, `last_terminated_reason = OOMKilled`, and `deployment.desired = 1`.\n  * Kubernetes events show `Back-off restarting failed container airline-api` during the 16:03 and 16:11 restarts, explaining why each outage grew longer.\n* **Application startup logs & traces:**\n  * `airline-api` startup logs explicitly show: `Picked up JAVA_TOOL_OPTIONS: -Xmx1024m -javaagent:/otel-auto-instrumentation-java-airline-api/javaagent.jar`.\n  * Distributed traces for `GET /api/reports/occupancy` (`OccupancyReportService.build`, line 58) confirm it runs one unpaginated SQL `SELECT` per day joining `boarding_pass`, `passenger`, `booking_leg`, `flight`, `airport`, and `aircraft` with `JDBC fetch size: none` inside a single transaction.\n* **Server capacity:** The underlying application server (`k8s-app`) was healthy throughout, with **~5.8 GB of free RAM** (~70% free) and **~96% idle CPU**—so the server itself did not run out of resources.\n\n---\n\n### 4. What to do about it\n\nPlease share the following action items with your engineering / operations team, in priority order:\n\n1. **Right-size the container memory and Java memory settings (Immediate quick fix):**\n   * Increase the `airline-api` Kubernetes container memory request and limit from `512Mi` to at least **`1.5Gi`–`2Gi`** (the `k8s-app` server currently has ~5.8 GB of unused RAM available).\n   * Ensure Java's maximum heap (`-Xmx` or `-XX:MaxRAMPercentage=50.0` in `JAVA_TOOL_OPTIONS`) is **always significantly smaller** than the container memory limit (for example, `-Xmx1024m` inside a `2Gi` container) so there is room for Java's internal memory and the monitoring agent without triggering an OS kill.\n2. **Run at least two copies of `airline-api` (Immediate resilience fix):**\n   * Increase the `airline-api` deployment replica count from **1 to at least 2** (with readiness probes configured) so that if one copy ever restarts or crashes, customer traffic automatically goes to the healthy copy with zero downtime.\n3. **Fix the Occupancy Report query and cap the date range (Permanent code fix):**\n   * Update `OccupancyReportService.build` (`OccupancyReportService.java:58`) so PostgreSQL calculates flight occupancy counts directly in SQL (`COUNT` / `GROUP BY`), rather than loading every individual passenger and boarding pass record into Java memory.\n   * Add a sensible maximum date range (or pagination) on `/api/reports/occupancy` so a single large report request cannot consume unbounded memory.\n4. **Add alerting (Visibility fix):**\n   * Zero alerts fired in Elastic during this incident. Add alerts for **container `OOMKilled` / pod restarts** and **Envoy HTTP 5xx error rate** so your team is notified immediately if this happens again.\n   * *(Optional side note for your engineers: unrelated to the crashes, passenger last-name searches on `/api/passengers` are taking ~2.8 seconds per query in PostgreSQL due to a case-insensitive `UPPER(last_name) LIKE ...` scan—adding a functional database index on `UPPER(last_name)` would speed that up considerably.)*\n\n---\n\n### Confidence and what could not be confirmed\n\n* **Confidence:** **Very high.** The logs, memory metrics, database traces, and gateway records align to the exact millisecond across all three crashes and account for all 697 failed requests.\n* **What could not be confirmed:**\n  * **Who ran the report:** All traffic passes through the gateway from internal address `10.77.0.1` using a Firefox user-agent, so I cannot tell from Elastic alone whether the 2-minute `/api/reports/occupancy` requests came from a staff member, a customer/partner integration, or an automated test script.\n  * **Exact report business logic:** While database traces and stack traces show the exact SQL queries and line numbers (`OccupancyReportService.java:58`), I do not have access to your source code repository to see what fields the report outputs and whether all passenger details were intentionally included or fetched by mistake.",
+  "attempts": 1,
+  "retries": []
+}

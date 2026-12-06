@@ -26,11 +26,11 @@ ELASTIC_HOST_RE = re.compile(
     re.IGNORECASE,
 )
 AUTH_HEADER_RE = re.compile(
-    r"(Authorization\s*[:=]\s*[\"']?(?:ApiKey|Bearer)\s+)[A-Za-z0-9._~+/=-]+",
+    r"(Authorization[\"']?\s*[:=]\s*[\"']?(?:ApiKey|Bearer)\s+)[A-Za-z0-9._~+/=-]+",
     re.IGNORECASE,
 )
 BARE_TOKEN_RE = re.compile(
-    r"\b(?:ApiKey|Bearer)\s+[A-Za-z0-9._~+/=-]{16,}\b",
+    r"\b(?:ApiKey|Bearer)\s+[A-Za-z0-9._~+/=-]{16,}(?![A-Za-z0-9._~+/=-])",
     re.IGNORECASE,
 )
 PROVIDER_SECRET_RE = re.compile(
@@ -80,19 +80,20 @@ class Sanitiser:
         self._literals.sort(key=lambda pair: len(pair[0]), reverse=True)
 
     def scrub_text(self, text: str) -> str:
-        out = text
-        for needle, replacement in self._literals:
-            out = out.replace(needle, replacement)
-        out = AUTH_HEADER_RE.sub(r"\1<REDACTED>", out)
+        out = AUTH_HEADER_RE.sub(r"\1<REDACTED>", text)
         out = BARE_TOKEN_RE.sub("<REDACTED_TOKEN>", out)
         out = PROVIDER_SECRET_RE.sub("<REDACTED_API_KEY>", out)
         out = ELASTIC_URL_RE.sub("<ELASTIC_URL>", out)
         out = ELASTIC_HOST_RE.sub("<ELASTIC_HOST>", out)
+        for needle, replacement in self._literals:
+            out = out.replace(needle, replacement)
         return out
 
     def scrub_value(self, value, key_name: str | None = None):
         if key_name and key_name.lower() in SENSITIVE_JSON_KEYS:
-            if isinstance(value, str) and value.strip():
+            if isinstance(value, (list, dict)) and value:
+                return "<REDACTED>"
+            if value is not None and not isinstance(value, (list, dict)) and str(value).strip():
                 return "<REDACTED>"
         if isinstance(value, str):
             return self.scrub_text(value)
@@ -130,6 +131,16 @@ def _format_answer_markdown(record: dict, sanitiser: Sanitiser) -> str:
         reason = record.get("no_answer_reason") or record.get("outcome")
         body = f"*(No natural-language answer produced: `{reason}`.)*"
     return sanitiser.scrub_text(f"{title}\n\n{meta}\n---\n\n{body}\n")
+
+
+def _publish_json(source: Path, target: Path, sanitiser: Sanitiser) -> None:
+    raw = source.read_text()
+    data = json.loads(raw)
+    clean = sanitiser.scrub_value(data)
+    if clean == data and sanitiser.scrub_text(raw) == raw:
+        target.write_bytes(source.read_bytes())
+    else:
+        target.write_text(json.dumps(clean, indent=2, ensure_ascii=False) + "\n")
 
 
 def publish_results(
@@ -175,8 +186,7 @@ def publish_results(
             src = results_folder / name
             if src.is_file():
                 if src.suffix == ".json":
-                    data = sanitiser.scrub_value(json.loads(src.read_text()))
-                    (tx_dir / name).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+                    _publish_json(src, tx_dir / name, sanitiser)
                 else:
                     (tx_dir / name).write_text(sanitiser.scrub_text(src.read_text()))
         for json_file in sorted(results_folder.glob("*.json")):
@@ -186,8 +196,7 @@ def publish_results(
                 or json_file.name.endswith(".started.json")
             ):
                 continue
-            data = sanitiser.scrub_value(json.loads(json_file.read_text()))
-            (tx_dir / json_file.name).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+            _publish_json(json_file, tx_dir / json_file.name, sanitiser)
         written_files.extend(p for p in tx_dir.rglob("*") if p.is_file())
 
     for file_path in written_files:

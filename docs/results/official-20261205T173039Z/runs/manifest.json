@@ -1,0 +1,3432 @@
+{
+  "started": "2026-12-05T17:30:39.951936+00:00",
+  "battery": {
+    "name": "official",
+    "file": "batteries/official.toml",
+    "models": [
+      "gemini-4-carbon",
+      "gemini-4-neon",
+      "gemini-4-hydrogen",
+      "gpt-6-2-astra",
+      "gpt-6-2-sol",
+      "gpt-6-1-terra",
+      "gpt-6-luna",
+      "claude-fable-5-2",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "muse-wonder-1-0",
+      "qwen4-max",
+      "kimi-k3-1-pro",
+      "glm-5-4",
+      "glm-5-3-flash",
+      "deepseek-flash"
+    ],
+    "mcp_runs": 3,
+    "baseline_runs": 1,
+    "seed": 20261202,
+    "window": {
+      "start": "2026-12-05T15:54:00+00:00",
+      "end": "2026-12-05T16:15:08+00:00"
+    },
+    "limits": {
+      "requests": 40,
+      "tool_calls": 80,
+      "total_tokens": 4000000,
+      "seconds": 2400,
+      "dollars": 5.0
+    },
+    "mcp_tools": [
+      "observability_get_logs",
+      "observability_get_log_groups",
+      "observability_run_log_rate_analysis",
+      "observability_get_log_change_points",
+      "observability_get_metric_change_points",
+      "observability_get_trace_change_points",
+      "observability_get_services",
+      "observability_get_hosts",
+      "observability_get_trace_metrics",
+      "observability_get_traces",
+      "observability_get_runtime_metrics",
+      "observability_get_service_topology",
+      "observability_get_apm_correlations",
+      "observability_get_alerts",
+      "observability_get_anomaly_detection_jobs",
+      "platform_core_execute_esql",
+      "platform_core_list_indices",
+      "platform_core_get_index_mapping",
+      "platform_core_get_document_by_id"
+    ],
+    "prompt_files": {
+      "system_mcp": "prompts/system-mcp.md",
+      "system_baseline": "prompts/system-baseline.md",
+      "user": "prompts/user.md"
+    },
+    "prompt_sha256": {
+      "system_mcp": "12cdd10014bfa8d19ac7618c23b57afd828fee727654e52e362679ed12826397",
+      "system_baseline": "aea772bf1e217276e50c0f886057c00f9a9b76f601afdc69a35e722717090e0a",
+      "user": "cc0fe8eb0747b300746c137f37cc1053b3566e369d748ba7e7a5c72e1f7a6b2e"
+    },
+    "user_prompt": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n"
+  },
+  "models": {
+    "gemini-4-carbon": {
+      "name": "gemini-4-carbon",
+      "provider": "google",
+      "model": "gemini-4-carbon",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
+        "checked": "2026-12-02",
+        "source": "Google AI Studio pricing page, Standard paid tier (docs/prices/GEMINI-CARBON_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "gemini-4-neon": {
+      "name": "gemini-4-neon",
+      "provider": "google",
+      "model": "gemini-4-neon",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_read": 0.15,
+        "cache_write": 3.0,
+        "checked": "2026-12-02",
+        "source": "Google AI Studio pricing page, Standard paid tier (docs/prices/GEMINI-NEON_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "gemini-4-hydrogen": {
+      "name": "gemini-4-hydrogen",
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 1.5,
+        "output": 7.5,
+        "cache_read": 0.075,
+        "cache_write": 1.5,
+        "checked": "2026-12-02",
+        "source": "Google AI Studio pricing page, Standard paid tier (docs/prices/GEMINI-HYDROGEN_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "gpt-6-2-astra": {
+      "name": "gpt-6-2-astra",
+      "provider": "openai",
+      "model": "gpt-6.2-astra",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 10.0,
+        "checked": "2026-12-02",
+        "source": "OpenAI pricing page, Standard speed, prompts up to/above 272K input tokens, 30-minute cache writes (docs/prices/OPENAI_02DEC2026.png, docs/prices/OPENAI_LONG_02DEC2026.png)",
+        "long": {
+          "input": 16.0,
+          "output": 60.0,
+          "cache_read": 0.8,
+          "cache_write": 20.0,
+          "above": 272000
+        }
+      }
+    },
+    "gpt-6-2-sol": {
+      "name": "gpt-6-2-sol",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
+        "checked": "2026-12-02",
+        "source": "OpenAI pricing page, Standard speed, prompts up to/above 272K input tokens, 30-minute cache writes (docs/prices/OPENAI_02DEC2026.png, docs/prices/OPENAI_LONG_02DEC2026.png)",
+        "long": {
+          "input": 4.0,
+          "output": 15.0,
+          "cache_read": 0.2,
+          "cache_write": 5.0,
+          "above": 272000
+        }
+      }
+    },
+    "gpt-6-1-terra": {
+      "name": "gpt-6-1-terra",
+      "provider": "openai",
+      "model": "gpt-6.1-terra",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 1.0,
+        "output": 5.0,
+        "cache_read": 0.05,
+        "cache_write": 1.25,
+        "checked": "2026-12-02",
+        "source": "OpenAI pricing page, Standard speed, prompts up to/above 272K input tokens, 30-minute cache writes (docs/prices/OPENAI_02DEC2026.png, docs/prices/OPENAI_LONG_02DEC2026.png)",
+        "long": {
+          "input": 2.0,
+          "output": 7.5,
+          "cache_read": 0.1,
+          "cache_write": 2.5,
+          "above": 272000
+        }
+      }
+    },
+    "gpt-6-luna": {
+      "name": "gpt-6-luna",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.125,
+        "checked": "2026-12-02",
+        "source": "OpenAI pricing page, Standard speed, prompts up to/above 272K input tokens, 30-minute cache writes (docs/prices/OPENAI_02DEC2026.png, docs/prices/OPENAI_LONG_02DEC2026.png)",
+        "long": {
+          "input": 0.2,
+          "output": 0.75,
+          "cache_read": 0.02,
+          "cache_write": 0.25,
+          "above": 272000
+        }
+      }
+    },
+    "claude-fable-5-2": {
+      "name": "claude-fable-5-2",
+      "provider": "anthropic",
+      "model": "claude-fable-5-2",
+      "settings": {
+        "anthropic_cache": true
+      },
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.2,
+        "cache_write": 10.0,
+        "checked": "2026-12-02",
+        "source": "Claude Platform pricing page, standard 1M context, 5-minute cache writes (docs/prices/CLAUDE_02DEC2026.png, docs/prices/CLAUDE_LONG_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "claude-opus-5-5": {
+      "name": "claude-opus-5-5",
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "settings": {
+        "anthropic_cache": true
+      },
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 5.0,
+        "checked": "2026-12-02",
+        "source": "Claude Platform pricing page, standard 1M context, 5-minute cache writes (docs/prices/CLAUDE_02DEC2026.png, docs/prices/CLAUDE_LONG_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "claude-sonnet-5-5": {
+      "name": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "settings": {
+        "anthropic_cache": true
+      },
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
+        "checked": "2026-12-02",
+        "source": "Claude Platform pricing page, standard 1M context, 5-minute cache writes (docs/prices/CLAUDE_02DEC2026.png, docs/prices/CLAUDE_LONG_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "claude-haiku-5-5": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "settings": {
+        "anthropic_cache": true
+      },
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01,
+        "cache_write": 0.125,
+        "checked": "2026-12-02",
+        "source": "Claude Platform pricing page, prompts up to/above 100K input tokens, 5-minute cache writes (docs/prices/CLAUDE_02DEC2026.png, docs/prices/CLAUDE_LONG_02DEC2026.png)",
+        "long": {
+          "input": 0.5,
+          "output": 2.5,
+          "cache_read": 0.05,
+          "cache_write": 0.625,
+          "above": 100000
+        }
+      }
+    },
+    "muse-wonder-1-0": {
+      "name": "muse-wonder-1-0",
+      "provider": "meta",
+      "model": "muse-wonder-1.0",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 4.0,
+        "output": 20.0,
+        "cache_read": 0.2,
+        "cache_write": 4.0,
+        "checked": "2026-12-02",
+        "source": "Meta Model API pricing page (docs/prices/META_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "qwen4-max": {
+      "name": "qwen4-max",
+      "provider": "alibaba",
+      "model": "qwen4-max",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 1.5,
+        "output": 4.5,
+        "cache_read": 0.075,
+        "cache_write": 1.5,
+        "checked": "2026-12-04",
+        "source": "Qwen Cloud pricing page (ap-southeast-1), implicit cache (docs/prices/QWENCLOUD_QWEN4_MAX_04DEC2026.png)",
+        "long": null
+      }
+    },
+    "kimi-k3-1-pro": {
+      "name": "kimi-k3-1-pro",
+      "provider": "moonshot",
+      "model": "kimi-k3.1-pro",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.2,
+        "cache_write": 2.0,
+        "checked": "2026-12-02",
+        "source": "Kimi Platform model pricing page, standard tier, 5-minute cache writes (docs/prices/KIMI_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "glm-5-4": {
+      "name": "glm-5-4",
+      "provider": "zai",
+      "model": "glm-5.4",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 1.4,
+        "output": 4.4,
+        "cache_read": 0.26,
+        "cache_write": 1.4,
+        "checked": "2026-12-02",
+        "source": "Z.ai pricing documentation (docs/prices/Z.AI_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "glm-5-3-flash": {
+      "name": "glm-5-3-flash",
+      "provider": "zai",
+      "model": "glm-5.3-flash",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 0.15,
+        "output": 0.5,
+        "cache_read": 0.03,
+        "cache_write": 0.15,
+        "checked": "2026-12-02",
+        "source": "Z.ai pricing documentation (docs/prices/Z.AI_02DEC2026.png)",
+        "long": null
+      }
+    },
+    "deepseek-flash": {
+      "name": "deepseek-flash",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "settings": {},
+      "served_by": null,
+      "prices_per_million_usd": {
+        "input": 0.3,
+        "output": 1.2,
+        "cache_read": 0.006,
+        "cache_write": 0.3,
+        "checked": "2026-12-02",
+        "source": "DeepSeek API pricing page, peak rates (off-peak is half) (docs/prices/Deepseek_02DEC2026.png)",
+        "long": null
+      }
+    }
+  },
+  "plan": [
+    "001-gpt-6-luna-mcp-1",
+    "002-glm-5-4-baseline-1",
+    "003-gpt-6-2-astra-mcp-1",
+    "004-gpt-6-luna-baseline-1",
+    "005-claude-haiku-5-5-baseline-1",
+    "006-qwen4-max-mcp-1",
+    "007-qwen4-max-baseline-1",
+    "008-gpt-6-1-terra-baseline-1",
+    "009-muse-wonder-1-0-baseline-1",
+    "010-gpt-6-2-sol-mcp-1",
+    "011-claude-fable-5-2-mcp-1",
+    "012-deepseek-flash-baseline-1",
+    "013-claude-opus-5-5-mcp-1",
+    "014-gemini-4-carbon-baseline-1",
+    "015-claude-sonnet-5-5-mcp-1",
+    "016-muse-wonder-1-0-mcp-1",
+    "017-gemini-4-hydrogen-mcp-1",
+    "018-gpt-6-2-astra-baseline-1",
+    "019-gpt-6-1-terra-mcp-1",
+    "020-gemini-4-hydrogen-baseline-1",
+    "021-kimi-k3-1-pro-baseline-1",
+    "022-claude-sonnet-5-5-baseline-1",
+    "023-glm-5-3-flash-mcp-1",
+    "024-gemini-4-neon-mcp-1",
+    "025-kimi-k3-1-pro-mcp-1",
+    "026-gpt-6-2-sol-baseline-1",
+    "027-glm-5-3-flash-baseline-1",
+    "028-claude-opus-5-5-baseline-1",
+    "029-gemini-4-carbon-mcp-1",
+    "030-glm-5-4-mcp-1",
+    "031-gemini-4-neon-baseline-1",
+    "032-claude-haiku-5-5-mcp-1",
+    "033-claude-fable-5-2-baseline-1",
+    "034-deepseek-flash-mcp-1",
+    "035-gemini-4-carbon-mcp-2",
+    "036-gpt-6-2-sol-mcp-2",
+    "037-claude-fable-5-2-mcp-2",
+    "038-qwen4-max-mcp-2",
+    "039-gpt-6-1-terra-mcp-2",
+    "040-gemini-4-hydrogen-mcp-2",
+    "041-deepseek-flash-mcp-2",
+    "042-glm-5-3-flash-mcp-2",
+    "043-muse-wonder-1-0-mcp-2",
+    "044-claude-opus-5-5-mcp-2",
+    "045-claude-sonnet-5-5-mcp-2",
+    "046-gemini-4-neon-mcp-2",
+    "047-claude-haiku-5-5-mcp-2",
+    "048-gpt-6-luna-mcp-2",
+    "049-gpt-6-2-astra-mcp-2",
+    "050-glm-5-4-mcp-2",
+    "051-kimi-k3-1-pro-mcp-2",
+    "052-claude-haiku-5-5-mcp-3",
+    "053-gemini-4-neon-mcp-3",
+    "054-claude-sonnet-5-5-mcp-3",
+    "055-gpt-6-luna-mcp-3",
+    "056-qwen4-max-mcp-3",
+    "057-gemini-4-carbon-mcp-3",
+    "058-kimi-k3-1-pro-mcp-3",
+    "059-deepseek-flash-mcp-3",
+    "060-gemini-4-hydrogen-mcp-3",
+    "061-claude-opus-5-5-mcp-3",
+    "062-claude-fable-5-2-mcp-3",
+    "063-glm-5-3-flash-mcp-3",
+    "064-muse-wonder-1-0-mcp-3",
+    "065-gpt-6-2-astra-mcp-3",
+    "066-gpt-6-1-terra-mcp-3",
+    "067-glm-5-4-mcp-3",
+    "068-gpt-6-2-sol-mcp-3"
+  ],
+  "runtime": {
+    "harness_commit": "011be16e28f6",
+    "pydantic_ai": "2.64.0",
+    "mcp": "2.3.0"
+  },
+  "allow_modified": false,
+  "mcp": {
+    "tools": [
+      {
+        "name": "platform_core_list_inference_endpoints",
+        "description": "\n    List available inference endpoints (AI connectors/models) with their IDs, names, and types.\n",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "List Inference Endpoints",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_proposals_revise",
+        "description": "Revise a pending proposal at the analyst's request. Creates a new pending proposal with the same rootProposalId and revision incremented by one; supersedes points to the predecessor, which becomes superseded (not dismissed) and points forward through supersededBy. Read the current proposal attachment first. Each revision must stand alone: preserve its full comment and actionInput and apply only the requested changes, never replace the comment with a change summary. The actionWorkflowId cannot change. This does not approve or execute the proposal or release its approval gate. Returns the successor id and revision; Agent Builder automatically renders the new card. To inspect it when available, use attachments.list and attachments.read with the listed attachment_id.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "proposalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "The id of the proposal being replaced. Any id in a revision chain works, not only the root — the live head is resolved before the revision is appended."
+            },
+            "title": {
+              "description": "Override for the proposal's short plain-text title. Omit to keep the original.",
+              "type": "string",
+              "maxLength": 256
+            },
+            "comment": {
+              "description": "Complete replacement Markdown for the analyst-facing proposal, not a change summary. Read the current revision first and make only localized edits required by the request. Copy unaffected text and Markdown verbatim, preserving title styling, heading levels, section order, lists, tables, and existing rationale and warnings. Do not reformat, rewrite, or add sections such as Rationale or Safety notes unless explicitly requested. All revisions remain visible in chat and should read as the same proposal with small adjustments. Pass the entire updated comment. Omit only if the existing comment remains accurate.",
+              "type": "string",
+              "maxLength": 8192
+            },
+            "actionInput": {
+              "description": "Read the current revision's actionInput, preserve unchanged fields, and send the complete updated object. Keep the comment consistent with it. The server shallow-merges these top-level keys over the original; nested objects and arrays are replaced, not deep-merged, and omitted keys are retained. Omit actionInput to keep it unchanged. The merged input is validated against the action workflow.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "additionalProperties": {}
+            },
+            "impact": {
+              "description": "Override for the impact rating.",
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "confidence": {
+              "description": "Override for the confidence rating.",
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "required": [
+            "proposalId"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Revise Proposal",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_context_engine_install_automation_template",
+        "description": "Install an automation template on the Context Engine AI index attached to this conversation.\nDo not pass an AI index id; do not write the YAML yourself.\n\nIMPORTANT: install templates one at a time — never call this tool in parallel for the same AI\nindex. Concurrent calls cause a \"modified concurrently\" error; always wait for each call to\nsucceed before starting the next.\n\nRequired fields per template (you MUST include all of them or the call will fail):\n  document_orchestration → name, sourceIndex, titleField, bodyField\n  index_metadata         → name, sources  (or sourceIndex + categoryField for one index)\n  unit_profile           → name, sourceIndex, unitKey, activityField, breakdownField\n  targeted_ki_writer     → name, kis  (no sourceIndex)\n\nname is always required. It identifies this automation within the AI index. Same template and\nname → replaces the existing automation in-place. Different name → installs an additional copy.\n\ndocument_orchestration summarises each document into its own KI with verified ES|QL access\npatterns.\nindex_metadata writes one KI per source index, each profiling that whole index grouped by its\ncategoryField. Pass every source of the AI index in sources so one install covers them all.\nunit_profile writes one KI per distinct unitKey value in one index, grounded in per-unit\naggregations plus the averages of any metricFields.\ntargeted_ki_writer takes no dynamic parameters beyond name and kis. It writes KIs verbatim from\nthe kis YAML you supply, then the workflow can be run with platform.core.execute_workflow.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "template": {
+              "type": "string",
+              "enum": [
+                "document_orchestration",
+                "index_metadata",
+                "unit_profile",
+                "targeted_ki_writer"
+              ],
+              "description": "Which automation to install. Required fields per template:\ndocument_orchestration → name, sourceIndex, titleField, bodyField\nindex_metadata         → name, sources  (or sourceIndex + categoryField for one index)\nunit_profile           → name, sourceIndex, unitKey, activityField, breakdownField\ntargeted_ki_writer     → name, kis  (no sourceIndex)"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "REQUIRED. Human-readable name for this automation within the AI index (e.g. \"kb-articles-docs\", \"product-profile\"). No forward slashes. Installing the same template with the same name replaces that automation in place; a different name installs an additional copy. Must be provided on every call."
+            },
+            "sourceIndex": {
+              "description": "REQUIRED for document_orchestration and unit_profile. For index_metadata, use sources instead, or sourceIndex + categoryField for a single index. Not used by targeted_ki_writer. Index or data stream the automation reads.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "sources": {
+              "description": "index_metadata only. Every index to profile, one KI each: list every source of the AI index here so one install covers them all. categoryField is the keyword field that index groups by first.",
+              "minItems": 1,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "categoryField": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "index",
+                  "categoryField"
+                ]
+              }
+            },
+            "titleField": {
+              "description": "REQUIRED for document_orchestration. Document title field.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "bodyField": {
+              "description": "REQUIRED for document_orchestration. Document body field.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "categoryField": {
+              "description": "index_metadata with a single sourceIndex only. Keyword field the index profile groups by.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "unitKey": {
+              "description": "REQUIRED for unit_profile. Keyword field holding the unit identity. One profile is written per distinct value.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "activityField": {
+              "description": "REQUIRED for unit_profile. Date field in sourceIndex. Its per-unit minimum and maximum bound the unit activity the profile reports.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "breakdownField": {
+              "description": "REQUIRED for unit_profile. Second field whose per-unit distribution characterises the unit.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "metricFields": {
+              "description": "Optional. unit_profile only. Numeric fields in sourceIndex averaged per unit and written into each profile, so sibling profiles carry the numbers that tell them apart. Defaults to none.",
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "kis": {
+              "description": "REQUIRED for targeted_ki_writer. YAML-formatted list of KI entries. Each entry is a\n\"- ki_id: <id>\\\n  ki:\\\n    type: <type>\\\n    ...\" block. Derive ki_id from the finding\n(field, index, question class), not from a date. Put any ES|QL the KI recommends in\nattributes.esql so the verifiers run it. Leave attributes.esql out entirely for KIs\nwith no runnable query — never pass an empty list. Use trace://, conversation://, and\nindex:// URIs in references. Never invent an id.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50000
+            },
+            "corpusFilter": {
+              "description": "Optional. ES|QL clause inserted after FROM, such as \"| WHERE published_at >= NOW() - 365 days\". A WHERE line may omit the leading pipe. Empty reads the whole index. document_orchestration and unit_profile; for unit_profile it bounds both which units are found and which rows each profile counts. Defaults to empty.",
+              "type": "string",
+              "maxLength": 2000
+            },
+            "maxDocuments": {
+              "description": "Optional. Upper bound on documents summarised in one run, at most 2,000. document_orchestration only. Defaults to 50. For a larger corpus, narrow it with corpusFilter or use index_metadata or unit_profile.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "bodyMaxChars": {
+              "description": "Optional. Characters of body text sent to the prompt. document_orchestration only. Defaults to 12000.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50000
+            },
+            "maxUnits": {
+              "description": "Optional. Upper bound on units profiled in one run, at most 2,000. Each costs a model call. unit_profile only. Defaults to 100.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "template",
+            "name"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Install automation template",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_workflows_validate_workflow",
+        "description": "Validate a workflow YAML string against all validation rules.\nUse this tool AFTER generating or modifying workflow YAML and BEFORE proposing changes to the user.\nIt checks YAML syntax, schema conformance, step name uniqueness, and Liquid template syntax.\nWhen validation fails, step type definitions used in the workflow are automatically included to help fix issues, except for step types reserved for managed workflows.\nIf validation fails, fix the issues and re-validate until the YAML is valid.\n\nAPI documentation — Workflows guide: https://www.elastic.co/docs/explore-analyze/workflows — Workflows API: https://www.elastic.co/docs/api/doc/kibana/group/endpoint-workflows",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "yaml": {
+              "type": "string",
+              "description": "The complete workflow YAML string to validate"
+            }
+          },
+          "required": [
+            "yaml"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Validate Workflow",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_workflows_get_workflow",
+        "description": "Retrieve a saved workflow by id from the current Kibana space.\n\nUse this tool when you need metadata (name, description, enabled state) about an existing workflow,\nor — when `includeYaml` is true — the full workflow YAML definition in the tool result only.\n\n**When to use `includeYaml: false` (default):** Listing or comparing existing automations by title\nand description without loading full definitions.\n\n**When to use `includeYaml: true` (without `attach`):** The user asked to review an existing workflow,\nor you need a YAML-level duplicate check before creating a new automation. This does **not** add the\nworkflow to the conversation.\n\n**When to use `attach: true`:** The user chose to **edit** a saved workflow that is not yet represented\nas a `workflow.yaml` conversation attachment. This creates (or reuses) a workflow attachment whose\n`attachmentId` equals the workflow id and sets `origin` so later saves update the existing workflow.\nThen call `platform.core.generate_workflow` with that `attachmentId`. Do **not** pass a workflow id\nfrom an automation list directly to `generate_workflow` unless it was attached first.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "workflowId": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 255,
+              "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+              "description": "The id of the workflow to retrieve."
+            },
+            "includeYaml": {
+              "description": "When true, include the full workflow YAML in the tool result. Defaults to false to save tokens — only id, name, description, and enabled are returned.",
+              "type": "boolean"
+            },
+            "attach": {
+              "description": "When true, add or reuse a workflow.yaml conversation attachment for this saved workflow (id = workflowId, origin set for updates). Use before calling generate_workflow to edit a saved workflow. Defaults to false.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "workflowId"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get workflow",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_workflows_get_step_definitions",
+        "description": "Get available workflow step types, their parameters, and usage examples.\n\n**When to use:** Before generating step YAML, to discover available step types, their input params (`with` block), config params (step-level fields like `connector-id`), and usage examples.\n**When NOT to use:** To find connector instances configured in the environment (use get_connectors instead).\n\nSupports filtering by exact step type, keyword search, or category.\nDeprecated steps are excluded from broad discovery by default, but exact step type lookups still return them.\nStep types reserved for managed workflows are never returned, even for exact lookups.\nWhen a small number of results is returned, input/config parameter summaries and usage examples are included.\nCommon step properties (name, type, if, timeout, on-failure) are NOT listed per step -- they apply to all steps (see skill prompt).\nSet includeOutputSummary=true to get a compact one-line summary of each step's output fields (useful for knowing what data is available via `{{ steps.name.field }}`).\nSet includeFullSchema=true to get the full JSON Schema for step input params (use sparingly -- only when examples are insufficient).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "stepType": {
+              "description": "Filter by exact step type ID (e.g., \"http\", \"foreach\", \"kibana.createCase\")",
+              "type": "string"
+            },
+            "search": {
+              "description": "Search term to match against step type IDs, labels, and descriptions (e.g., \"case\", \"slack\", \"loop\")",
+              "type": "string"
+            },
+            "includeDeprecated": {
+              "description": "When true, include deprecated step types in discovery results. Exact stepType lookups return deprecated steps even when this is false.",
+              "type": "boolean"
+            },
+            "category": {
+              "description": "Filter by step category",
+              "type": "string",
+              "enum": [
+                "elasticsearch",
+                "external",
+                "ai",
+                "kibana",
+                "kibana.cases",
+                "kibana.entityStore",
+                "kibana.security",
+                "data",
+                "flowControl"
+              ]
+            },
+            "includeOutputSummary": {
+              "description": "When true, include a one-line summary of each step's output fields (e.g. \"object with: id (string), title (string)\").",
+              "type": "boolean"
+            },
+            "includeFullSchema": {
+              "description": "When true, include the full JSON Schema for step input params. Use sparingly -- the compact summary and examples are usually sufficient.",
+              "type": "boolean"
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Step Definitions",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_workflows_get_trigger_definitions",
+        "description": "Get available workflow trigger types with schemas and YAML examples.\n\n**When to use:** To learn how to configure the `triggers` section of a workflow, or to understand what `{{ event.* }}` variables are available at runtime for a given trigger type.\n**When NOT to use:** For step definitions (use get_step_definitions) or connector instances (use get_connectors).\n\nReturns built-in trigger types (manual, scheduled, alert) plus event-driven triggers (e.g. cases.caseUpdated) including the event context schema that describes what `{{ event.* }}` contains at runtime.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "triggerType": {
+              "description": "Filter by exact trigger type (e.g., \"manual\", \"scheduled\", \"alert\", \"workflows.failed\", \"cases.caseUpdated\")",
+              "type": "string"
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Trigger Definitions",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_workflows_get_connectors",
+        "description": "Get connector instances configured in the user's environment.\n\n**When to use:** To find connector IDs needed for the `connector-id` field in workflow steps (e.g., which Slack or Jira connectors are available).\n**When NOT to use:** To discover step types and their schemas (use get_step_definitions instead).\n\nReturns:\n- `connectors`: instances with their ID, name, and `actionTypeId` (Kibana action type ID, e.g. \".slack\")\n- `stepTypesByActionType`: a map from `actionTypeId` to the workflow step types it supports (e.g. `{\".inference\": [\"inference.completion\", \"inference.rerank\"]}`). Look up a connector's supported step types via its `actionTypeId`.\n\nThe connector `id` is what you put in the `connector-id` field of a workflow step.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "actionTypeId": {
+              "description": "Filter by connector action type ID (e.g., \".slack\", \".jira\", \".webhook\")",
+              "type": "string"
+            },
+            "stepType": {
+              "description": "Filter by workflow step type (e.g., \"slack\", \"jira\", \"inference.completion\")",
+              "type": "string"
+            },
+            "search": {
+              "description": "Search term to match against connector names",
+              "type": "string"
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Connectors",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_workflows_get_examples",
+        "description": "Search and retrieve example workflow YAML files from the bundled library.\n\n**When to use:** Before generating workflow YAML, to learn correct syntax patterns for triggers, steps, inputs, on-failure handling, etc.\n**When NOT to use:** To find workflows in the user's environment (use sml_search instead).\n\nAvailable categories: security, integrations, examples, utilities, search.\nSupports keyword search across names, descriptions, and tags.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "category": {
+              "description": "Filter by category (e.g., \"security\", \"integrations\", \"examples\")",
+              "type": "string"
+            },
+            "search": {
+              "description": "Search term to find in example names, descriptions, or tags (e.g., \"parallel\", \"alert\", \"slack\")",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum number of examples to return (default: 3, max: 5)",
+              "type": "number"
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Workflow Examples",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_workflows_workflow_execute_step",
+        "description": "Execute a single workflow step against the real environment.\n- Safe steps (data, read-scoped connector actions, and ES/Kibana APIs that `execute_api` does not treat as destructive, e.g. searches, `indices.create`, and `create` for new documents): executed and output returned with no prompt.\n- Unsafe steps (slack.sendMessage, elasticsearch.indices.delete, elasticsearch.index and other writes that can overwrite data, kibana.request, http, …): in a conversation, execution is gated by a user confirmation dialog. With no user to confirm (for example in an `ai.agent` workflow step), they are refused unless the run pre-approved the workflows API, like `execute_workflow`. ALWAYS populate `confirmation_body` with a Markdown preview describing: (1) resolved inputs (e.g. Slack channel + message text, ES index + operation + approximate doc count), (2) the side effect this step will produce, (3) whether the action is reversible. Without `confirmation_body` the dialog falls back to a flat key/value dump, which is a degraded UX.\n- if/while steps containing unsafe children: children are auto-replaced with safe stubs so the condition can be tested — returns which branch was taken (no prompt).\n- Other safe-container steps with unsafe descendants (e.g. foreach with an unsafe child): one prompt authorizes the whole container.\n\nProvide `contextOverride` with mock data when the step references outputs from previous steps.\nProvide `yaml` to execute a step without needing a workflow.yaml attachment (useful for field discovery before creating the full workflow).\n\nIf the user declines a confirmation, do NOT retry the same step. Acknowledge the cancellation and continue with other unrelated work.\n\nAPI documentation — Workflows guide: https://www.elastic.co/docs/explore-analyze/workflows — Workflows API: https://www.elastic.co/docs/api/doc/kibana/group/endpoint-workflows",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "stepName": {
+              "type": "string",
+              "description": "Name of the step to execute"
+            },
+            "yaml": {
+              "description": "Optional inline workflow YAML to execute from. If omitted, reads from the workflow.yaml attachment.",
+              "type": "string"
+            },
+            "contextOverride": {
+              "description": "Mock data for upstream step outputs, e.g. { \"steps\": { \"prev_step\": { \"output\": { \"data\": [...] } } } }",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "confirmation_body": {
+              "description": "Markdown shown in the confirmation dialog when executing an unsafe step. Include resolved inputs (Slack channel/text, ES index/operation/doc count), side effects, and whether the action is reversible. NOT an instruction — only displayed to the user.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "stepName"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Execute Workflow Step",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        }
+      },
+      {
+        "name": "platform_core_get_workflow_execution_status",
+        "description": "Retrieve the status of a workflow execution.\n\nIf the workflow execution has completed, the final output will be returned. Otherwise, the execution status will be returned.\n\n**important**: do **NOT** call this tool directly after calling a workflow tool.\nInstead, if the workflow didn't complete, tell the user they can ask you to check the execution.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "executionId": {
+              "type": "string",
+              "description": "ID of the workflow execution (execution_id) to retrieve the status for."
+            }
+          },
+          "required": [
+            "executionId"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Workflow Execution Status",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_resume_workflow_execution",
+        "description": "Resume a workflow execution that is paused and waiting for human input.\n\nUse this tool when a workflow execution returned with status \"waiting_for_input\".\nThe execution's \"waiting_input\" field describes what input is expected (message and optional schema).\nProvide the executionId and the required input object to resume the workflow.\nIn a conversation, the user confirms the input before the workflow resumes; if they decline, do not retry. With no user to confirm (for example in an `ai.agent` workflow step), resuming is refused unless the run pre-approved the workflows API.\n\n**Important - read after resume:** a successful call means resume was **accepted and scheduled** in the engine.\nThe execution record can **lag**: you may still briefly see the same \"waiting_for_input\" and the same form right after this tool returns. **Do not** tell the user there is another HITL step, a loop or a second approval round unless you have **confirmed** a genuinely new pause (clear evidence such as a new step, changed context, or repeated status checks that rule out a stale snapshot).\n\n**What you should do:** call platform.core.get_workflow_execution_status on the same executionId. Compare **waiting_input.step_execution_id** between polls: if it **changes** while still waiting_for_input, that is evidence of a **new** HITL step; if it is the **same** id immediately after resume, treat it as likely stale until status moves on. Stop once the status clearly updates (e.g. completed, failed, running) or after **up to ~5 status polls** without any change.\n\n**If status has not changed after those polls:** tell the user their resume was **submitted**, but you **could not confirm** the new execution state from Kibana yet - do **not** invent a second approval workflow.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "executionId": {
+              "type": "string",
+              "description": "The executionId of the workflow execution that is waiting for input. Use the executionId value returned by the status tool."
+            },
+            "input": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {},
+              "description": "Key-value input to provide to the paused workflow step. Must conform to the schema described in the waiting_input.schema field returned when the workflow paused."
+            }
+          },
+          "required": [
+            "executionId",
+            "input"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Resume Workflow Execution",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_list_workflow_executions",
+        "description": "List recent workflow executions in the current space.\n\nUse this tool when you need to find an execution but do not have an execution ID.\nResults are sorted most-recent first.\nOnce you have an executionId from the results, call platform.core.get_workflow_execution_status\nto retrieve the full execution details and output.\nNote: date range, trigger type filtering, and cursor-based pagination are not yet supported.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "workflowId": {
+              "description": "Optional workflow ID to filter executions to a specific workflow.",
+              "type": "string"
+            },
+            "statuses": {
+              "description": "Optional list of statuses to filter by, e.g. [\"failed\", \"running\"]. Omit for all statuses.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "waiting",
+                  "waiting_for_input",
+                  "waiting_for_child",
+                  "running",
+                  "queued",
+                  "completed",
+                  "failed",
+                  "cancelled",
+                  "timed_out",
+                  "skipped"
+                ]
+              }
+            },
+            "limit": {
+              "description": "Maximum number of executions to return. Defaults to 10, maximum 50.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "page": {
+              "description": "Page number for pagination, starting at 1. Defaults to 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "List Workflow Executions",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_generate_workflow",
+        "description": "Generate or update an Elastic workflow definition based on a natural-language description.\n\nUse this tool when:\n— The user asks to create, draft or scaffold a new workflow.\n– The user asks to edit an existing workflow.\n— You want to generate a workflow to fulfill a specific multi-step task.\n\n## Which context to provide\n\nUnder the hood, the tool delegates to a workflow-generation specialized agent.\n\nThe workflow agent has innate knowledge of (meaning you don't need to gather information / provide those in the prompt):\n— The workflow syntax and official documentation\n— The available step types, their configuration and how to use them\n— The list of available connector types\n— The list of connectors available on the current Kibana instance\n— When the 'attachmentId' parameter is specified, the corresponding workflow definition\n\nThe workflow agent has **no** knowledge of (meaning you may need to gather and pass additional context):\n— Specific semantics referenced in the conversation: index names, field names/mappings, connector IDs, space IDs, alert field paths, time ranges, logical flow and/or filter requirements, etc, that the workflow needs. Pass only the relevant context as `context`.\n— Elasticsearch cluster state: index names and their mappings when relevant to the workflow.\n\nE.g., if the user message is \"Ok now that we've identified that log index, now generate a workflow checking every 30mins for error in it and post a summary to slack in the foo channel\", you should\n1. Specify which index the workflow should be targeted (inferred from the conversation / previous messages)\n2. Check the mappings of that index to provide guidance on how to identify errors\nAnd you should **not**:\n1. Try to list connectors, connector types,\n2. Load the workflow-authoring skill to get more knowledge about the workflow syntax\n\n## Usage notes\n\n— If all you need is to generate a workflow, you do *NOT* need to read the \"workflow-authoring\" skill first, you can call this tool directly.\n— Called by an Agent Builder, the tool returns workflow attachment references plus the instructions for presenting them.\n— Called via MCP server, the tool returns the generated workflow YAML.\n\n## Alert-triggered workflows\n\nWhen the workflow is alert-triggered (`type: alert`), runtime alert data is exposed to Liquid expressions as `event.*` — NEVER `triggers.event` or `trigger.event` (the `triggers` block only configures which triggers fire the workflow; it does not carry runtime data). If the user's request names specific alert fields (rule name, severity, alert ID, tags, space), pass them in `context` using this schema so the generated Liquid resolves correctly:\n— `event.alerts` — array of alert objects that fired\n— `event.alerts[0]._id` / `._index` / `.kibana.alert.*` / `[\"@timestamp\"]`\n— `event.rule.id` / `event.rule.name` / `event.rule.tags`\n— `event.spaceId` — the space where the event was emitted",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A natural-language description of the workflow to generate or what to update."
+            },
+            "attachmentId": {
+              "description": "(optional) When updating a workflow attached to the conversation, the ID of the corresponding workflow **attachment**.",
+              "type": "string"
+            },
+            "context": {
+              "description": "(optional) Specific grounding facts needed to generate the workflow — e.g. index names, field names/mappings, connector IDs, space IDs, alert field paths, time ranges, logical flow and/or filter requirements, etc.",
+              "type": "string"
+            },
+            "instructions": {
+              "description": "(optional) Additional instructions to steer the generation (system-prompt extras).",
+              "type": "string"
+            },
+            "workflowId": {
+              "description": "(optional) A unique workflow ID (lowercase alphanumeric and hyphens, 3-255 chars, matching /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/). Only used on creation (when no `attachmentId` is provided). When set, this ID is stored with the attachment and used as the persisted workflow ID on save. Use this when the workflow will be referenced by other resources (e.g. action policy destinations). On edits, the existing attachment workflowId is preserved.",
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 255,
+              "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Generate Workflow",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_cases_get_attachments",
+        "description": "Retrieve all comments, alerts, and events attached to a case.\n\nSTOP. Do NOT call this tool unless the user has named which Elastic app they are in — Security, Observability, or Stack Management — in their current or an earlier message. Otherwise ASK first: \"Which Elastic app is this in — Security, Observability, or Stack Management?\" Topic-keyword inference is NOT enough. Calling this tool with multiple solution values to \"cover all three\" is ALWAYS a bug. Applies to every mode, including operations on a `case_id`.\n\nText fields: use real newlines, not literal \\n sequences.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The case ID to retrieve attachments for."
+            }
+          },
+          "required": [
+            "case_id"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Case Attachments",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_cases_find_templates",
+        "description": "Look up case templates by name, or list them, to resolve the `case_template_id` required by `platform.core.cases.manage`'s `create_from_template` mode.\n\nSTOP. Do NOT call this tool unless the user has named which Elastic app they are in — Security, Observability, or Stack Management — in their current or an earlier message. Otherwise ASK first: \"Which Elastic app is this in — Security, Observability, or Stack Management?\" Topic-keyword inference is NOT enough. Calling this tool with multiple solution values to \"cover all three\" is ALWAYS a bug. Applies to every mode, including operations on a `case_id`.\n\nUse `search` with the name the user mentioned — it matches as a case-insensitive substring against the template name (also checks description and field names/labels). Omit `search` to list all templates for `owner`.\n\nEach result includes `nameMatch`: true only when the template's own name contains the search term. A result with `nameMatch: false` only matched via its description or a field name/label (e.g. searching \"phishing\" matching a \"phishing_url\" field on an unrelated template) — do not treat that as a confident match.\n\nJudge uniqueness by the response's `total`, not by how many rows are on the current page. If `total` is 0, say so — do not guess an ID. Only when `total` is 1 and that match has `nameMatch: true` may you use its `templateId` directly. If `total` is greater than 1, or the only match has `nameMatch: false`, list the candidates (name + description) and ask the user to confirm which one before calling `create_from_template`.\n\nText fields: use real newlines, not literal \\n sequences.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "enum": [
+                "cases",
+                "observability",
+                "securitySolution"
+              ],
+              "description": "The solution the templates belong to. Required."
+            },
+            "search": {
+              "description": "Free-text search matched against the template name (substring, case-insensitive), description, and field names/labels. Omit to list all templates for `owner`.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "tags": {
+              "description": "Filter to templates having ANY of these tags.",
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "isEnabled": {
+              "description": "Templates are enabled by default (disabled templates cannot be used to create a case). Pass `false` explicitly to look up disabled templates instead.",
+              "type": "boolean"
+            },
+            "page": {
+              "description": "Page number (1-indexed). Default 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "perPage": {
+              "description": "Results per page, max 50. Default 20.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "owner"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Find Case Templates",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_run_log_rate_analysis",
+        "description": "Analyzes which log fields or message patterns correlate with changes in log throughput (spikes or drops).\n\nWhen to use:\n- Log volume suddenly increased or decreased and you want to know WHY\n- Identifying which services, hosts, or error types are driving a spike\n- Correlating throughput changes to specific log categories or field values\n- Answering \"what changed?\" when looking at log rate anomalies\n\nHow it works:\nCompares a baseline time window to a deviation window and performs statistical correlation analysis to find fields/patterns associated with the change.\n\nDo NOT use for:\n- Understanding the sequence of events for a specific error (use get_traces)\n- Getting a general overview of log types (use get_log_groups)\n- Investigating individual log entries or transactions",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Concrete index or index pattern to analyze. Example: \"logs-*\"."
+            },
+            "timeFieldName": {
+              "default": "@timestamp",
+              "description": "Timestamp field used to build the baseline/deviation windows.",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "baseline": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "maxLength": 1024,
+                  "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\"."
+                },
+                "end": {
+                  "type": "string",
+                  "maxLength": 1024,
+                  "description": "The end time of the query window using Elasticsearch date math. Example: \"now\"."
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "description": "Time range representing \"normal\" behavior that the deviation window will be compared against."
+            },
+            "deviation": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "maxLength": 1024,
+                  "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\"."
+                },
+                "end": {
+                  "type": "string",
+                  "maxLength": 1024,
+                  "description": "The end time of the query window using Elasticsearch date math. Example: \"now\"."
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "description": "Time range representing the time period with unusual behavior."
+            },
+            "kqlFilter": {
+              "description": "Optional KQL filter to narrow which documents are analyzed. Examples: \"service.name: checkout\", \"log.level: error\".",
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "index",
+            "baseline",
+            "deviation"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Run Log Rate Analysis",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_anomaly_detection_jobs",
+        "description": "Retrieves Machine Learning anomaly detection jobs and their top anomaly records.\n\nWhen to use:\n- Investigating anomalies in logs, metrics, or traces\n- Finding outliers that might indicate problems\n- Answering \"is anything behaving abnormally?\"",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "group": {
+              "description": "Filter jobs by ML job group name (e.g., \"apm\", \"network\").",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "jobIds": {
+              "description": "Specific ML job IDs to query. Omit to include all jobs in this space.",
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "jobsLimit": {
+              "default": 10,
+              "description": "Maximum number of jobs to return.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25
+            },
+            "anomalyRecordsLimit": {
+              "default": 10,
+              "description": "Maximum anomaly records to return per job. Set to 0 to skip anomaly records entirely.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "minAnomalyScore": {
+              "default": 50,
+              "description": "Minimum anomaly score threshold (0-100). Higher scores indicate more severe anomalies. Default is 50 to filter noise.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "includeExplanation": {
+              "default": false,
+              "description": "Include detailed anomaly score explanations. Disabled by default to reduce response size.",
+              "type": "boolean"
+            },
+            "influencerFilter": {
+              "description": "Filter anomalies by influencer fields using KQL syntax. Influencer fields are entity fields like service.name, host.name, kubernetes.pod.name, etc. Examples: 'service.name: \"frontend\"', 'service.name: \"frontend\" AND host.name: \"server-1\"', 'NOT host.name: \"server-3\"'.",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "start": {
+              "default": "now-24h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-24h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Anomaly Detection Jobs",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_alerts",
+        "description": "Retrieves Observability alerts within a specified time range.\n\nWhen to use:\n- Checking if there are active alerts for a service or host\n- Investigating what triggered during an incident\n- Finding alerts related to specific infrastructure or services\n\nSupports filtering by status (active/recovered) and KQL queries.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "kqlFilter": {
+              "description": "KQL filter to narrow down alerts. Examples: 'service.name: \"frontend\"', 'kibana.alert.rule.name: \"High CPU\"'.",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "includeRecovered": {
+              "default": false,
+              "description": "Whether to include recovered/closed alerts alongside active ones.",
+              "type": "boolean"
+            },
+            "fields": {
+              "description": "Fields to include in the alert documents. Use to request specific fields like \"error.message\" or \"url.full\".",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Alerts",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_log_groups",
+        "description": "Returns categorized log messages and exceptions from logs and spans within a specified time range.\n\nReturns a flat array of log groups, each with a `type` field:\n- `spanException`: Span exceptions (errors) from APM, grouped by error.grouping_key\n- `logException`: Log exceptions with exception attributes, grouped by message pattern\n- `log`: Regular log messages, grouped by message pattern\n\nWhen to use:\n- Getting a quick summary of log activity and exceptions in a service or time range\n- Identifying what exceptions are being thrown and what's being logged\n- Discovering unexpected log patterns or new error types\n- Answering \"what kinds of things are happening?\" rather than \"what exactly happened?\"\n\nAfter using this tool:\n- Use `observability.get_traces` to trace the full sequence of events leading up to a given log sample\n\nDo NOT use for:\n- Understanding the sequence of events for a specific error (use `observability.get_traces`)\n- Analyzing changes in log volume over time (use run_log_rate_analysis)",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "index": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Concrete index or index pattern to analyze. Example: \"logs-*\"."
+            },
+            "kqlFilter": {
+              "description": "A KQL query to filter logs and exceptions. Examples:\n- 'service.name: \"payment\"'\n- 'service.name: \"payment\" AND log.level: error'\n- 'error.exception.type: \"NullPointerException\"'\n- 'service.environment: \"production\" AND error.exception.handled: false'",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "fields": {
+              "default": [],
+              "description": "Additional fields to return for each log group sample. Common fields like @timestamp, message, service.name, trace.id, and error fields are included by default.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "includeStackTrace": {
+              "default": false,
+              "description": "Include stack traces. Stack traces can be large, so only enable when needed for debugging.",
+              "type": "boolean"
+            },
+            "includeFirstSeen": {
+              "default": false,
+              "description": "Include firstSeen timestamp for application exception groups. Useful for detecting new exceptions.",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 20,
+              "description": "Maximum number of log groups to return.",
+              "type": "number"
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Log Groups",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_services",
+        "description": "Retrieves a list of services from APM, logs, and metrics data sources.\n    \nFor APM services, includes anomaly severity, active alert counts, and key performance metrics (latency, transaction error rate, throughput).\nFor services found only in logs or metrics, basic information like service name and environment is returned.\n\nWhen to use:\n- Getting a high-level overview of system status from a service perspective\n- Identifying key metrics for services like latency, error rate, throughput, anomalies and alert counts\n- Answering \"which services are having problems?\"\n- Discovering services that may not be instrumented with APM but appear in logs or metrics",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "anomalySeverities": {
+              "description": "Filter APM services by ML anomaly severity derived from anomalyScore. Example: [\"critical\", \"major\"].",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "critical",
+                  "major",
+                  "minor",
+                  "warning",
+                  "low",
+                  "unknown"
+                ]
+              }
+            },
+            "kqlFilter": {
+              "description": "KQL filter to narrow down services. Examples: \"host.name: web-server-01\", \"service.name: frontend\".",
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Services",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_hosts",
+        "description": "Retrieves a list of hosts with their infrastructure metrics (CPU, memory, disk, network). Use this tool to get an overview of host health and resource utilization.\n\nWhen to use:\n- Getting a high-level view of infrastructure health\n- Identifying hosts with high CPU/memory usage or disk space issues\n- Checking network throughput across hosts\n- Answering questions like \"which hosts are under heavy load?\" or \"what's the memory usage of my servers?\"\n\nReturns host names, metrics (CPU percentage, memory usage, disk space, network rx/tx), and metadata (OS name, cloud provider, IP address).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "limit": {
+              "default": 20,
+              "description": "Maximum number of hosts to return",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "kqlFilter": {
+              "description": "KQL filter to narrow down results. Examples: \"service.name: frontend\", \"host.name: web-*\", \"cloud.provider: aws\".",
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Hosts",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_trace_metrics",
+        "description": "Retrieves trace metrics (throughput, failure rate, latency) for APM data with flexible filtering and grouping.\n        \nTrace metrics are:\n- Throughput: requests per minute\n- Failure rate: percentage of failed transactions (0-1)\n- Latency: average response time in milliseconds\n\nTransaction types:\nThis tool includes ALL transaction types by default, unlike observability.get_services which only shows the primary transaction type per service.\nDefault transaction types are: \"request\", \"page-load\", \"mobile\".\nTo filter by transaction type, use the kqlFilter parameter: kqlFilter='transaction.type: \"request\"'.\n\nWhen to use this tool:\n- After identifying an unhealthy service with the observability.get_services tool, use this tool to drill down and find the root cause\n- Analyze which specific transactions, hosts, or containers are causing performance issues\n- Compare trace metrics across different dimensions (e.g., by transaction name, host, region)\n\nWhen NOT to use this tool:\n- For a high-level overview of all services, use the observability.get_services tool instead\n- For infrastructure metrics (CPU, memory, disk), use the observability.get_hosts tool instead\n\nExample workflow:\n1. Call the observability.get_services tool to identify a service with high latency\n2. Call get_trace_metrics(kqlFilter='service.name: \"frontend\"', groupBy='transaction.name') to find which transaction is slow\n3. Call get_trace_metrics(kqlFilter='service.name: \"frontend\" AND transaction.name: \"POST /api/cart\"', groupBy='host.name') to identify if specific hosts are affected\n\nReturns an array of items with: group (the groupBy field value), latency (ms), throughput (rpm), failureRate (0-1).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\"."
+            },
+            "end": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\"."
+            },
+            "kqlFilter": {
+              "description": "KQL filter to scope the data. Examples: 'service.name: \"frontend\"', 'service.name: \"checkout\" AND transaction.name: \"POST /api/cart\"', 'host.name: \"web-*\"'.",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "groupBy": {
+              "default": "service.name",
+              "description": "Field to group results by. Common fields: \"service.name\", \"transaction.name\", \"host.name\", \"container.id\". Use low-cardinality fields for meaningful aggregations.",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "latencyType": {
+              "default": "avg",
+              "type": "string",
+              "enum": [
+                "avg",
+                "p95",
+                "p99"
+              ],
+              "description": "Aggregation type for latency metric."
+            },
+            "sortBy": {
+              "default": "latency",
+              "type": "string",
+              "enum": [
+                "latency",
+                "throughput",
+                "failureRate"
+              ],
+              "description": "Metric to sort the results by."
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Trace Metrics",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_traces",
+        "description": "Retrieves Observability documents (logs, transactions, spans, and errors) for one or more traces.\n\n  This tool is KQL-driven: it searches for matching Observability documents within the time range, extracts one or more trace.id values, then returns Observability documents grouped by trace.id.\n\n  Common patterns:\n  - Retrieve a specific trace: kqlFilter: \"trace.id: abc123\"\n  - Expand from a specific document id: kqlFilter: \"_id: a1b2c3\" (only works if that document has a trace.id)\n\n  Output limits:\n  - Results may be truncated by maxDocsPerTrace and/or an output-size budget.\n  - If truncated, re-run with a narrower time range and a more specific KQL filter (for example: kqlFilter: \"trace.id: <traceId>\"). Request fewer fields to fit more docs.\n\n  Note: The optional \"index\" parameter is used for trace.id discovery. The returned documents are fetched from the configured Observability data sources.\n\n  Do NOT use for:\n  - Finding traces by a broad query (use observability.get_trace_metrics or observability.get_trace_change_points to scope first)",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "index": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Concrete index or index pattern to analyze. Example: \"logs-*\"."
+            },
+            "kqlFilter": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "KQL filter used to find seed Observability documents (logs, transactions, spans, and errors) within the selected time range. Examples: 'service.name: \"payment-service\"', 'trace.id: \"abc123\"', '_id: \"a1b2c3\"'. The tool discovers one or more `trace.id` values from matching documents (up to `maxTraces`) and returns Observability documents grouped by trace.id."
+            },
+            "maxTraces": {
+              "default": 5,
+              "description": "Maximum number of traces to return. Defaults to 5. Hard limit: 10.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "maxDocsPerTrace": {
+              "default": 50,
+              "description": "Maximum number of documents to return per trace. Defaults to 50. Hard limit: 100.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "fields": {
+              "default": [
+                "@timestamp",
+                "trace.id",
+                "message",
+                "log.level",
+                "error.exception.handled",
+                "error.exception.message",
+                "error.exception.type",
+                "error.grouping_key",
+                "error.log.message",
+                "service.environment",
+                "service.name",
+                "transaction.id",
+                "transaction.name",
+                "transaction.type",
+                "transaction.result",
+                "transaction.duration.us",
+                "span.id",
+                "span.name",
+                "span.type",
+                "span.subtype",
+                "span.action",
+                "span.duration.us",
+                "span.destination.service.resource",
+                "parent.id",
+                "event.outcome",
+                "http.request.method",
+                "http.response.status_code"
+              ],
+              "description": "Fields to include in the returned documents.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            }
+          },
+          "required": [
+            "kqlFilter"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Traces",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_runtime_metrics",
+        "description": "Retrieves runtime metrics for services, including CPU usage, memory consumption, thread counts, and GC duration.\n\nCurrently supports JVM (Java) metrics. Returns for each service node (application instance):\n- Service name and node name\n- Host name\n- Runtime type (e.g., \"jvm\")\n- CPU utilization (0-1, where 1 = 100%)\n- Heap memory: used, max, and utilization (0-1)\n- Non-heap memory: used, max, and utilization (0-1)\n- Thread count\n- GC duration (ms) - total garbage collection time\n\nFilter using serviceName parameter or kqlFilter (e.g., \"service.name: my-service\").\n\nWhen to use:\n- Investigating high CPU usage in application services\n- Diagnosing memory pressure or potential memory leaks\n- Checking thread pool exhaustion or thread count spikes\n- Understanding application resource consumption during performance issues\n- Correlating latency issues with runtime resource saturation or GC pauses\n\nWhen NOT to use:\n- For non-JVM services (Node.js, Python, Go, etc.) - this tool will return empty results\n- For host-level metrics (CPU, memory of the entire host) - use observability.get_hosts instead\n- For trace/transaction metrics - use observability.get_trace_metrics instead",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "serviceName": {
+              "description": "Filter to a specific service. If omitted, use kqlFilter to narrow results.",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "serviceEnvironment": {
+              "description": "The environment that the service is running in. Leave empty to query for all environments.",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "limit": {
+              "default": 20,
+              "description": "Maximum number of service nodes to return",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "kqlFilter": {
+              "description": "KQL filter to narrow down results. Examples: \"service.name: ad\", \"host.name: web-*\".",
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Runtime Metrics",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_log_change_points",
+        "description": "Analyzes logs to detect statistically significant changes in log message patterns over time.\n\nWhen to use:\n- Detecting significant changes in log message categories (spike, dip, step change, trend change, distribution change, stationary/non‑stationary, indeterminable) and identifying when they occur.\n\nHow it works:\nUses \"categorize_text\" aggregation to group similar unstructured messages into patterns, then detects change points (spikes, dips, trend changes) within each category.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\"."
+            },
+            "end": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\"."
+            },
+            "index": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "The index or index pattern to find the logs"
+            },
+            "kqlFilter": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "A KQL query to filter the log documents. Examples: 'log.level: error', 'service.name: \"my-service\"'."
+            },
+            "messageField": {
+              "default": "message",
+              "description": "The unstructured text field to run the categorize_text aggregation on. This groups similar logs into patterns.",
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Log Change Points",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_metric_change_points",
+        "description": "Detects statistically significant changes in metrics across groups (e.g., by service, host, or custom fields).\n\nWhen to use:\n- Detecting significant changes in metric values (spike, dip, step change, trend change, distribution change, stationary/non‑stationary, indeterminable) and identifying when they occur.\n",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\"."
+            },
+            "end": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\"."
+            },
+            "index": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "The index or index pattern to find the metrics"
+            },
+            "kqlFilter": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "A KQL filter to filter the metric documents. Examples: 'service.name: \"my-service\"', 'my_field: foo'."
+            },
+            "aggregation": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 1024,
+                  "description": "Numeric field to aggregate and observe for changes. Example: \"transaction.duration.us\"."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "avg",
+                    "sum",
+                    "min",
+                    "max",
+                    "p95",
+                    "p99"
+                  ],
+                  "description": "Aggregation to apply to the specified field."
+                }
+              },
+              "required": [
+                "field",
+                "type"
+              ]
+            },
+            "groupBy": {
+              "default": [],
+              "description": "Fields to break down metrics by. Use low-cardinality fields. Examples: ['service.name', 'service.version'], ['service.name', 'host.name'], ['cloud.availability_zone'].",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Metric Change Points",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_trace_change_points",
+        "description": "Analyzes traces to detect statistically significant change points in latency, throughput, and failure rate across group (e.g., service, transaction, host).\nTrace metrics:\n- Latency: avg/p95/p99 response time.\n- Throughput: requests per minute.\n- Failure rate: percentage of failed transactions.\n\nSupports optional KQL filtering\n\nWhen to use:\n- Detecting significant changes in trace behavior (spike, dip, step change, trend change, distribution change, stationary/non‑stationary, indeterminable) and identifying when they occur.\n",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\"."
+            },
+            "end": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\"."
+            },
+            "kqlFilter": {
+              "description": "KQL filter for traces. Examples: 'service.name: \"my-service\"', 'host.name: \"web-*\"'.",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "groupBy": {
+              "default": "service.name",
+              "description": "Field to group results by. Use low-cardinality fields. \nExamples:\n  - Service level: service.name, service.environment, service.version\n  - Transaction level: transaction.name, transaction.type\n  - Infrastructure level: host.name, container.id, kubernetes.pod.name",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "latencyType": {
+              "default": "avg",
+              "description": "Aggregation type for latency change points analysis.",
+              "type": "string",
+              "enum": [
+                "avg",
+                "p95",
+                "p99"
+              ]
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Trace Change Points",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_index_info",
+        "description": "Discovers observability index patterns, fields, and field values in the user's Elasticsearch cluster.\n\n**When to use:**\n- Before calling tools with \"kqlFilter\" param to discover valid fields and values \n- To discover custom fields available beyond standard ECS or OTel fields\n- To understand which fields have data in the index\n- To understand the sample values and ranges for fields\n\n**When NOT to use:**\n- When you already know the field names and values you need\n\n**Examples:**\n- getIndexInfo(operation: \"get-index-patterns\" )\n- getIndexInfo(operation: \"list-fields\", index: \"logs-*\" )\n- getIndexInfo(operation: \"get-field-values\", index: \"logs-*\", fields: [\"host.name\"] )",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "enum": [
+                "get-index-patterns",
+                "list-fields",
+                "get-field-values"
+              ],
+              "description": "Operation to perform:\n- \"get-index-patterns\": Get observability index patterns and discovered data streams \n- \"list-fields\": List names of populated fields in an index (requires: index)\n- \"get-field-values\": Get values for specific fields (requires: index, fields)"
+            },
+            "index": {
+              "description": "Index pattern. Examples: \"logs-*\", \"metrics-*\". Required for \"list-fields\" and \"get-field-values\".",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "fields": {
+              "description": "Array of field names or wildcard patterns to get values for. Examples: [\"host.name\"], [\"attributes.app.*\"]. Required for \"get-field-values\".",
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "start": {
+              "default": "now-24h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-24h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "kqlFilter": {
+              "description": "KQL filter to scope field discovery. Examples: 'service.name: \"checkout\"'.",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "intent": {
+              "description": "Investigation focus to filter relevant fields. Examples: \"memory issues\", \"high latency\".",
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "required": [
+            "operation"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Index Info",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_service_topology",
+        "description": "Retrieves the service topology (dependency graph) for a service, with RED metrics (latency, throughput, error rate) per connection.\n\nReturns:\n- `connections`: source/target nodes with RED metrics. Each service node has a `service.name` field; external dependency nodes have a `span.destination.service.resource` field.\n- `nodeMetadata` (best-effort, may be absent): per-service badge data keyed by service name. Each entry may contain `alertsCount`, `sloStatus`, `sloCount`, `anomalySeverity`, `anomalyScore`. Pass this field through verbatim when building an `observability.service-map` attachment. When building that attachment, also set `serviceName` to the focal service and `timeRange` to the `start`/`end` used for this call (and `environment` when one applies) so the interactive map can scope its drill-down views.\n\nSupports downstream, upstream, or both directions.\n\nScoping: `environment` and `kuery` scope the `nodeMetadata` badges only. The `connections` graph is always built from all environments, so do not claim a topology is environment-specific.\n\nWhen to use:\n- Checking which direct dependencies are failing or slow (depth: 1)\n- Tracing cascading failures through multi-hop dependency chains\n- Understanding blast radius of a failing service (direction: \"upstream\")\n- Visualizing the full architecture around a service (direction: \"both\")\n\nWhen NOT to use:\n- For service-level metrics without topology, use `observability.get_trace_metrics`\n\nAfter reviewing topology results, consider:\n- Use `observability.get_trace_metrics` with timeseries to check latency/error trends over time\n- Use `observability.get_traces` to find error patterns in failing dependencies",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "serviceName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "description": "The name of the service to get the topology for"
+            },
+            "direction": {
+              "default": "downstream",
+              "description": "Direction of dependencies to retrieve. \"downstream\" shows what this service calls (dependencies). \"upstream\" shows what calls this service (callers). \"both\" shows both directions. Defaults to \"downstream\".",
+              "type": "string",
+              "enum": [
+                "downstream",
+                "upstream",
+                "both"
+              ]
+            },
+            "depth": {
+              "description": "Maximum number of hops to traverse. depth=1 returns only immediate (single-hop) dependencies. Omit for unlimited traversal (full multi-hop topology).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "environment": {
+              "description": "Service environment (e.g. \"production\") used to scope the returned `nodeMetadata` badges. Pass it whenever the user is looking at a single environment — otherwise alert, SLO and anomaly counts are aggregated across every environment. Omit for all environments.",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "kuery": {
+              "description": "KQL filter applied when computing the `nodeMetadata` alert and SLO badges, e.g. 'service.name: \"frontend\"'. Omit when no filter applies.",
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "serviceName"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Service Topology",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_logs",
+        "description": "Searches and filters logs, returning a histogram trend, total count, compact log samples, and message pattern categories in a single query.\n\nWhen to use:\n- Investigating log spikes, errors, or anomalies by iteratively narrowing down with KQL filters\n- Getting an overview of log volume and trends for a time window\n- Drilling into specific services, hosts, or containers during incident investigation\n\nHow to use (the \"funnel\" workflow):\n1. Start with a broad filter (or no kqlFilter) to see the landscape\n2. Review the totalCount, categories, and samples — identify noise (health checks, cron jobs, verbose info logs)\n3. Call again with NOT clauses added to kqlFilter to exclude noise\n4. Repeat until categories shows fewer than 20 distinct patterns or samples show the root cause\n5. Use groupBy (e.g. \"log.level\") to slice the histogram for richer trend analysis\n\nResponse structure:\n- histogram: time-series buckets [{bucket, count, group?}]. Controlled by bucketSize (bucket width) and groupBy (adds a \"group\" field to each bucket).\n- totalCount: total number of matching logs.\n- samples: the most recent log documents, controlled by limit (max count) and fields (which fields to include).\n- categories: top message patterns by frequency. This provides a quick overview of the most common log patterns.\n- topValues: top 10 values for fixed key fields: log.level, service.name, service.environment, host.name, agent.name, error.exception.type, kubernetes.namespace, kubernetes.node.name, kubernetes.pod.name, kubernetes.container.name. Not affected by groupBy or fields. Use these exact values when building kqlFilter or choosing a groupBy field — do not guess field values.\n\nWhen NOT to use:\n- For log rate spike/dip correlation analysis, use run_log_rate_analysis\n- For metrics or traces, use the dedicated metric/trace tools",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "default": "now-1h",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\". Defaults to now-1h."
+            },
+            "end": {
+              "default": "now",
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\". Defaults to now."
+            },
+            "index": {
+              "type": "string",
+              "maxLength": 4096,
+              "description": "Log index pattern"
+            },
+            "kqlFilter": {
+              "description": "KQL filter to narrow results. Build this iteratively by adding NOT clauses to exclude noise.\nExamples:\n - \"service.name: checkout\",\n - \"NOT message: \\\"GET /health\\\" AND NOT kubernetes.namespace: \\\"kube-system\\\"\",\n - \"error.message: * AND NOT message: \\\"Known benign warning\\\"\".",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "limit": {
+              "default": 10,
+              "description": "Maximum number of log samples to return. Defaults to 10.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "bucketSize": {
+              "description": "Histogram bucket size for the time-series trend. Examples: \"30s\", \"1m\", \"5m\", \"1h\". If not provided, automatically calculated from the time range to produce ~30 buckets.",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "groupBy": {
+              "description": "Field to group the histogram by. Examples: \"log.level\", \"service.name\", \"kubernetes.namespace\". Adds a second dimension to the trend for richer analysis.",
+              "type": "string",
+              "maxLength": 1024
+            },
+            "fields": {
+              "default": [
+                "message",
+                "error.message",
+                "error.exception.message",
+                "error.exception.type",
+                "service.name",
+                "host.name",
+                "container.id",
+                "trace.id",
+                "agent.name",
+                "kubernetes.container.name",
+                "kubernetes.node.name",
+                "kubernetes.namespace",
+                "kubernetes.pod.name",
+                "log.level"
+              ],
+              "description": "Fields to include in log samples and category samples. Overrides the default fields when provided.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Logs",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "observability_get_apm_correlations",
+        "description": "Analyzes APM transaction correlations to identify which dimensions are most associated with slow, failed, or throughput-anomalous transactions, or which infrastructure entities host slow transactions.\n\nThis is a \"unified correlations\" style tool intended to support investigations where you already have a scoped set of transactions and want to find what stands out within them.\n\nWhen to use this tool:\n- After observability.get_trace_metrics identifies a high-latency or high-failure service/endpoint, to find *which attributes* (host, version, cloud region, etc.) are over-represented in slow/failed transactions (metric=\"latency\" or metric=\"failure_rate\").\n- To investigate traffic spikes or drops and find which service attributes correlate with throughput changes (metric=\"throughput\").\n- To identify which specific infrastructure entities (hosts, pods, containers, cloud regions) are associated with slowness (metric=\"infra_metrics\").\n- To generate candidate hypotheses for root cause analysis (for example: \"slow requests are concentrated on a single host.name\" or \"failures are correlated with a specific user_agent.name\").\n\nWhen NOT to use this tool:\n- If you don't yet know which service/endpoint is unhealthy, start with observability.get_trace_metrics.\n- If you need the raw trace details, use observability.get_traces.\n\nNotes:\n- \"latency\" and \"infra_metrics\" correlations use a percentileThreshold (default p95) to define the slow subset. Scoring uses significant_terms (KL-divergence); this differs from the Kibana UI which uses a K-S test — scores are not directly comparable.\n- \"throughput\" computes Pearson correlation between overall RPM and per-field-value RPM timeseries; results with |correlation| < 0.3 are excluded. Requires at least a ~3-minute time range to produce meaningful results.\n- \"infra_metrics\" automatically uses infrastructure field candidates (host.name, container.id, kubernetes.pod.name, etc.) unless fieldCandidates is specified.\n- Results are best-effort and may be less useful when fieldCandidates include high-cardinality fields or fields without keyword mappings.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The start time of the query window using Elasticsearch date math. Examples: \"now-24h\", \"now-15m\"."
+            },
+            "end": {
+              "type": "string",
+              "maxLength": 1024,
+              "description": "The end time of the query window using Elasticsearch date math. Example: \"now\"."
+            },
+            "kqlFilter": {
+              "description": "KQL filter to scope transactions to a specific service, endpoint, environment, host, or trace. Examples: 'service.name: \"frontend\"', 'service.name: \"checkout\" AND transaction.name: \"POST /api/cart\"', 'trace.id: \"abc123\"'.",
+              "type": "string",
+              "maxLength": 4096
+            },
+            "metric": {
+              "default": "latency",
+              "description": "Metric to correlate on. \"latency\" finds dimensions over-represented among slow transactions. \"failure_rate\" finds dimensions over-represented among failed transactions. \"throughput\" finds dimensions whose presence correlates with changes in transaction rate (RPM) — useful for finding which attributes are associated with traffic spikes or drops. \"infra_metrics\" finds infrastructure entities (hosts, pods, containers, cloud regions) over-represented among slow transactions.",
+              "type": "string",
+              "enum": [
+                "latency",
+                "failure_rate",
+                "throughput",
+                "infra_metrics"
+              ]
+            },
+            "percentileThreshold": {
+              "default": 95,
+              "description": "For metric=\"latency\" and metric=\"infra_metrics\": defines what \"slow\" means using a percentile of transaction duration. Example: 95 means \"slow transactions are those at or above the p95 duration\". Ignored for metric=\"failure_rate\" and metric=\"throughput\".",
+              "type": "number",
+              "minimum": 50,
+              "maximum": 99.9
+            },
+            "fieldCandidates": {
+              "description": "Fields to test for correlations (keyword fields recommended). If omitted, defaults to common APM dimensions for latency/failure_rate/throughput, or infrastructure fields (host.name, container.id, kubernetes.*, cloud.*) for infra_metrics. Hard limit: 25. Use observability.get_index_info to discover valid fields and values before expanding this list.",
+              "minItems": 1,
+              "maxItems": 25,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "limit": {
+              "default": 10,
+              "description": "Maximum number of correlated values to return per field. Defaults to 10. Hard limit: 20.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get APM Correlations",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_search",
+        "description": "A powerful tool for searching and analyzing data within your Elasticsearch cluster.\nIt supports both full-text relevance searches and structured analytical queries.\n\nUse this tool for any query that involves finding documents, counting, aggregating, or summarizing data from a known index.\n\nExamples of queries:\n- \"find articles about serverless architecture\"\n- \"search for support tickets mentioning 'billing issue' or 'refund request'\"\n- \"what is our policy on parental leave?\"\n- \"list all products where the category is 'electronics'\"\n- \"show me the last 5 documents from that index\"\n- \"show me the sales over the last year break down by month\"\n\nNote:\n- The 'index' parameter can be used to specify which index to search against.\n If not provided, the tool will decide itself which is the best index to use.\n- It is perfectly fine not to specify the 'index' parameter. It should only be specified when you already\n know about the index and fields you want to search on, e.g. if the user explicitly specified it.\n    ",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A natural language query expressing the search request"
+            },
+            "index": {
+              "description": "(optional) Index or index-pattern to search against. If not provided, will automatically select the best index to use based on the query.",
+              "type": "string"
+            },
+            "time_range": {
+              "description": "(optional) Time range to scope the search. Falls back to screen context or last 24 hours.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "Start of the time range, e.g. \"now-24h\" or \"2026-01-01T00:00:00Z\""
+                },
+                "to": {
+                  "type": "string",
+                  "description": "End of the time range, e.g. \"now\" or \"2026-01-31T23:59:59Z\""
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Search for Elasticsearch Documents",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_get_document_by_id",
+        "description": "Retrieve the full content (source) of an Elasticsearch document based on its ID and index name.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "ID of the document to retrieve"
+            },
+            "index": {
+              "type": "string",
+              "description": "Name of the index to retrieve the document from"
+            }
+          },
+          "required": [
+            "id",
+            "index"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Document by ID",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_execute_esql",
+        "description": "Execute an ES|QL query and return the results in a tabular format.\n\n## Usage\n\nThis tool runs an ES|QL query; it does not write one.\n\n### Where the query comes from\n\nBy default, when you need a new query, use the `platform_core_generate_esql` tool rather than writing it yourself: it inspects the target data and applies ES|QL guidance that is easy to get wrong when writing a query from memory.\nAdapting an earlier query to a new question, such as another metric or field, counts as writing a new query: call `platform_core_generate_esql` again for each new question.\n\nYou can run a query as-is when it comes from:\n- the user,\n- your instructions or a skill you loaded, such as a query template,\n- the result of another tool, or an attachment.\n\nThese are default guidelines. If your instructions or a skill you loaded tell you to write ES|QL queries yourself and run them with this tool, do so. Do the same if the `platform_core_generate_esql` tool is not available to you.\n\n### Using a limit\n\nThe `limit` parameter can be used to limit the number of results to return. It defaults to 100.\nYou should avoid using a higher limit value unless explicitly asked by the user or if you know for sure the length of the data will not be a problem.\nNote that this option can't be used to increase the number of results if the query already defines a `LIMIT` clause - the lowest limit will always prevail.\n\n### Using a filter\n\nThe `filter` parameter takes an Elasticsearch Query DSL object that is combined with the query using AND, and can only narrow the results.\nUse it only when something outside the query itself requires the results to be narrowed; it is not a substitute for writing a `WHERE` clause in the query.\nIt is parsed separately from the query text, so it cannot reference `?named` parameters.\nPrefer a filter that every targeted index can match: against a wildcard pattern such as `FROM logs-*`, a clause naming a field that only some indices have will drop the others from the results.\n\n### Waiting time\n\nSet `timeout_seconds` to fail fast on exploratory queries over large or frozen-tier data; a query that hits it returns an error.\n\n## API documentation\n- ES|QL reference: https://www.elastic.co/docs/reference/query-languages/esql\n- Query DSL reference (for the filter parameter): https://www.elastic.co/docs/reference/query-languages/querydsl",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "The ES|QL query to execute"
+            },
+            "params": {
+              "description": "(Optional) The parameter values to use for the query",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "time_range": {
+              "description": "(Optional) Time range for named parameters ?_tstart and ?_tend. Falls back to screen context or last 24 hours. Only applied when the query references ?_tstart / ?_tend, e.g. `WHERE @timestamp >= ?_tstart AND @timestamp < ?_tend`, or `PROMQL index=<target> start=?_tstart end=?_tend <name>=(<expression>)`; otherwise the query runs without it and a warning is returned.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "Start of the time range, e.g. \"now-24h\" or \"2026-01-01T00:00:00Z\""
+                },
+                "to": {
+                  "type": "string",
+                  "description": "End of the time range, e.g. \"now\" or \"2026-01-31T23:59:59Z\""
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            },
+            "limit": {
+              "default": 100,
+              "description": "(Optional) Can be set to limit the number of results to return. Defaults to 100.",
+              "type": "number"
+            },
+            "filter": {
+              "description": "(Optional) An Elasticsearch Query DSL object combined with the query using AND, e.g. {\"term\": {\"status\": \"open\"}}. It can only narrow the results, never widen them. This is not a WHERE clause: it is pushed down to the data source, so it removes documents before any ES|QL command sees them, and it is parsed separately from the query text, so it cannot reference ?named parameters.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 100000
+              },
+              "additionalProperties": {}
+            },
+            "timeout_seconds": {
+              "description": "(Optional) The maximum seconds to wait for this query before giving up. It can only shorten the wait: the deployment's own request timeout (30 seconds by default) still applies, so a larger value has no effect beyond it, and when omitted that timeout applies alone. A short value makes a query over a large or frozen-tier data set time out, and `limit` does not shorten a scan.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Execute ES|QL",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_generate_esql",
+        "description": "Generate an ES|QL query from a natural language query, including PromQL via the PROMQL source command. ES|QL reference: https://www.elastic.co/docs/reference/query-languages/esql\n\n## Writing the `query`\n\nDescribe the data and the result to return, and whether it is over time (such as for a line chart) or a single value per group, not how to compute it: leave out ES|QL or PromQL syntax, functions, formulas, range selectors such as [5m] and steps, unless the user provided them.\n\nSet the time range with `time_range` rather than describing it in `query`, unless `disable_named_params` is true: `time_range` only provides the ?_tstart and ?_tend parameters, so without them, describe the time range in `query`.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A natural language query to generate an ES|QL query from."
+            },
+            "index": {
+              "description": "(optional) Index, index-pattern, or ES|QL view to query. ",
+              "type": "string"
+            },
+            "context": {
+              "description": "(optional) Additional context that could be useful to generate the ES|QL query",
+              "type": "string"
+            },
+            "execute_query": {
+              "default": true,
+              "description": "(optional) If false, only validate the query using AST. If true (default), will execute the query to ensure it is valid before returning it.",
+              "type": "boolean"
+            },
+            "disable_named_params": {
+              "default": false,
+              "description": "(optional) If true, disables the instruction to use named parameters (?_tstart, ?_tend) for time range filtering. Defaults to false.",
+              "type": "boolean"
+            },
+            "time_range": {
+              "description": "(optional) Time range to use for named parameters ?_tstart and ?_tend when validating the generated query. If not provided, falls back to the time range from the screen context.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "Start of the time range in Elasticsearch-compatible date format - Date Math or ISO 8601,, e.g. \"now-24h\" or \"2026-01-01T00:00:00Z\""
+                },
+                "to": {
+                  "type": "string",
+                  "description": "End of the time range in Elasticsearch-compatible date format - Date Math or ISO 8601,, e.g. \"now\" or \"2026-01-31T23:59:59Z\""
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Generate ES|QL",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_get_index_mapping",
+        "description": "Retrieve mappings for indices, aliases or datastreams, or the output columns of an ES|QL view. A view is not an index: if a name is missing from list_indices indices, check views before reporting it as not found.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "indices": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of indices, aliases, datastreams, or ES|QL views to retrieve fields for. Views return their output columns."
+            },
+            "raw": {
+              "default": false,
+              "description": "(Optional) Whether to return the raw mapping tree instead of the summarized fields.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "indices"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Get Index Mapping",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_list_indices",
+        "description": "List the indices, aliases, datastreams, ES|QL views, and external ES|QL datasets from the Elasticsearch cluster.\n\nThe 'pattern' optional parameter is an index pattern which can be used to filter resources.\nThis parameter should only be used when you already know of a specific pattern to filter on,\ne.g. if the user provided one. Otherwise, do not try to invent or guess a pattern.\n\nES|QL views and datasets are not indices. They can only be queried with ES|QL (\"FROM <name>\");\nthey do not support _search. A view name that is absent from the indices list can still be a\nvalid ES|QL source — check the views list before reporting that a name was not found.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "default": "*",
+              "description": "Index pattern to match Elasticsearch indices, aliases, datastreams, and ES|QL view names.\n      - Correct examples: '.logs-*', '*data*', 'metrics-prod-*', 'my-specific-index', '*'\n      - Should only be used if you are certain of a specific index pattern to filter on. *Do not try to guess*.\n      - Defaults to '*' to match all indices.",
+              "type": "string"
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "List Indices, aliases, datastreams, ES|QL views, and Data Sources",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_index_explorer",
+        "description": "List relevant indices, aliases, datastreams, and ES|QL views based on a natural language query.\n\nThe 'indexPattern' parameter can be used to filter indices by a specific pattern, e.g. 'foo*'.\nThis should *only* be used if you know what you're doing (e.g. if the user explicitly specified a pattern).\nOtherwise, leave it empty to search against all indices.\n\n*Example:*\nUser: \"Show me my latest alerts\"\nYou: call tool 'index_explorer' with { query: 'indices containing user alerts' }\nTool result: [{ type: \"index\", name: '.alerts' }]\n",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A natural language query to infer which indices, aliases or datastreams to use."
+            },
+            "limit": {
+              "description": "(optional) Limit the max number of indices to return. Defaults to 1.",
+              "type": "number"
+            },
+            "indexPattern": {
+              "description": "(optional) Index pattern to filter indices by. Defaults to *.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Explore Indices",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_product_documentation",
+        "description": "Search and retrieve documentation about Elastic products (Kibana, Elasticsearch, Elastic Security, Elastic Observability).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Search query to retrieve documentation about Elastic products. Rewritten in English to best match the documentation content."
+            },
+            "product": {
+              "description": "Product to filter by: \"kibana\", \"elasticsearch\", \"observability\", or \"security\"",
+              "type": "string",
+              "enum": [
+                "kibana",
+                "elasticsearch",
+                "observability",
+                "security"
+              ]
+            },
+            "max": {
+              "default": 3,
+              "description": "Maximum number of documents to return. Defaults to 3.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Search Elastic Product Documentation",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_core_integration_knowledge",
+        "description": "Search and retrieve knowledge from Fleet-installed integrations. This includes information on how to configure and use integrations for data ingestion into Elasticsearch.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Search query to retrieve knowledge about Fleet-installed integrations, like specific integration names, configuration questions, or data ingestion topics. Rewrite the query to English and incorporate relevant context from the conversation history."
+            },
+            "max": {
+              "default": 5,
+              "description": "Maximum number of documents to return. Defaults to 5.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Search Fleet Integration Knowledge",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "nightshift_record_system_learning",
+        "description": "Record a durable fact about how this system is built or behaves — an architectural constraint, a dependency, a runtime behaviour, an ownership boundary, or an invariant. Recording a category again replaces the previous entry for it. Record only what a future investigation could not have worked out for itself and that a human had to correct or redirect you on. Keep it to 1-4 lines of plain language with no raw MEM_* references.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "tree_id": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "The symptom:<slug> tree this learning belongs to. Use the id from decision-trees/monitors.md, or the slug you are creating."
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "architecture",
+                "dependency",
+                "relationship",
+                "runtime_behavior",
+                "data_flow",
+                "ownership",
+                "invariant"
+              ],
+              "description": "Which aspect of the system this learning is about."
+            },
+            "content": {
+              "type": "string",
+              "maxLength": 2048,
+              "description": "The learning, in 1-4 lines of plain language."
+            }
+          },
+          "required": [
+            "tree_id",
+            "category",
+            "content"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Record System Learning",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "nightshift_record_tool_learning",
+        "description": "Record a durable fact about using a connector — an error and how to avoid it, a capability or limitation, a query pattern that works, or when to reach for this connector over another. Recording the same connector and category again replaces the previous entry. Record only what a future investigation could not have worked out for itself and that a human had to correct or redirect you on. Keep it to 1-4 lines of plain language with no raw MEM_* references.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "tree_id": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "The symptom:<slug> tree this learning belongs to. Use the id from decision-trees/monitors.md, or the slug you are creating."
+            },
+            "connector_name": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "The connector this learning is about."
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "error",
+                "capability",
+                "limitation",
+                "usage_pattern",
+                "tool_selection",
+                "query_pattern",
+                "docs_gap"
+              ],
+              "description": "What kind of tool behaviour this learning captures."
+            },
+            "content": {
+              "type": "string",
+              "maxLength": 2048,
+              "description": "The learning, in 1-4 lines of plain language."
+            }
+          },
+          "required": [
+            "tree_id",
+            "connector_name",
+            "category",
+            "content"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Record Tool Learning",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "nightshift_record_remediation",
+        "description": "Record the remediation that actually resolved this issue, so the next investigation of the same symptom can propose it. Recording again replaces the previous remediation. Record only what a future investigation could not have worked out for itself and that a human had to correct or redirect you on. Keep it to 1-4 lines of plain language with no raw MEM_* references.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "tree_id": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "The symptom:<slug> tree this learning belongs to. Use the id from decision-trees/monitors.md, or the slug you are creating."
+            },
+            "content": {
+              "type": "string",
+              "maxLength": 2048,
+              "description": "The remediation that resolved the issue, in 1-4 lines of plain language."
+            }
+          },
+          "required": [
+            "tree_id",
+            "content"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Record Remediation",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "nightshift_submit_optimizer_result",
+        "description": "Finalize this reinforcement turn. Submits the decision-tree files you edited or created so they are validated and persisted. Call this exactly once, at the end of the turn, even when you made no changes — in that case pass an empty symptom_trees list.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "symptom_trees": {
+              "default": [],
+              "description": "The decision-tree files you edited or created this turn. Submit an empty list when the existing tree already covers this investigation.",
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tree_id": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "description": "Identifier of the tree, formatted as symptom:<slug>. For an existing tree, use symptom:<symptom> with the symptom from the decision-trees/monitors.md table; for a new tree use the symptom slug you chose."
+                  },
+                  "file_path": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "description": "Path to the edited markdown file under decision-trees/."
+                  },
+                  "evidence_gatherer_metadata": {
+                    "default": [],
+                    "description": "One entry per evidence_gatherer node, formatted '<node_id>: <description>'. Describe the toolset used, what data it gathers and from which sources, preserving exact query entities such as index patterns, field names, metric names, service names and filters.",
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 4096
+                    }
+                  },
+                  "merged_nodes": {
+                    "default": [],
+                    "description": "Existing nodes you collapsed into another node, so their visit and reinforcement history moves with them. Leave empty when you merged nothing.",
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "minItems": 1,
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "description": "Ids of nodes from the existing tree that you folded into `into` and removed."
+                        },
+                        "into": {
+                          "type": "string",
+                          "maxLength": 64,
+                          "description": "Id of the node in your edited tree that absorbed them."
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "into"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "tree_id",
+                  "file_path"
+                ]
+              }
+            },
+            "traversals": {
+              "default": [],
+              "description": "One entry per decision tree this investigation followed, whether or not you edited it. Name the nodes in order, not each edge.",
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tree_id": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "description": "Identifier of the tree, formatted as symptom:<slug>. For an existing tree, use symptom:<symptom> with the symptom from the decision-trees/monitors.md table; for a new tree use the symptom slug you chose."
+                  },
+                  "visited_path": {
+                    "default": [],
+                    "description": "Node ids this investigation followed, in order, on the tree you are submitting (after your edits). Example: [\"S1\",\"E1\",\"D1\",{\"id\":\"E2\",\"condition\":\"yes\"},\"X1\"]. Use an object only when several edges join the previous node to this one.",
+                    "maxItems": 201,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 64,
+                          "description": "Mermaid id of the next node, e.g. E2."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 64,
+                              "description": "Mermaid id of the next node."
+                            },
+                            "condition": {
+                              "description": "Label of the edge from the previous node. Only when several edges join those two nodes.",
+                              "type": "string",
+                              "maxLength": 1024
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "causal_path": {
+                    "default": [],
+                    "description": "Only when the root cause was verified: the same node-id walk from the symptom to the confirmed end. Each edge on it must carry ✅. Leave empty otherwise.",
+                    "maxItems": 201,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 64,
+                          "description": "Mermaid id of the next node, e.g. E2."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 64,
+                              "description": "Mermaid id of the next node."
+                            },
+                            "condition": {
+                              "description": "Label of the edge from the previous node. Only when several edges join those two nodes.",
+                              "type": "string",
+                              "maxLength": 1024
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "tree_id"
+                ]
+              }
+            },
+            "summary": {
+              "default": "",
+              "description": "One or two sentences describing what changed in the tree, or why nothing changed.",
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Submit Optimizer Result",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_inspect_streams",
+        "description": "Inspect one or many streams at once, returning only the requested aspects. Replaces the need to call multiple individual tools.\n\n**When to use:**\n- User asks \"what streams do I have?\" — use names: [\"*\"], aspects: [\"overview\"]\n- User asks about quality/storage across all streams — use names: [\"*\"], aspects: [\"quality\"] or [\"lifecycle\"]\n- User wants a deep dive on one stream — use names: [\"logs.ecs.nginx\"], aspects: [\"overview\", \"schema\", \"processing\", \"routing\"]\n- User asks about multiple specific streams — use names: [\"stream1\", \"stream2\"], aspects: [\"overview\", \"quality\"]\n\n**Aspects:**\n- overview: name, type, description, document count (always included for context)\n- schema: mapped fields (own + inherited with source attribution), unmapped fields from recent documents, dynamic_mapping setting, and an interpretive note explaining field indexing behavior for this stream\n- quality: assessment (primary interpretation — follow this), quality_score, pipeline_updated_at, last_failure_at, failure data per time window (last_5m, last_24h, since_pipeline_update — each with count and pct), failure store status\n- lifecycle: retention policy (effective, with phase summary for ILM), storage size, document count\n- processing: full processing chain with source attribution (own + inherited steps for wired streams)\n- routing: child stream routes with conditions (wired streams only)\n\nAll aspects return current-state data. For time-windowed diagnostics, use platform.streams.diagnose_stream.\n\n**Important:** The processing and schema aspects already include inherited ancestor data\nwith source attribution. Do not call this tool on parent streams to check inherited\nconfiguration — it is already resolved in the child's result.\n\n**Efficiency:** Do not re-call for streams you already inspected in this conversation unless a write tool has modified them since. Results are current-state and remain valid until a write occurs.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Stream names to inspect. Use [\"*\"] for all streams. Examples: [\"logs.ecs.nginx\"], [\"logs.ecs.nginx\", \"logs.otel.apache\"], [\"*\"]"
+            },
+            "aspects": {
+              "default": [
+                "overview"
+              ],
+              "description": "What information to return. Default: [\"overview\"]. Options: overview, schema, quality, lifecycle, processing, routing. Use multiple aspects for a deep dive on specific streams.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "overview",
+                  "schema",
+                  "quality",
+                  "lifecycle",
+                  "processing",
+                  "routing"
+                ]
+              }
+            }
+          },
+          "required": [
+            "names"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Inspect Streams",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_diagnose_stream",
+        "description": "Gathers time-windowed health metrics, failure store error samples, and degraded\nfield breakdown for a single stream. This is the diagnostic investigation tool —\nuse it to understand what is going wrong and when.\n\nResults include a `time_window` showing the exact time range queried, and each\nerror group includes `first_seen` / `last_seen` timestamps. Use `last_seen` to\ndetermine whether errors are still active or historical.\n\nWhen degraded documents are present, `degraded_fields` lists which specific\nfields triggered the `_ignored` flag during indexing (e.g. a keyword value\nexceeding `ignore_above`, or a type mismatch with `ignore_malformed`). Each\nentry includes the field name, document count, last occurrence timestamp,\na `mapping` object with the effective Elasticsearch mapping constraints for\nthat field (e.g. `{ type: \"keyword\", ignore_above: 8191 }`), and a\n`sample_value` showing the actual field value from a recent degraded document.\nCompare `sample_value` against `mapping` constraints to determine root cause\n(e.g. string length vs `ignore_above` limit). Do not guess or assume defaults.\n\n**Before attempting fixes:** If `last_seen` is not near `time_window.to`, the errors\nmay be stale. Re-diagnose with a shorter time_range (e.g. \"1h\") to confirm the issue\nstill persists. Do not fix stale errors.\n\nEach error group includes a `sample_document` — the flattened original document that\nfailed ingestion. Use these field values to understand what triggered the error (e.g.\nwhat value a field contained when a type mismatch occurred).\n\n**Cross-referencing with configuration:** This tool returns diagnostic data only — you\nperform the analysis. For the processing chain, call platform.streams.inspect_streams with aspects\n`['processing']` in parallel. Error messages typically name the operation that failed\nand the field/value involved — match these against the `action` and field parameters\nof steps in the processing chain to identify the responsible step and which stream\n(via `source` attribution) defines it. For ad-hoc queries against the full failure\nstore (custom filters, aggregations, more samples), use platform.streams.query_documents with\nsource: 'failures'.\n\n**When to use:**\n- User asks \"why is my stream broken?\" or \"diagnose issues with stream X\"\n- User reports ingestion failures or data quality problems\n- platform.streams.inspect_streams shows high degraded_pct — call this tool for per-field breakdown\n- Before attempting to fix processing — diagnose first to understand the root cause\n- After applying a fix — only verify when the user asks. Compare last_seen on error groups to the applied_at timestamp from the write result. If last_seen < applied_at, those errors are pre-fix residuals\n\n**When NOT to use:**\n- User just wants to browse data — use platform.streams.inspect_streams\n- User wants general stream info without problems — use platform.streams.inspect_streams\n\n**Efficiency:** If you already called this tool for the same stream earlier in the conversation and no write tools have modified it since, the prior result is still valid — do not re-call. When you need both diagnostic data and configuration context, call this tool and platform.streams.inspect_streams in parallel.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Exact stream name to diagnose, e.g. \"logs.ecs.nginx\""
+            },
+            "time_range": {
+              "description": "Lookback period for failed doc counts and error samples. Uses date math: \"1h\", \"6h\", \"24h\", \"7d\". Default: \"24h\". Use shorter ranges to check if issues are still active.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Diagnose Stream",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_query_documents",
+        "description": "Queries or aggregates data from a stream using a natural language description. Supports querying both the primary data store and the failure store (rejected documents) via the `source` parameter. The tool translates the description into an Elasticsearch query internally. Returns documents in flat dot-notation format and/or aggregation results.\n\n**When to use:**\n- User asks to \"show me recent documents\" or \"what does the data look like?\"\n- User asks about specific field values or patterns in the data\n- User wants aggregated metrics (counts, top values, histograms, etc.)\n- After platform.streams.diagnose_stream flags processing errors — use source: \"failures\" to see raw rejected documents, run custom filters, or aggregate error patterns\n\n**When NOT to use:**\n- User wants pre-computed quality/lifecycle metrics — use the focused tool\n- User wants field definitions — use platform.streams.inspect_streams with aspects: [\"schema\"]\n- First-pass failure diagnosis — use platform.streams.diagnose_stream first for grouped error analysis with sample documents. Use source: \"failures\" here for follow-up queries when you need more samples or custom filters\n\n**Formatting documents:**\n- Full/raw documents: show each as a compact \"field.name: value\" block. Omit stream.name (already known).\n- Browsing/summarizing: show a table with @timestamp and 3-4 key fields (e.g. body.text, host.name, log.level). Mention how many fields were omitted.\n- Failure store documents: show error.type and error.message first, then key fields from document.source.* that relate to the error.\n**Formatting aggregations:** Always include the metric value alongside each key (e.g. \"host2 — 1,532 docs\", \"200 — 45.2%\"). For terms aggregations, show the doc_count. For metric aggregations, show the computed value with units where known.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Exact stream name, e.g. \"logs.ecs.nginx\""
+            },
+            "query": {
+              "type": "string",
+              "description": "Natural language description of what to search or aggregate. Include field names when known. Examples:\n- \"show me 10 recent documents\"\n- \"top 5 values of host.name\"\n- \"count documents by log.level\"\n- \"errors from the last hour\"\n- \"average event.duration where http.response.status_code >= 500\""
+            },
+            "source": {
+              "default": "data",
+              "description": "Which store to query. \"data\" (default) queries successfully indexed documents. \"failures\" queries the failure store — rejected documents wrapped with error metadata (error.type, error.message, error.stack_trace, and the original document under document.source). Use \"failures\" after diagnose_stream flags processing errors to see raw rejected documents.",
+              "type": "string",
+              "enum": [
+                "data",
+                "failures"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "query"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Query Documents",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_design_pipeline",
+        "description": "Designs changes to a stream's processing pipeline based on a natural language description. Does NOT apply changes — pass the result to the update stream tool to commit.\n\nThe tool fetches the stream's current pipeline, naming convention (ECS/OTel), and schema internally. It applies your described change to the existing pipeline, simulates it against sample documents, and returns the full proposed pipeline for review.\n\n**When to use:**\n- Adding new processing steps: \"parse Apache logs from body.text using grok\"\n- Modifying existing steps: \"change the grok pattern to also capture the port\"\n- Removing steps: \"remove the convert step for status\"\n- Building a pipeline from scratch: \"parse syslog, extract timestamps, convert types, and clean up temp fields\"\n\n**When NOT to use:**\n- Inspecting the current pipeline: use the inspect streams tool with aspects: [\"processing\"]\n- Applying the pipeline: pass the returned steps to the update stream tool\n\n**Important:**\n- Sample documents are fetched automatically from the stream. You do not need to fetch or pass documents.\n- The returned steps array is the COMPLETE proposed pipeline — pass it directly to the update stream tool to replace the stream's processing.\n- Simulation may be partial when existing steps are modified (documents already reflect prior processing).\n\n**Result:** Returns the complete proposed pipeline, a summary, field changes with sample values, simulation results (success rate, errors, simulation mode), samples info, and any warnings or hints.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "stream_name": {
+              "type": "string",
+              "description": "Exact stream name, e.g. \"logs.otel.linux\""
+            },
+            "instruction": {
+              "type": "string",
+              "description": "Natural language instruction describing what to change in the processing pipeline. Examples: \"parse syslog from body.text using grok\", \"add a date parser for the timestamp field\", \"remove the convert step for status\", \"rename attributes.src_ip to source.ip\""
+            },
+            "samples": {
+              "description": "How to obtain sample documents for simulation. Omit to auto-fetch 100 recent documents from the stream (recommended). Use { source: \"stream\", size: N } to control the sample size. Use { source: \"inline\", documents: [...], status: \"processed\"|\"unprocessed\" } to provide your own.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "const": "stream"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "const": "inline"
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      }
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "processed",
+                        "unprocessed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "documents",
+                    "status"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "stream_name",
+            "instruction"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Design Pipeline",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_list_ilm_policies",
+        "description": "List available ILM (Index Lifecycle Management) policies on this cluster.\n\n**When to use:**\n- User wants to set ILM retention but doesn't know the policy name\n- User asks \"what ILM policies are available?\" or \"show me lifecycle policies\"\n- Before suggesting an ILM policy in update_stream — verify the policy exists\n\nReturns policy names, full phase definitions (with min_age, rollover, delete settings),\nmanaged/deprecated status, and which streams and indices currently use each policy.\nInternal system policies (managed + dot-prefixed) are filtered out.\n\n**Efficiency:** ILM policies are cluster-global. Call once per conversation, not per stream.\nResults remain valid until the user creates or modifies policies (outside this skill's scope).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "List ILM Policies",
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_update_stream",
+        "description": "Applies changes to a stream's configuration. This tool MUTATES state.\n\n**Intent gate:** Only call this tool when the user has given a direct, explicit instruction\nto apply changes — e.g. \"fix it\", \"apply it\", \"go ahead\", \"do it\", \"yes\". Questions like\n\"how can we fix this?\", \"what would you suggest?\", or \"what's the best approach?\" are NOT\ninstructions — they are requests for analysis. For those, use platform.streams.design_pipeline to\ninvestigate and present findings, then stop and wait for the user to confirm.\n\n**Cancellation:** If this tool returns a result indicating the operation was declined,\nacknowledge it for this specific operation. Do NOT retry the same operation with different\nparameters. You may continue with other unrelated operations the user requested.\n\n**Processing:** Set changes.processing to the complete pipeline array. The array replaces the entire pipeline.\n- Use platform.streams.design_pipeline to design new or modified steps. To remove a step, omit it from the array. To reorder, change the array order.\n- Get the current pipeline from platform.streams.inspect_streams (aspects: [\"processing\"]) or from a platform.streams.design_pipeline result.\n- Never construct step objects manually — only use objects from platform.streams.design_pipeline or platform.streams.inspect_streams.\n- The steps MUST go in changes.processing, not as a top-level parameter.\n\n**Other changes:**\n- description: Update stream description\n- lifecycle: Set retention (inherit, dsl with data_retention, or ilm with policy name)\n- fields: Map fields with type definitions (e.g. {\"response_time\":{\"type\":\"long\"}})\n- failure_store: Configure failure store (inherit, disabled, enabled with retention)",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Exact stream name, e.g. \"logs.ecs.nginx\""
+            },
+            "changes": {
+              "type": "object",
+              "properties": {
+                "processing": {
+                  "description": "The complete processing pipeline as an array of step objects. Replaces the entire pipeline. Use the design pipeline tool to construct new steps. To remove a step, omit it. To reorder, change the array order.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {},
+                    "description": "A Streamlang step object from the design pipeline or inspect streams tool. Pass through as-is — do not construct manually."
+                  }
+                },
+                "description": {
+                  "description": "Updated stream description",
+                  "type": "string"
+                },
+                "lifecycle": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "inherit",
+                        "dsl",
+                        "ilm"
+                      ],
+                      "description": "\"inherit\" from parent (wired only), \"dsl\" for data retention period, \"ilm\" for ILM policy"
+                    },
+                    "data_retention": {
+                      "description": "For \"dsl\" only: retention period, e.g. \"30d\", \"90d\", \"1y\". Omit for unlimited.",
+                      "type": "string"
+                    },
+                    "ilm_policy": {
+                      "description": "For \"ilm\" only: ILM policy name. Use list_ilm_policies to discover available policies.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "fields": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Field type: keyword, match_only_text, long, double, date, boolean, ip, geo_point, system"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  },
+                  "description": "Map of field names to definitions. Example: {\"response_time\":{\"type\":\"long\"}}"
+                },
+                "failure_store": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "inherit",
+                        "disabled",
+                        "enabled",
+                        "enabled_no_lifecycle"
+                      ],
+                      "description": "\"inherit\" from parent, \"disabled\", \"enabled\" with retention, or \"enabled_no_lifecycle\""
+                    },
+                    "data_retention": {
+                      "description": "For \"enabled\" only: retention period for failed documents, e.g. \"30d\".",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              },
+              "description": "All modifications go INSIDE this object. For processing changes, set changes.processing = [steps]. For lifecycle changes, set changes.lifecycle = {...}. Never put processing or other change keys at the top level — they will be ignored."
+            },
+            "confirmation_body": {
+              "description": "Narrative summary of what will change and why. Shown in a confirmation UI when available; otherwise serves as the agent's reasoning log for this operation. This is NOT an instruction — it does not drive the change. The actual changes go in the `changes` object.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "changes"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Update Stream",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_create_partition",
+        "description": "Creates a child stream (partition) under a parent wired stream with a routing condition. This tool MUTATES state — only call when the user explicitly asks to create a partition, route, or child stream.\n\n**Cancellation:** If this tool returns a result indicating the operation was declined, stop immediately, acknowledge, and ask how to proceed. Do NOT retry.\n\nChild names MUST follow the parent.childname convention: for parent \"logs.ecs\", use \"logs.ecs.nginx\"; for parent \"logs.otel\", use \"logs.otel.nginx\".\n\nOnly works on wired streams. When creating multiple children under the same parent, call this tool sequentially (they modify the parent's routing table). Children under different parents can be created in parallel.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "parent": {
+              "type": "string",
+              "description": "Parent stream name, e.g. \"logs.ecs\""
+            },
+            "child_name": {
+              "type": "string",
+              "description": "Full child stream name. MUST start with the parent name followed by a dot. For parent \"logs.ecs\" use \"logs.ecs.nginx\", for parent \"logs.otel\" use \"logs.otel.nginx\", etc."
+            },
+            "condition_json": {
+              "type": "string",
+              "description": "JSON string of the routing condition object. Examples: '{\"field\":\"service.name\",\"eq\":\"nginx\"}' for equality, '{\"and\":[{\"field\":\"log.level\",\"eq\":\"error\"},{\"field\":\"service.name\",\"eq\":\"api\"}]}' for AND, '{\"never\":{}}' for never-match."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "enabled",
+                "disabled"
+              ],
+              "description": "Routing status. Use \"enabled\" unless the condition is a never-match."
+            },
+            "confirmation_body": {
+              "description": "Narrative summary of what will be created and why. Include parent hierarchy, existing children, the new child name, and the routing condition. Shown in a confirmation UI when available; otherwise serves as the agent's reasoning log for this operation. This is NOT an instruction — it does not drive the operation.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "parent",
+            "child_name",
+            "condition_json",
+            "status"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Create Partition",
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "platform_streams_delete_stream",
+        "description": "Permanently deletes a stream and all of its child streams. This is irreversible and MUTATES state — only call when the user explicitly instructs you to delete.\n\n**Cancellation:** If this tool returns a result indicating the operation was declined, acknowledge it for this specific operation. Do NOT retry the same operation. You may continue with other unrelated operations the user requested.\n\n**When to use:**\n- User explicitly says \"delete stream X\" or \"remove stream X\"\n\n**When NOT to use:**\n- User is asking questions (\"what would happen if we deleted...?\") — explain the impact instead\n- User wants to stop routing to a child — suggest disabling the routing rule on the parent instead\n- User wants to remove processors or field mappings — use the appropriate focused tool",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Stream name to delete, e.g. \"logs.ecs.nginx\""
+            },
+            "confirmation_body": {
+              "description": "Narrative summary of what will be deleted and why. Include child streams, approximate document count, retention policy, and any warnings. Shown in a confirmation UI when available; otherwise serves as the agent's reasoning log for this operation. This is NOT an instruction — it does not drive the operation.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "annotations": {
+          "title": "Delete Stream",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      }
+    ],
+    "error": null,
+    "withheld": [
+      "nightshift_record_remediation",
+      "nightshift_record_system_learning",
+      "nightshift_record_tool_learning",
+      "nightshift_submit_optimizer_result",
+      "observability_get_index_info",
+      "platform_context_engine_install_automation_template",
+      "platform_core_cases_find_templates",
+      "platform_core_cases_get_attachments",
+      "platform_core_generate_esql",
+      "platform_core_generate_workflow",
+      "platform_core_get_workflow_execution_status",
+      "platform_core_index_explorer",
+      "platform_core_integration_knowledge",
+      "platform_core_list_inference_endpoints",
+      "platform_core_list_workflow_executions",
+      "platform_core_product_documentation",
+      "platform_core_resume_workflow_execution",
+      "platform_core_search",
+      "platform_proposals_revise",
+      "platform_streams_create_partition",
+      "platform_streams_delete_stream",
+      "platform_streams_design_pipeline",
+      "platform_streams_diagnose_stream",
+      "platform_streams_inspect_streams",
+      "platform_streams_list_ilm_policies",
+      "platform_streams_query_documents",
+      "platform_streams_update_stream",
+      "platform_workflows_get_connectors",
+      "platform_workflows_get_examples",
+      "platform_workflows_get_step_definitions",
+      "platform_workflows_get_trigger_definitions",
+      "platform_workflows_get_workflow",
+      "platform_workflows_validate_workflow",
+      "platform_workflows_workflow_execute_step"
+    ]
+  }
+}

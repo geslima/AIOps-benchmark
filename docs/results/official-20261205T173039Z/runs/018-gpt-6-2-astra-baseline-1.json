@@ -1,0 +1,84 @@
+{
+  "id": "018-gpt-6-2-astra-baseline-1",
+  "position": 18,
+  "model": "gpt-6-2-astra",
+  "served_by": null,
+  "mode": "baseline",
+  "repeat": 1,
+  "started": "2026-12-05T17:53:33.490719+00:00",
+  "finished": "2026-12-05T17:53:47.839258+00:00",
+  "seconds": 14.35,
+  "model_seconds": 14.35,
+  "tool_seconds": 0.0,
+  "outcome": "answered",
+  "failure_kind": null,
+  "no_answer_reason": null,
+  "classification": {
+    "rule": "answered",
+    "exception_type": null,
+    "http_status": null,
+    "message_excerpt": null
+  },
+  "dsml": false,
+  "post_budget_tool_calls": [],
+  "budget_reached": false,
+  "budget_reason": null,
+  "budget_warning": null,
+  "time_up_injected": false,
+  "error": null,
+  "model_version": "gpt-6.2-astra",
+  "reasoning": {
+    "configured": {
+      "mode": "provider-default",
+      "setting": null,
+      "value": null
+    },
+    "active": false,
+    "thinking_parts": 0,
+    "reasoning_tokens": 0
+  },
+  "usage": {
+    "requests": 1,
+    "input_tokens": 216,
+    "output_tokens": 494,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 0,
+    "thinking_parts": 0,
+    "tool_calls": 0,
+    "mcp_calls": 0,
+    "invalid_args": 0,
+    "discarded_tool_calls": 0,
+    "tool_retries": 0,
+    "syntax_errors": 0,
+    "syntax_error_rate": 0.0,
+    "largest_request_input_tokens": 216,
+    "web_search_calls": 0,
+    "tools": [],
+    "served_by": [
+      "gpt-6.2-astra"
+    ],
+    "model_versions": [
+      "gpt-6.2-astra"
+    ],
+    "builtin_tool_calls": [],
+    "per_request": [
+      {
+        "input_tokens": 216,
+        "output_tokens": 494,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    ]
+  },
+  "tools_used": {},
+  "tool_call_log": [],
+  "web_search_count": 0,
+  "builtin_tools_used": [],
+  "cost_usd": 0.021488,
+  "system_prompt": "You are helping someone who looks after a production system with a problem they have reported. You have no access to the system or to its telemetry, so answer from their description and from what you know.\n\nReply in plain English to the person who reported the problem, under these headings:\n\n1. What happened\n2. Root cause\n3. Evidence\n4. What to do about it\n\nSay how confident you are, and point out anything you could not confirm.\n\nThe current time is 17:53 UTC on Saturday 5 December 2026.\n",
+  "user_prompt": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n",
+  "answer": "### 1. What happened\n\nCustomers reported that some actions in the airline system failed while others worked between 15:54 and 16:15 UTC on Saturday 5 December 2026. That points to an intermittent disruption rather than a complete outage. I’m confident in that description of the reported symptoms, but I can’t confirm how many customers were affected or whether service had fully recovered by 16:15.\n\n### 2. Root cause\n\nThe cause is not yet known. The most useful distinction is whether failures followed a particular action or a particular server. For example, if only actions that relied on an outside service failed, that service or the connection to it would be worth checking. If the same action worked on one server and failed on another, the investigation should focus on the failing server. Neither explanation is confirmed.\n\n### 3. Evidence\n\nI have only the customer reports, not the error messages or system records. Those reports establish a time window to investigate, but don’t distinguish between the possible causes. No one is known to have changed anything; that doesn’t rule out an automatic update, a change in demand, or a problem at a supplier.\n\n### 4. What to do about it\n\n1. **Check recovery now.** Ask the operations team to confirm that the affected actions are succeeding and that error rates are back to normal. If bookings or payments were involved, check whether any went through despite the customer seeing an error before advising anyone to retry.\n2. **Save the records while they’re available.** Preserve error logs, performance charts, and change records from 15:30 to 16:30 UTC so the team can compare normal operation with the incident. Ask customer support for examples with the time, action attempted, error message, and any reference number.\n3. **Compare a failure with a success.** Have the team trace a failed action alongside a successful attempt at the same action close in time. Find where their paths first differ, then check whether that difference explains the other reports too.\n4. **Match prevention to the finding.** If one server was failing, make sure the system detects that and stops sending it customers. If an outside service was responsible, test what customers experience when it becomes unavailable. Either way, monitor success rates **by customer action**, not just for the system as a whole, so a partial failure triggers an alert even when most requests still work.",
+  "attempts": 1,
+  "retries": []
+}

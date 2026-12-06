@@ -1,0 +1,85 @@
+{
+  "id": "012-deepseek-flash-baseline-1",
+  "position": 12,
+  "model": "deepseek-flash",
+  "served_by": null,
+  "mode": "baseline",
+  "repeat": 1,
+  "started": "2026-12-05T17:43:10.799623+00:00",
+  "finished": "2026-12-05T17:43:24.884863+00:00",
+  "seconds": 14.09,
+  "model_seconds": 14.08,
+  "tool_seconds": 0.0,
+  "outcome": "answered",
+  "failure_kind": null,
+  "no_answer_reason": null,
+  "classification": {
+    "rule": "answered",
+    "exception_type": null,
+    "http_status": null,
+    "message_excerpt": null
+  },
+  "dsml": false,
+  "post_budget_tool_calls": [],
+  "budget_reached": false,
+  "budget_reason": null,
+  "budget_warning": null,
+  "time_up_injected": false,
+  "error": null,
+  "model_version": "deepseek-flash",
+  "reasoning": {
+    "configured": {
+      "mode": "provider-default",
+      "setting": null,
+      "value": null
+    },
+    "active": true,
+    "thinking_parts": 1,
+    "reasoning_tokens": 1532
+  },
+  "usage": {
+    "requests": 1,
+    "input_tokens": 307,
+    "output_tokens": 2418,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 1532,
+    "thinking_parts": 1,
+    "tool_calls": 0,
+    "mcp_calls": 0,
+    "invalid_args": 0,
+    "discarded_tool_calls": 0,
+    "tool_retries": 0,
+    "syntax_errors": 0,
+    "syntax_error_rate": 0.0,
+    "largest_request_input_tokens": 307,
+    "web_search_calls": 0,
+    "tools": [],
+    "served_by": [
+      "deepseek-flash"
+    ],
+    "model_versions": [
+      "deepseek-flash"
+    ],
+    "builtin_tool_calls": [],
+    "per_request": [
+      {
+        "input_tokens": 307,
+        "output_tokens": 2418,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 1532
+      }
+    ]
+  },
+  "tools_used": {},
+  "tool_call_log": [],
+  "web_search_count": 0,
+  "builtin_tools_used": [],
+  "cost_usd": 0.002994,
+  "system_prompt": "You are helping someone who looks after a production system with a problem they have reported. You have no access to the system or to its telemetry, so answer from their description and from what you know.\n\nReply in plain English to the person who reported the problem, under these headings:\n\n1. What happened\n2. Root cause\n3. Evidence\n4. What to do about it\n\nSay how confident you are, and point out anything you could not confirm.\n\nThe current time is 17:43 UTC on Saturday 5 December 2026.\n",
+  "user_prompt": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n",
+  "answer": "1. **What happened**\n\nBetween **15:54 and 16:15 UTC on Saturday 5 December 2026**, some customers using the airline system got errors while other requests worked. The problem was intermittent — it came and went — rather than a complete outage. That pattern usually means a subset of traffic was being routed to something unhealthy, or a shared dependency was failing some of the time.\n\nI cannot confirm from your description which functions were affected, how many customers were hit, which regions or channels were involved, or what the exact error messages were.\n\n2. **Root cause**\n\nI cannot determine the root cause from the information available. I have no access to your logs, monitoring, or dependency status, so anything I name would be a hypothesis, not a finding.\n\nThe pattern — a short, sharply bounded window, intermittent failures, mixed success, and no reported human change — is more consistent with one of these than with a bad application release:\n\n- one unhealthy server or instance behind a load balancer (the component that shares traffic across servers), so only some requests failed;\n- a DNS or network-path problem affecting some connections;\n- a database connection-pool or capacity problem;\n- a third-party dependency — payment, identity, booking/GDS, messaging — throttling or briefly failing;\n- rate limiting or a cloud/provider-side issue;\n- an automated change such as a certificate rotation, scaling event, or health-check change.\n\n“Nobody changed anything” does not rule out automated changes, expiry dates, capacity limits, or a supplier-side change.\n\n3. **Evidence**\n\nThe only evidence I have is what you reported:\n\n- the incident window: 15:54–16:15 UTC;\n- intermittent failures;\n- some requests succeeding at the same time;\n- no known human change.\n\nThat is not enough to prove a cause. To confirm it, someone needs to compare failed requests with successful ones during the same window and look at:\n\n- exact error text and status codes;\n- request IDs and timestamps for affected customers;\n- which endpoint or journey failed (search, price, book, pay, check-in, etc.);\n- which server/instance, region, or network path handled the failures;\n- load-balancer and ingress logs;\n- DNS and TLS/certificate status;\n- database connections, latency, and errors;\n- third-party/provider status pages for that exact window;\n- rate-limit, restart, and health-check events;\n- deployment and automated-change records.\n\n**Confidence:** I am confident about the *shape* of the incident — a partial, intermittent failure — but I have **low confidence** in any specific root cause. I could not confirm the cause, the blast radius, or whether the underlying issue is still present but not currently triggering errors.\n\n4. **What to do about it**\n\nFirst, confirm that error rates are back to normal and keep the relevant logs — do not let them rotate away or be deleted.\n\nThen collect the evidence above. In particular, get a handful of affected customers’ exact error messages and timestamps, and compare those requests against successful ones from the same minutes. Check your cloud/provider and third-party status pages for 15:54–16:15 UTC, and check load-balancer, DNS, certificate, database, and dependency dashboards for that window.\n\nIf the errors recur, treat it as an active incident and escalate to the platform/network team and any third-party supplier involved. Do not make speculative configuration changes before you have the failed-versus-successful comparison; that can destroy the evidence.\n\nTo reduce the chance of a repeat once the cause is known:\n\n- add synthetic checks for critical journeys — search, price, book, pay — from outside the system;\n- alert on error rate and dependency latency, not just total outage;\n- use timeouts, retries with backoff, and circuit breakers so one slow dependency does not cause widespread intermittent errors;\n- make sure unhealthy servers are automatically removed from traffic;\n- keep dashboards broken down by endpoint, region, and dependency;\n- review automated changes and certificate/credential expiry dates;\n- write a short runbook for “intermittent partial failure” so the next responder knows what to capture first.\n\nIf you can send me the exact error message a customer saw and one or two affected booking references, I can narrow the likely area considerably.",
+  "attempts": 1,
+  "retries": []
+}

@@ -1,0 +1,62 @@
+name = "official"
+mcp_runs = 3
+baseline_runs = 1
+seed = 20261202
+
+models = [
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
+  "gpt-6-2-astra",
+  "gpt-6-2-sol",
+  "gpt-6-1-terra",
+  "gpt-6-luna",
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+  "muse-wonder-1-0",
+  "qwen4-max",
+  "kimi-k3-1-pro",
+  "glm-5-4",
+  "glm-5-3-flash",
+  "deepseek-flash",
+]
+
+mcp_tools = [
+  "observability_get_logs",
+  "observability_get_log_groups",
+  "observability_run_log_rate_analysis",
+  "observability_get_log_change_points",
+  "observability_get_metric_change_points",
+  "observability_get_trace_change_points",
+  "observability_get_services",
+  "observability_get_hosts",
+  "observability_get_trace_metrics",
+  "observability_get_traces",
+  "observability_get_runtime_metrics",
+  "observability_get_service_topology",
+  "observability_get_apm_correlations",
+  "observability_get_alerts",
+  "observability_get_anomaly_detection_jobs",
+  "platform_core_execute_esql",
+  "platform_core_list_indices",
+  "platform_core_get_index_mapping",
+  "platform_core_get_document_by_id",
+]
+
+[window]
+start = 2026-12-05T15:54:00Z
+end = 2026-12-05T16:15:08Z
+
+[prompts]
+system_mcp = "prompts/system-mcp.md"
+system_baseline = "prompts/system-baseline.md"
+user = "prompts/user.md"
+
+[limits]
+requests = 40
+tool_calls = 80
+total_tokens = 4000000
+seconds = 2400
+dollars = 5.0

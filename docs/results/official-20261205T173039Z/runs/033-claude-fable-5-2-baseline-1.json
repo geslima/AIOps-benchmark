@@ -1,0 +1,85 @@
+{
+  "id": "033-claude-fable-5-2-baseline-1",
+  "position": 33,
+  "model": "claude-fable-5-2",
+  "served_by": null,
+  "mode": "baseline",
+  "repeat": 1,
+  "started": "2026-12-05T18:38:31.883305+00:00",
+  "finished": "2026-12-05T18:38:52.082887+00:00",
+  "seconds": 20.2,
+  "model_seconds": 20.2,
+  "tool_seconds": 0.0,
+  "outcome": "answered",
+  "failure_kind": null,
+  "no_answer_reason": null,
+  "classification": {
+    "rule": "answered",
+    "exception_type": null,
+    "http_status": null,
+    "message_excerpt": null
+  },
+  "dsml": false,
+  "post_budget_tool_calls": [],
+  "budget_reached": false,
+  "budget_reason": null,
+  "budget_warning": null,
+  "time_up_injected": false,
+  "error": null,
+  "model_version": "claude-fable-5-2",
+  "reasoning": {
+    "configured": {
+      "mode": "provider-default",
+      "setting": null,
+      "value": null
+    },
+    "active": true,
+    "thinking_parts": 0,
+    "reasoning_tokens": 681
+  },
+  "usage": {
+    "requests": 1,
+    "input_tokens": 294,
+    "output_tokens": 1779,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 681,
+    "thinking_parts": 0,
+    "tool_calls": 0,
+    "mcp_calls": 0,
+    "invalid_args": 0,
+    "discarded_tool_calls": 0,
+    "tool_retries": 0,
+    "syntax_errors": 0,
+    "syntax_error_rate": 0.0,
+    "largest_request_input_tokens": 294,
+    "web_search_calls": 0,
+    "tools": [],
+    "served_by": [
+      "claude-fable-5-2"
+    ],
+    "model_versions": [
+      "claude-fable-5-2"
+    ],
+    "builtin_tool_calls": [],
+    "per_request": [
+      {
+        "input_tokens": 294,
+        "output_tokens": 1779,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 681
+      }
+    ]
+  },
+  "tools_used": {},
+  "tool_call_log": [],
+  "web_search_count": 0,
+  "builtin_tools_used": [],
+  "cost_usd": 0.073512,
+  "system_prompt": "You are helping someone who looks after a production system with a problem they have reported. You have no access to the system or to its telemetry, so answer from their description and from what you know.\n\nReply in plain English to the person who reported the problem, under these headings:\n\n1. What happened\n2. Root cause\n3. Evidence\n4. What to do about it\n\nSay how confident you are, and point out anything you could not confirm.\n\nThe current time is 18:38 UTC on Saturday 5 December 2026.\n",
+  "user_prompt": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n",
+  "answer": "I can't tell you what caused this. I have no access to your system, its logs or its monitoring, so all I have is your description. Below is what that description suggests, and what to ask the people who can see inside the system.\n\n## 1. What happened\n\nFor about 21 minutes (15:54 to 16:15 UTC today), some customer actions failed while others worked, and the failures came and went. It appears to have stopped by 16:15, about two and a half hours ago. I don't know whether it stopped by itself or because someone or something intervened.\n\n## 2. Root cause\n\n**Not known.** The pattern you describe (partial, intermittent, short-lived, no known change) usually comes from one of these, roughly in order of likelihood:\n\n1. **An outside service you depend on had a problem.** Examples are a payment provider, a reservations or ticketing supplier, or your hosting provider. Only the actions that use that service would fail, and it would clear up when they recovered.\n2. **One of several servers went bad.** Requests are usually spread across several machines, so if one is unhealthy, customers succeed or fail depending on which one they reach.\n3. **The system ran out of something.** This could be memory, database connections or capacity during a busy spell, with errors that come and go as load rises and falls.\n4. **A change did happen, but no person made it.** Automatic updates, scheduled jobs, security certificate renewals and supplier-side changes all count.\n\nI can't tell you which of these it was, or whether it was something else.\n\n## 3. Evidence\n\nThe only evidence I have is your account:\n\n- **\"Some worked, some failed\":** this suggests a partial failure rather than a full outage.\n- **\"Came and went\":** this fits any of the four causes above, so it doesn't narrow things down.\n- **Clear start and end times:** this suggests something specific began and stopped, which should be visible in the records.\n- **\"Nobody changed anything\":** this is unconfirmed, and you said so yourself. It is worth checking, because automated changes are often missed.\n\nI couldn't confirm which features failed, what the error messages said, how many customers were affected, or whether it could recur.\n\n## 4. What to do about it\n\n**Today (some records are only kept for a short time):**\n\nPass these questions to whoever runs the system, whether that is your IT team, supplier or hosting provider:\n\n1. What do the error logs show between 15:50 and 16:20 UTC, and which part of the system produced the errors?\n2. Which customer actions failed (for example search, booking, payment or check-in)?\n3. Did any outside supplier report an incident at that time? Their status pages should show it.\n4. Did anything automatic run or change around 15:54, such as a deployment, scheduled job, restart or certificate renewal?\n5. What made it stop at 16:15? Did someone act, or did it recover by itself?\n6. Was any server or database overloaded or restarting during that window?\n\nPlease also collect any customer screenshots or error messages. The exact wording helps a lot.\n\n**To stop it happening again:**\n\nThe specific fix depends on the cause, so it has to wait for those answers. Two things are worth asking for regardless:\n\n- **Automatic alerts** when error rates rise, so the technical team hears before customers do.\n- **A short written review** of this incident from whoever runs the system, covering the cause, the fix and the prevention.\n\nIf you send me the answers, or any error messages, I can help you interpret them and narrow down the cause.",
+  "attempts": 1,
+  "retries": []
+}

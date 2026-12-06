@@ -1,0 +1,85 @@
+{
+  "id": "008-gpt-6-1-terra-baseline-1",
+  "position": 8,
+  "model": "gpt-6-1-terra",
+  "served_by": null,
+  "mode": "baseline",
+  "repeat": 1,
+  "started": "2026-12-05T17:38:27.329098+00:00",
+  "finished": "2026-12-05T17:38:34.680361+00:00",
+  "seconds": 7.35,
+  "model_seconds": 7.35,
+  "tool_seconds": 0.0,
+  "outcome": "answered",
+  "failure_kind": null,
+  "no_answer_reason": null,
+  "classification": {
+    "rule": "answered",
+    "exception_type": null,
+    "http_status": null,
+    "message_excerpt": null
+  },
+  "dsml": false,
+  "post_budget_tool_calls": [],
+  "budget_reached": false,
+  "budget_reason": null,
+  "budget_warning": null,
+  "time_up_injected": false,
+  "error": null,
+  "model_version": "gpt-6.1-terra",
+  "reasoning": {
+    "configured": {
+      "mode": "provider-default",
+      "setting": null,
+      "value": null
+    },
+    "active": true,
+    "thinking_parts": 0,
+    "reasoning_tokens": 90
+  },
+  "usage": {
+    "requests": 1,
+    "input_tokens": 216,
+    "output_tokens": 446,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 90,
+    "thinking_parts": 0,
+    "tool_calls": 0,
+    "mcp_calls": 0,
+    "invalid_args": 0,
+    "discarded_tool_calls": 0,
+    "tool_retries": 0,
+    "syntax_errors": 0,
+    "syntax_error_rate": 0.0,
+    "largest_request_input_tokens": 216,
+    "web_search_calls": 0,
+    "tools": [],
+    "served_by": [
+      "gpt-6.1-terra"
+    ],
+    "model_versions": [
+      "gpt-6.1-terra"
+    ],
+    "builtin_tool_calls": [],
+    "per_request": [
+      {
+        "input_tokens": 216,
+        "output_tokens": 446,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "reasoning_tokens": 90
+      }
+    ]
+  },
+  "tools_used": {},
+  "tool_call_log": [],
+  "web_search_count": 0,
+  "builtin_tools_used": [],
+  "cost_usd": 0.002446,
+  "system_prompt": "You are helping someone who looks after a production system with a problem they have reported. You have no access to the system or to its telemetry, so answer from their description and from what you know.\n\nReply in plain English to the person who reported the problem, under these headings:\n\n1. What happened\n2. Root cause\n3. Evidence\n4. What to do about it\n\nSay how confident you are, and point out anything you could not confirm.\n\nThe current time is 17:38 UTC on Saturday 5 December 2026.\n",
+  "user_prompt": "Hello. I'm not technical, so I'm sorry if this is a bit vague.\n\nCustomers using our airline system kept running into errors between 15:54 and 16:15 UTC on Saturday 5 December 2026. Some things worked and some just failed, and it seemed to come and go. As far as I know, nobody changed anything.\n\nCould you find out what went wrong and why, and tell me what we should do so that it doesn't happen again?\n",
+  "answer": "## 1. What happened\n\nYou reported that customers experienced intermittent errors in the airline system between **15:54 and 16:15 UTC on Saturday 5 December 2026**. Some functions continued to work while others failed.\n\nI cannot confirm whether the errors stopped at 16:15 or how many customers were affected.\n\n## 2. Root cause\n\n**The cause is not yet known.** Intermittent failures can have several causes, including a problem within the system, a connection problem, or trouble with a service the system depends on.\n\nYour understanding that nobody changed anything is useful, but it does not rule out an automated change or a problem outside your system.\n\n## 3. Evidence\n\nThe only evidence available to me is your description. I cannot access your system, its records or its monitoring data, so I cannot verify the failures or identify their cause.\n\n**Confidence:** High that the reported symptoms need investigation; low on any specific cause without more evidence.\n\n## 4. What to do about it\n\n- Ask your technical team or system provider to check error records and monitoring around **15:54–16:15 UTC**, including any services the airline system relies on.\n- Give them any examples you have: which customer actions failed, error messages, and approximate times. Avoid sharing customer personal or payment details unnecessarily.\n- Ask them to check whether the problem is still happening and review any automatic changes or alerts from around that time.\n- Once the cause is identified, have them fix it and add monitoring and alerts for that specific failure. They should also test that the system can recover if it happens again.\n\nThe right prevention depends on what the investigation finds; it would be premature to recommend a specific fix now.",
+  "attempts": 1,
+  "retries": []
+}
