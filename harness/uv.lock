@@ -749,11 +749,15 @@ name = "llm-observability-harness"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "markdown-it-py" },
     { name = "pydantic-ai-slim", extra = ["anthropic", "google", "mcp", "openai"] },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pydantic-ai-slim", extras = ["anthropic", "google", "mcp", "openai"], specifier = "==2.64.0" }]
+requires-dist = [
+    { name = "markdown-it-py", specifier = "==4.2.0" },
+    { name = "pydantic-ai-slim", extras = ["anthropic", "google", "mcp", "openai"], specifier = "==2.64.0" },
+]
 
 [[package]]
 name = "logfire-api"

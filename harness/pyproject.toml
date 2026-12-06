@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Runs the models of the benchmark against the incident through an MCP server and records what each run cost"
 requires-python = ">=3.13"
 dependencies = [
+  "markdown-it-py==4.2.0",
   "pydantic-ai-slim[anthropic,google,mcp,openai]==2.64.0",
 ]
 
