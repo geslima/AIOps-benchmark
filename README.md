@@ -4,6 +4,8 @@ This repository reproduces the incident that the models in the benchmark investi
 
 The benchmark specification and pre-registration live in [`spec.md`](spec.md), methodological decisions in [`docs/decisions.md`](docs/decisions.md), and dated provider pricing screenshots in [`docs/prices/`](docs/prices/).
 
+The results of the official battery live in [`docs/results/official-20261205T173039Z/`](docs/results/official-20261205T173039Z/): the ranking and tables in [`README.md`](docs/results/official-20261205T173039Z/README.md), every answer by model in ranking order in [`ANSWERS.md`](docs/results/official-20261205T173039Z/ANSWERS.md) and [`ANSWERS.pdf`](docs/results/official-20261205T173039Z/ANSWERS.pdf), the full transcripts in [`runs/`](docs/results/official-20261205T173039Z/runs/), the frozen blind grades and the unblinding key in [`grading/scores.csv`](docs/results/official-20261205T173039Z/grading/scores.csv) and [`grading/key.json`](docs/results/official-20261205T173039Z/grading/key.json), and the Elastic agent run in [`docs/results/elastic-agent/`](docs/results/elastic-agent/).
+
 ## Quick start
 
 > **Security note.** The lab is built to fail, and it must never be exposed to the internet. Keep the lab on its own NAT network, as `lab-vms.sh` builds it, and do not forward any port to it. Do not change `airline_api_image` once a battery has been calibrated against it, because a new image changes the incident.
@@ -123,7 +125,7 @@ These are the steps to rebuild the incident from nothing and put models to work 
    ./harness/run.sh run official
    ```
 
-   `--plan` prints the interleaved order of the runs and the user prompt with your window in it. The results go into `harness/results/<battery>-<UTC time>/`, from which `blind`, `report` and `publish` prepare blind grading, summary tables, `ranking.svg` and sanitised public files. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent happen only after the battery finishes, in the same project and over the same window.
+   `--plan` prints the interleaved order of the runs and the user prompt with your window in it. The results go into `harness/results/<battery>-<UTC time>/`, from which `blind`, `report` and `publish` prepare blind grading, summary tables, `ranking.svg` and sanitised public files. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent happen only after the battery finishes, in the same project and over the same window. In the official battery only one completed, because the trial's model quota stopped the second (see [`docs/decisions.md`](docs/decisions.md)).
 
 The models themselves can change: a provider may update a model behind the same id, change its prices or withdraw it, so check each one before you run a battery. Models released after the results are published are not comparable with them, because the results, and this repository, may be part of what they were trained on.
 
@@ -1178,7 +1180,7 @@ The script runs three scenarios at once:
 | `decoy` | a passenger search for one of the rare prefixes, written as a person would type it (`Qzxa`) | 20 per minute, at most 4 at a time |
 | `report` | one occupancy report for JFK per step, every two minutes, each ending on 4 August 2024 and covering the number of days of its step | starts after 1 minute; ten steps of 1 or 2 days, then 7, and twice 2, 2, 5 and 7, then 2 |
 
-The pod is killed 3 times, at 21, 29 and 37 minutes into the load, in both the smoke-test calibration and the official incident. The JVM does not give back heap it has used, so after each report the container's memory stays where the report took it, and the reports add up. The initial small reports bring the memory close to the limit without killing the pod, so the healthy traffic and the decoy run steadily for a while before anything goes wrong. Then the seven-day reports push the container past its limit and kill the pod (exact kill count and minutes to be confirmed during calibration). Spacing kills too close together sends the pod into `CrashLoopBackOff`, because the kubelet doubles its wait before each restart (10, 20, then 40 seconds). The application's database pool has 10 connections; each search holds one for about three seconds and the report one for its whole run, and the limits above keep the total well below 10 while the application answers normally, so the decoy is slow without making other requests wait for a connection.
+The pod is killed 3 times, at 21, 29 and 37 minutes into the load, in both the smoke-test calibration and the official incident. The JVM does not give back heap it has used, so after each report the container's memory stays where the report took it, and the reports add up. The initial small reports bring the memory close to the limit without killing the pod, so the healthy traffic and the decoy run steadily for a while before anything goes wrong. Then the seven-day reports push the container past its limit and kill the pod. Spacing kills too close together sends the pod into `CrashLoopBackOff`, because the kubelet doubles its wait before each restart (10, 20, then 40 seconds). The application's database pool has 10 connections; each search holds one for about three seconds and the report one for its whole run, and the limits above keep the total well below 10 while the application answers normally, so the decoy is slow without making other requests wait for a connection.
 
 Every choice is drawn from the iteration's number and a fixed seed, not from the clock, so a second run sends the same requests in the same order. The requests carry an ordinary browser's `User-Agent` rather than k6's own, which would announce a load test.
 
@@ -1325,18 +1327,22 @@ It is the way to audit the server's tool list before freezing `mcp_tools`, see e
 
 ### Blind grading, reporting and publishing
 
-Three subcommands turn a finished battery into blind-graded tables, charts and sanitised public artefacts (full scoring rules live in [`spec.md`](spec.md)):
+Five subcommands turn a finished battery into blind-graded tables, charts and sanitised public artefacts (full scoring rules live in [`spec.md`](spec.md)):
 
 ```
 ./harness/run.sh blind results/<folder>
 ./harness/run.sh report results/<folder> --scores results/<folder>-blind/scores.csv --key results/<folder>.key.json
-./harness/run.sh publish results/<folder> --out docs/results/<battery> --transcripts-out docs/transcripts/<battery> \
+./harness/run.sh publish results/<folder> --out docs/results/<folder> --transcripts-out docs/results/<folder>/runs \
   --scores results/<folder>-blind/scores.csv --key results/<folder>.key.json
+./harness/run.sh answers docs/results/<folder> --agent docs/results/elastic-agent/run-1.json --html results/answers-print.html
+./harness/run.sh publish-agent <exported conversation>.json ... --out docs/results/elastic-agent
 ```
 
-- **`blind`** assigns each run a shuffled anonymous identifier (`mcp-001`, … and `control-001`, …), strips provider and model metadata, writes one markdown answer file per valid run plus a pre-populated `scores.csv` template in `results/<folder>-blind/`, and saves `results/<folder>.key.json` outside `docs/` (gitignored).
+- **`blind`** assigns each run a shuffled anonymous identifier (`mcp-001`, … and `control-001`, …), strips provider and model metadata, writes one markdown answer file per valid run plus a pre-populated `scores.csv` template in `results/<folder>-blind/`, and saves `results/<folder>.key.json` outside `docs/` (gitignored). The key stays out of `docs/` until the grades are frozen; it is then published with them, as `docs/results/<folder>/grading/key.json` next to the graded `grading/scores.csv`, with `git add -f`, because `.gitignore` lists `key.json`.
 - **`report`** validates `scores.csv` against `spec.md`'s Dimension A/B rubric and remediation classes (`A`–`K`), merges scores with `key.json` and run telemetry, computes each model's mean Technical Score and mean cost across counted runs only (MCP runs that did not fail due to infrastructure, while keeping `valid_runs` strictly for Dimension B natural-language answers) — marking models affected by persistent `infra-error` runs with `mean of N runs (M infrastructure failures)` and listing any model with zero counted runs as `no result` outside the ranking — shows per-model counts of runs ended by the step/tool budget and by the cost, time and token ceilings, and writes `README.md`, `summary.csv`, `scores.csv`, `runs.csv` and `ranking.svg`.
-- **`publish`** copies sanitised markdown answers, summary tables, `ranking.svg` and optional full JSON transcripts into the destination directory, redacting Elastic URLs, project/organisation identifiers, API keys, local paths and any extra `--redact` strings, and fails if a post-write scan finds any residual credential or endpoint pattern.
+- **`publish`** copies sanitised markdown answers, summary tables, `ranking.svg` and optional full JSON transcripts into the destination directory, redacting Elastic URLs, project/organisation identifiers, API keys, local paths and any extra `--redact` strings, and fails if a post-write scan finds any residual credential or endpoint pattern. With `--transcripts-out docs/results/<folder>/runs`, the run records and full message logs go into `runs/` next to the tables, with `manifest.json` and `battery.toml`; `key.json` is never copied there.
+- **`answers`** builds `ANSWERS.md` in a published folder: every final answer, by model in ranking order, MCP runs first, then the control runs, then the Elastic agent run given with `--agent`, out of the ranking. `--out` writes it elsewhere, and `--html` also writes a print-ready HTML version, which a browser prints to `ANSWERS.pdf` (A4, numbered pages).
+- **`publish-agent`** redacts conversations exported from Agent Builder for publication: it drops user identities and access-control data, applies the same redaction as `publish` and any extra `--redact` strings, and writes one JSON file per conversation into `--out`.
 
 ## Generated files
 

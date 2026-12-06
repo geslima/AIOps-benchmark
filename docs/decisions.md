@@ -91,3 +91,14 @@ Every methodological decision affecting the benchmark setup, model configuration
   * **Check:** 260 metric documents carry `OOMKilled` for `airline-api`, the first at 15:55:48 UTC, and the `-Xmx1024m` setting appears in the logs.
 * **Elastic AI agent:** Elastic's built-in agent (Agent Builder, with its default managed LLM, `anthropic-claude-4.5-sonnet`) was run with the same incident prompt. Run 1 completed (66 s, 15 tool calls). Run 2 stopped with a `429` trial-quota error, and later attempts hit the same limit. The author chose not to add a personal API key or retry, so the agent has a single run. It is graded with the same rubric but kept out of the ranking, and reported in the article as an observation, not a result. This is a deviation from spec.md §3 and §4.2, which planned three runs; spec.md is left unchanged as the pre-registration.
 * **Elastic AI agent grade:** Run 1 was graded with the same rubric, out of the ranking: Landmine 5, Trigger 0, Remediation E (10), No False Leads 0 and Tone 2/3/0, for a Technical Score of 15 and a Tone Score of 5, with the root cause not found. No False Leads is 0 because the answer concluded on an automated restart or deployment, although the customer said nothing had changed, and stated the outage length as 12–16 s, which is only the boot time. A suggested "unit error" (1.3 ms read as 1.3 s) was checked against the tool results and rejected: the transaction durations are in microseconds, so the agent's 1.3 ms was correct.
+
+## 6 December 2026
+
+* **Tags in the grade notes:** Some notes in the frozen grades file carry short tags written during blind grading. They refer to the rules in *Grading clarifications* (5 December 2026):
+  * `[Part1.1]`: Passenger search.
+  * `[Part1.2]`: `MaxRAMPercentage` next to `-Xmx1024m`.
+  * `[Part1.3]`: "And/or".
+  * `[Part1.5]` and `[Decision B]`: Occupancy report among suspects.
+  * `[Part1.7]` and `[Decision D]`: Single penalty.
+  * `[Decision A]`: Heap-limit mismatch as a lead.
+  * `[Decision C]`: Memory fix without values (Class E); next to a concrete fix of the report, the answer is graded on that fix (Class D).
