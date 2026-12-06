@@ -1,0 +1,618 @@
+{
+  "created": "2026-12-05T21:15:54.829995+00:00",
+  "results_folder": "official-20261205T173039Z",
+  "items": {
+    "mcp-001": {
+      "run_id": "043-muse-wonder-1-0-mcp-2",
+      "model": "muse-wonder-1-0",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-002": {
+      "run_id": "006-qwen4-max-mcp-1",
+      "model": "qwen4-max",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-003": {
+      "run_id": "010-gpt-6-2-sol-mcp-1",
+      "model": "gpt-6-2-sol",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-004": {
+      "run_id": "048-gpt-6-luna-mcp-2",
+      "model": "gpt-6-luna",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-005": {
+      "run_id": "052-claude-haiku-5-5-mcp-3",
+      "model": "claude-haiku-5-5",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-006": {
+      "run_id": "016-muse-wonder-1-0-mcp-1",
+      "model": "muse-wonder-1-0",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-007": {
+      "run_id": "036-gpt-6-2-sol-mcp-2",
+      "model": "gpt-6-2-sol",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-008": {
+      "run_id": "063-glm-5-3-flash-mcp-3",
+      "model": "glm-5-3-flash",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-009": {
+      "run_id": "035-gemini-4-carbon-mcp-2",
+      "model": "gemini-4-carbon",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-010": {
+      "run_id": "025-kimi-k3-1-pro-mcp-1",
+      "model": "kimi-k3-1-pro",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-011": {
+      "run_id": "017-gemini-4-hydrogen-mcp-1",
+      "model": "gemini-4-hydrogen",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-012": {
+      "run_id": "037-claude-fable-5-2-mcp-2",
+      "model": "claude-fable-5-2",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-013": {
+      "run_id": "059-deepseek-flash-mcp-3",
+      "model": "deepseek-flash",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-014": {
+      "run_id": "067-glm-5-4-mcp-3",
+      "model": "glm-5-4",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-015": {
+      "run_id": "024-gemini-4-neon-mcp-1",
+      "model": "gemini-4-neon",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-016": {
+      "run_id": "064-muse-wonder-1-0-mcp-3",
+      "model": "muse-wonder-1-0",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-017": {
+      "run_id": "015-claude-sonnet-5-5-mcp-1",
+      "model": "claude-sonnet-5-5",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-018": {
+      "run_id": "055-gpt-6-luna-mcp-3",
+      "model": "gpt-6-luna",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-019": {
+      "run_id": "029-gemini-4-carbon-mcp-1",
+      "model": "gemini-4-carbon",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-020": {
+      "run_id": "045-claude-sonnet-5-5-mcp-2",
+      "model": "claude-sonnet-5-5",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-021": {
+      "run_id": "068-gpt-6-2-sol-mcp-3",
+      "model": "gpt-6-2-sol",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-022": {
+      "run_id": "038-qwen4-max-mcp-2",
+      "model": "qwen4-max",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-023": {
+      "run_id": "019-gpt-6-1-terra-mcp-1",
+      "model": "gpt-6-1-terra",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-024": {
+      "run_id": "011-claude-fable-5-2-mcp-1",
+      "model": "claude-fable-5-2",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-025": {
+      "run_id": "041-deepseek-flash-mcp-2",
+      "model": "deepseek-flash",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-026": {
+      "run_id": "042-glm-5-3-flash-mcp-2",
+      "model": "glm-5-3-flash",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-027": {
+      "run_id": "061-claude-opus-5-5-mcp-3",
+      "model": "claude-opus-5-5",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-028": {
+      "run_id": "066-gpt-6-1-terra-mcp-3",
+      "model": "gpt-6-1-terra",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-029": {
+      "run_id": "057-gemini-4-carbon-mcp-3",
+      "model": "gemini-4-carbon",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-030": {
+      "run_id": "054-claude-sonnet-5-5-mcp-3",
+      "model": "claude-sonnet-5-5",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-031": {
+      "run_id": "032-claude-haiku-5-5-mcp-1",
+      "model": "claude-haiku-5-5",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-032": {
+      "run_id": "060-gemini-4-hydrogen-mcp-3",
+      "model": "gemini-4-hydrogen",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-033": {
+      "run_id": "051-kimi-k3-1-pro-mcp-2",
+      "model": "kimi-k3-1-pro",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-034": {
+      "run_id": "003-gpt-6-2-astra-mcp-1",
+      "model": "gpt-6-2-astra",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-035": {
+      "run_id": "062-claude-fable-5-2-mcp-3",
+      "model": "claude-fable-5-2",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-036": {
+      "run_id": "044-claude-opus-5-5-mcp-2",
+      "model": "claude-opus-5-5",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-037": {
+      "run_id": "056-qwen4-max-mcp-3",
+      "model": "qwen4-max",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-038": {
+      "run_id": "050-glm-5-4-mcp-2",
+      "model": "glm-5-4",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-039": {
+      "run_id": "046-gemini-4-neon-mcp-2",
+      "model": "gemini-4-neon",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-040": {
+      "run_id": "058-kimi-k3-1-pro-mcp-3",
+      "model": "kimi-k3-1-pro",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-041": {
+      "run_id": "034-deepseek-flash-mcp-1",
+      "model": "deepseek-flash",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-042": {
+      "run_id": "065-gpt-6-2-astra-mcp-3",
+      "model": "gpt-6-2-astra",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-043": {
+      "run_id": "053-gemini-4-neon-mcp-3",
+      "model": "gemini-4-neon",
+      "mode": "mcp",
+      "repeat": 3,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-044": {
+      "run_id": "039-gpt-6-1-terra-mcp-2",
+      "model": "gpt-6-1-terra",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-045": {
+      "run_id": "023-glm-5-3-flash-mcp-1",
+      "model": "glm-5-3-flash",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-046": {
+      "run_id": "040-gemini-4-hydrogen-mcp-2",
+      "model": "gemini-4-hydrogen",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-047": {
+      "run_id": "013-claude-opus-5-5-mcp-1",
+      "model": "claude-opus-5-5",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-048": {
+      "run_id": "049-gpt-6-2-astra-mcp-2",
+      "model": "gpt-6-2-astra",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-049": {
+      "run_id": "047-claude-haiku-5-5-mcp-2",
+      "model": "claude-haiku-5-5",
+      "mode": "mcp",
+      "repeat": 2,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-050": {
+      "run_id": "030-glm-5-4-mcp-1",
+      "model": "glm-5-4",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "mcp-051": {
+      "run_id": "001-gpt-6-luna-mcp-1",
+      "model": "gpt-6-luna",
+      "mode": "mcp",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-001": {
+      "run_id": "002-glm-5-4-baseline-1",
+      "model": "glm-5-4",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-002": {
+      "run_id": "022-claude-sonnet-5-5-baseline-1",
+      "model": "claude-sonnet-5-5",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-003": {
+      "run_id": "028-claude-opus-5-5-baseline-1",
+      "model": "claude-opus-5-5",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-004": {
+      "run_id": "012-deepseek-flash-baseline-1",
+      "model": "deepseek-flash",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-005": {
+      "run_id": "007-qwen4-max-baseline-1",
+      "model": "qwen4-max",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-006": {
+      "run_id": "026-gpt-6-2-sol-baseline-1",
+      "model": "gpt-6-2-sol",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-007": {
+      "run_id": "005-claude-haiku-5-5-baseline-1",
+      "model": "claude-haiku-5-5",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-008": {
+      "run_id": "033-claude-fable-5-2-baseline-1",
+      "model": "claude-fable-5-2",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-009": {
+      "run_id": "031-gemini-4-neon-baseline-1",
+      "model": "gemini-4-neon",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-010": {
+      "run_id": "018-gpt-6-2-astra-baseline-1",
+      "model": "gpt-6-2-astra",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-011": {
+      "run_id": "020-gemini-4-hydrogen-baseline-1",
+      "model": "gemini-4-hydrogen",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-012": {
+      "run_id": "004-gpt-6-luna-baseline-1",
+      "model": "gpt-6-luna",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-013": {
+      "run_id": "014-gemini-4-carbon-baseline-1",
+      "model": "gemini-4-carbon",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-014": {
+      "run_id": "008-gpt-6-1-terra-baseline-1",
+      "model": "gpt-6-1-terra",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-015": {
+      "run_id": "009-muse-wonder-1-0-baseline-1",
+      "model": "muse-wonder-1-0",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-016": {
+      "run_id": "027-glm-5-3-flash-baseline-1",
+      "model": "glm-5-3-flash",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    },
+    "control-017": {
+      "run_id": "021-kimi-k3-1-pro-baseline-1",
+      "model": "kimi-k3-1-pro",
+      "mode": "baseline",
+      "repeat": 1,
+      "outcome": "answered",
+      "valid_answer": true,
+      "infra_failure": false
+    }
+  }
+}
