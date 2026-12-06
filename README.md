@@ -19,7 +19,7 @@ On a Debian 13 host with KVM, about 24 GiB of free memory and 180 GiB of free di
      curl openssl openssh-client iproute2 iputils-ping ansible
    ```
 
-   and, from their own projects, `kubectl` 1.37, Helm 4 and Docker or Podman; [Requirements](#requirements) shows one way to install each.
+   and, from their own projects, `kubectl` 1.37, Helm 4 and Docker or Podman; [Requirements](#requirements) shows one way to install each. The background traffic needs Docker; the incident load and the harness run on Docker or Podman.
 
 2. Get the code:
 
@@ -161,7 +161,7 @@ Each step is one command, and `lab.sh up` runs both in one go (see [One command]
 - A free /24 IPv4 range for the lab network, `10.77.0.0/24` by default. The script checks that the host cannot already reach it.
 - `kubectl` 1.36, 1.37 or 1.38 on the host, to manage the cluster. The Kubernetes [version skew policy](https://kubernetes.io/releases/version-skew-policy/) supports a client one minor version older or newer than the cluster (1.37). Install it however you prefer; the [official instructions](https://kubernetes.io/docs/tasks/tools/) cover the usual options.
 - [Helm](https://helm.sh/docs/intro/install/) 4 on the host, for the cluster add-ons. Helm 3 gets no further minor releases.
-- [Docker](https://docs.docker.com/engine/install/debian/) or Podman on the host, only to generate load with k6 (see [Generating load](#generating-load)), to run the [benchmark harness](#the-benchmark-harness) and to try or rebuild the application image. The lab itself does not need it.
+- [Docker](https://docs.docker.com/engine/install/debian/) or Podman on the host, only to generate load with k6 (see [Generating load](#generating-load)), to run the [benchmark harness](#the-benchmark-harness) and to try or rebuild the application image. The background traffic (`load/background.sh`) needs Docker; the incident load (`load/run.sh`) and the harness run on Docker or Podman. The lab itself does not need either.
 
 The playbook checks `kubectl` and Helm before it touches any VM, and stops with a clear message if one is missing or out of range.
 
@@ -1040,7 +1040,7 @@ The Deployment gives the container a memory limit of **512Mi** and sets `JAVA_TO
 
 The defect is part of the lab on purpose, and the lab installs the application with it. Both values are in `ansible/group_vars/all.yml` (`airline_api_java_tool_options` and `airline_api_memory_limit`).
 
-Measured on the host with the same limit (Docker `--memory 512m --memory-swap 512m`, no telemetry agent): idle at 255 MiB, a one-day report for JFK (7,671 passengers, 1.0 MB of JSON) leaves the container at 285 MiB, a seven-day report (6.4 MB) at 394 MiB, and a fourteen-day report kills it.
+Measured on the host with the same limit (Docker `--memory 512m --memory-swap 512m`, no telemetry agent): idle at 255 MiB, a one-day report for JFK (7,671 passengers, 1.0 MB of JSON) leaves the container at 285 MiB, a seven-day report (6.4 MB) at 394 MiB, and a fourteen-day report kills it. In the lab the seven-day report is the one that kills the pod, because the EDOT Java agent adds to the baseline and the heap left by earlier reports adds up (see [Running it](#running-it)).
 
 With 512Mi as both request and limit, and garbage collection left to its default, the JVM picks the Serial collector: it considers a container with less than 1,792 MiB a small machine, whatever `-Xmx` says.
 
@@ -1244,7 +1244,7 @@ chmod 600 harness/.env
 
 Fill in only what you need: the API key of each provider whose models you run, `MCP_URL` (`https://<your-project>.kb.<region>.<csp>.elastic.cloud/api/agent_builder/mcp`), and `MCP_API_KEY`, a dedicated **read-only** Elastic API key (`Authorization: ApiKey …`) scoped strictly to reading the lab's observability indices and data streams (`logs-*`, `metrics-*`, `traces-*`). Never reuse the ingestion key here.
 
-Audit the MCP server's tools with `./harness/run.sh mcp` before running any model, and freeze an explicit `mcp_tools` allow-list in the battery file containing only deterministic, read-only query and discovery tools, such as `platform_core_list_indices`, `platform_core_get_index_mapping`, `platform_core_execute_esql`, `platform_core_get_document_by_id` and the `observability_get_*` tools; the audited list of 4 December 2026, with the reason each other tool is withheld, is in [`docs/decisions.md`](docs/decisions.md). Leave out LLM-backed tools such as `platform_core_generate_esql` or natural-language `platform_core_search` — otherwise Elastic's internal model would help write the queries — as well as any mutating or agent-invoking tools. The models see only the tools in `mcp_tools`; the others offered by the server are withheld and recorded under `mcp.withheld` in `manifest.json`. As an extra safeguard, the harness refuses to start if a tool listed in `mcp_tools` is marked as not read-only (`readOnlyHint: false`) or has a name that suggests an internal agent or data modification, and, when `mcp_tools` is omitted during exploratory checks, if the MCP server offers any such tool at all. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent run only after the battery finishes, in the same project and over the same window.
+Audit the MCP server's tools with `./harness/run.sh mcp` before running any model, and freeze an explicit `mcp_tools` allow-list in the battery file containing only deterministic, read-only query and discovery tools, such as `platform_core_list_indices`, `platform_core_get_index_mapping`, `platform_core_execute_esql`, `platform_core_get_document_by_id` and the `observability_get_*` tools; the audited list of 4 December 2026, with the reason each other tool is withheld, is in [`docs/decisions.md`](docs/decisions.md). Leave out LLM-backed tools such as `platform_core_generate_esql` or natural-language `platform_core_search` — otherwise Elastic's internal model would help write the queries — as well as any mutating or agent-invoking tools. The models see only the tools in `mcp_tools`; the others offered by the server are withheld and recorded under `mcp.withheld` in `manifest.json`. As an extra safeguard, the harness refuses to start if a tool listed in `mcp_tools` is marked as not read-only (`readOnlyHint: false`) or has a name that suggests an internal agent or data modification, and, when `mcp_tools` is omitted during exploratory checks, if the MCP server offers any such tool at all. Do not run Elastic's own agents before or during the battery; the 3 out-of-ranking reference runs of Elastic Agent Builder's default agent run only after the battery finishes, in the same project and over the same window. In the official battery only one completed, because the trial's model quota stopped the second (see [`docs/decisions.md`](docs/decisions.md)).
 
 `harness/update-lock.sh` resolves the dependencies again and writes `harness/uv.lock`, for example after a change to `harness/pyproject.toml`; `harness/run.sh` refuses to start without it.
 
